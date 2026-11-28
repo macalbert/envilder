@@ -954,6 +954,249 @@ export const en: Translations = {
       relatedExec: 'envilder exec reference',
       relatedMap: 'Map file reference',
     },
+    alternatives: {
+      whatTitle: 'What Envilder is, and what it is not',
+      whatItems: [
+        'A map file, envilder.json, that lists each variable and the AWS SSM parameter or Azure Key Vault secret it comes from. It is committed to Git without any value.',
+        'A CLI, a GitHub Action and .NET, Python and Node.js SDKs that read those values from your own vault and hand them to your command, your job or your process.',
+        'Not a vault. The values stay in AWS SSM Parameter Store or Azure Key Vault, and AWS or Azure keep deciding who can read them.',
+        'Not a hosted service, a dashboard, a rotation engine or a Kubernetes operator.',
+      ],
+      tableTitle: 'At a glance',
+      tableDesc:
+        'Where each tool keeps secret values, and how it relates to AWS SSM Parameter Store and Azure Key Vault.',
+      thTool: 'Tool',
+      thKind: 'What it is',
+      thValues: 'Where the values live',
+      thSsm: 'AWS SSM Parameter Store',
+      thKeyVault: 'Azure Key Vault',
+      rows: [
+        {
+          tool: 'Envilder',
+          kind: 'Mapping and resolution layer: CLI, GitHub Action and SDKs',
+          values: 'In your AWS SSM or Azure Key Vault',
+          ssm: 'Reads and writes directly',
+          keyVault: 'Reads and writes directly',
+        },
+        {
+          tool: 'Doppler',
+          kind: 'Hosted secrets manager with a dashboard and a CLI',
+          values: 'In Doppler',
+          ssm: 'Sync target: Doppler writes a copy',
+          keyVault: 'Sync target: Doppler writes a copy',
+        },
+        {
+          tool: 'Infisical',
+          kind: 'Open source platform, on Infisical Cloud or self-hosted',
+          values: 'In Infisical',
+          ssm: 'Sync target: Infisical writes a copy',
+          keyVault: 'Sync target: Infisical writes a copy',
+        },
+        {
+          tool: 'chamber',
+          kind: 'CLI for AWS',
+          values: 'In AWS SSM Parameter Store by default',
+          ssm: 'Reads and writes directly (default backend)',
+          keyVault: 'Not listed as a backend',
+        },
+        {
+          tool: 'SOPS',
+          kind: 'Editor of encrypted files',
+          values: 'In the encrypted files',
+          ssm: 'Not applicable',
+          keyVault: 'One of the supported encryption backends',
+        },
+        {
+          tool: 'dotenvx',
+          kind: 'Encrypts .env files',
+          values: 'In the encrypted .env file, with the key kept apart',
+          ssm: 'Not applicable',
+          keyVault: 'Not applicable',
+        },
+      ],
+      tableNote:
+        'A sync target is a store that receives a copy of values kept in the tool. Not applicable means the tool does not work with that kind of store.',
+      toolsTitle: 'When to choose another tool',
+      tools: [
+        {
+          title: 'Doppler',
+          desc: 'Doppler is a hosted secrets manager. Secrets live in Doppler projects and configs, and its CLI injects them with doppler run. Its integrations can sync them into AWS Parameter Store and Azure Key Vault, so those stores receive a copy while Doppler stays the place where people edit. Envilder has no store of its own: it reads the AWS or Azure store directly.',
+          chooseTitle: 'Choose Doppler instead when:',
+          choose: [
+            'You want a web dashboard where people manage secrets per project and environment.',
+            'You need secret rotation. Doppler documents rotated secrets for services such as AWS IAM users and databases.',
+            'You want change requests, activity logs, SAML single sign-on or SCIM provisioning built into the product.',
+            'You want one place that feeds many platforms, not only AWS and Azure.',
+          ],
+        },
+        {
+          title: 'Infisical',
+          desc: 'Infisical describes itself as an open source security infrastructure platform. Its repository is MIT licensed except for the ee directories, which hold features that need an Infisical license. It stores secrets itself, on Infisical Cloud or self-hosted, and its Secret Syncs push them to destinations such as AWS Parameter Store and Azure Key Vault.',
+          chooseTitle: 'Choose Infisical instead when:',
+          choose: [
+            'You want an open source vault with a dashboard that you can host yourself.',
+            'You need secret rotation, dynamic secrets, secret versioning with point-in-time recovery or approval workflows.',
+            'You want a Kubernetes operator, or an agent that injects secrets without code changes.',
+            'You want secret scanning, certificates or privileged access in the same platform.',
+          ],
+        },
+        {
+          title: 'chamber',
+          desc: 'chamber, from Segment, is a CLI that stores secrets in AWS SSM Parameter Store, with AWS Secrets Manager and S3 as other backends (its README marks S3 as experimental). chamber exec loads every secret under one or more services into the environment of a command. It is the closest tool to Envilder for AWS: no extra store. It works with AWS only and picks secrets by service name, where Envilder lists each variable and its path in a reviewable map file and also supports Azure Key Vault.',
+          chooseTitle: 'Choose chamber instead when:',
+          choose: [
+            'You only use AWS and want every secret under a service loaded without listing them one by one.',
+            'You want AWS Secrets Manager as the backend. Envilder does not support it.',
+            'You want its list, history, tag and find commands to inspect the store from a terminal.',
+          ],
+        },
+        {
+          title: 'SOPS',
+          desc: 'SOPS is an editor of encrypted files in YAML, JSON, ENV, INI and binary formats. It encrypts with AWS KMS, GCP KMS, Azure Key Vault, HuaweiCloud KMS, age or PGP, and is a CNCF sandbox project under the Mozilla Public License 2.0. The values live in the encrypted file itself, so there is no separate secret store to read from. With Envilder the repository holds names and paths, never values, not even encrypted ones.',
+          chooseTitle: 'Choose SOPS instead when:',
+          choose: [
+            'You want secrets committed to Git in encrypted form and versioned together with the code.',
+            'You need to encrypt whole configuration files in formats such as YAML or JSON, not only variables.',
+            'You already work with age or PGP keys, or with a key service such as AWS KMS or Azure Key Vault, and want no secret store.',
+          ],
+        },
+        {
+          title: 'dotenvx',
+          desc: 'dotenvx encrypts the values of .env files so that the encrypted file can be committed to Git. A private key, kept in .env.keys or in the DOTENV_PRIVATE_KEY environment variable, decrypts them when dotenvx run starts your command. Its README does not list AWS SSM or Azure Key Vault as sources.',
+          chooseTitle: 'Choose dotenvx instead when:',
+          choose: [
+            'You want secrets to travel with the code in Git and be unlocked by one private key at run time.',
+            'You do not have, or do not want to use, an AWS or Azure account for secrets.',
+            'You want to keep a .env workflow that works with any language.',
+          ],
+        },
+      ],
+      notTitle: 'When not to choose Envilder',
+      notDesc:
+        'Envilder is a good fit when AWS SSM Parameter Store or Azure Key Vault already holds your secrets and you want one reviewable map over them. It is the wrong tool when:',
+      notItems: [
+        'You need a dashboard where people who do not use a terminal manage secrets. Envilder has no UI: values change in the AWS or Azure console, or with envilder --push.',
+        'You need secret rotation or dynamic secrets. Envilder reads and writes values; it does not rotate them.',
+        'You need a hosted vault, or you have no AWS or Azure account. Envilder only reads vaults you already run.',
+        'You want secrets committed to Git in encrypted form. Envilder commits names and paths only, so SOPS or dotenvx fit better.',
+        'You need a controller that syncs secrets into native Kubernetes Secret objects. Envilder resolves values in a job or a process and ships no operator.',
+        'You need a backend other than AWS SSM Parameter Store or Azure Key Vault. AWS Secrets Manager and Google Cloud Secret Manager are not available.',
+        'You need approval workflows, change history or audit logs inside the tool. Envilder adds none of its own: use what AWS or Azure provide.',
+      ],
+      modesTitle: 'Choose the mode: where should secrets be resolved?',
+      modesDesc:
+        'The same envilder.json works in every mode, so the choice is about where the values are needed, not about the map file.',
+      thScenario: 'Scenario',
+      thUse: 'Use',
+      thWhy: 'Why',
+      modeRows: [
+        {
+          scenario: 'Local development',
+          use: 'envilder exec',
+          why: 'Starts your command with the values in its environment and writes no .env file. Pull to a .env file only when a tool needs one.',
+        },
+        {
+          scenario: 'CI/CD on GitHub',
+          use: 'The GitHub Action',
+          why: 'After a separate OIDC sign-in step (configure-aws-credentials or azure/login), exports the values, with log masking, to the later steps of the job.',
+        },
+        {
+          scenario:
+            'AWS Lambda, Azure Functions, Container Apps, ECS/Fargate and App Service',
+          use: 'The SDKs for .NET, Python and Node.js',
+          why: 'Resolve the values inside the application at start-up, with the identity the platform gives it, such as an IAM role or a managed identity. No file and no extra process.',
+        },
+      ],
+      modesNote:
+        'Teams that deploy to serverless functions or managed containers without a platform team can use the SDKs as they are: there is nothing to install on the host.',
+      commentLocal:
+        '# Local development: values only in the command environment',
+      commentFile: '# When a tool needs a .env file',
+      sourcesTitle: 'Sources',
+      sourcesDesc:
+        'Statements about other tools come from their official documentation, read in November 2026. Products change, so check their pages for the current state.',
+      sources: [
+        {
+          label: 'Doppler: CLI guide',
+          href: 'https://docs.doppler.com/docs/cli',
+        },
+        {
+          label: 'Doppler: AWS Parameter Store',
+          href: 'https://docs.doppler.com/docs/aws-parameter-store',
+        },
+        {
+          label: 'Doppler: Azure Key Vault',
+          href: 'https://docs.doppler.com/docs/azure-key-vault',
+        },
+        {
+          label: 'Doppler: documentation index',
+          href: 'https://docs.doppler.com/llms.txt',
+        },
+        {
+          label: 'Infisical: README',
+          href: 'https://github.com/Infisical/infisical#readme',
+        },
+        {
+          label: 'Infisical: AWS Parameter Store sync',
+          href: 'https://infisical.com/docs/integrations/secret-syncs/aws-parameter-store',
+        },
+        {
+          label: 'Infisical: Azure Key Vault sync',
+          href: 'https://infisical.com/docs/integrations/secret-syncs/azure-key-vault',
+        },
+        {
+          label: 'chamber: README',
+          href: 'https://github.com/segmentio/chamber#readme',
+        },
+        {
+          label: 'SOPS: documentation',
+          href: 'https://getsops.io/docs/',
+        },
+        {
+          label: 'dotenvx: README',
+          href: 'https://github.com/dotenvx/dotenvx#readme',
+        },
+      ],
+      relatedTitle: 'Related',
+      related: [
+        {
+          path: '/docs/getting-started/',
+          label: 'Get started with Envilder',
+        },
+        {
+          path: '/docs/guides/ssm-to-env/',
+          label: 'Load AWS SSM parameters into a .env file',
+        },
+        {
+          path: '/docs/guides/azure-key-vault-to-env/',
+          label: 'Sync Azure Key Vault secrets into a .env file',
+        },
+        {
+          path: '/docs/guides/github-actions-ssm/',
+          label: 'Load AWS SSM parameters in GitHub Actions',
+        },
+        {
+          path: '/docs/cli/exec/',
+          label: 'envilder exec reference',
+        },
+        {
+          path: '/docs/github-action/',
+          label: 'GitHub Action reference',
+        },
+        {
+          path: '/docs/sdks/dotnet/',
+          label: '.NET SDK',
+        },
+        {
+          path: '/docs/sdks/python/',
+          label: 'Python SDK',
+        },
+        {
+          path: '/docs/sdks/nodejs/',
+          label: 'Node.js SDK',
+        },
+      ],
+    },
     guideGithubActionsSsm: {
       flowTitle: 'How it works',
       flowItems: [
@@ -1064,6 +1307,124 @@ export const en: Translations = {
       relatedAws: 'AWS SSM provider setup',
       relatedSsm: 'SSM to .env guide: create the parameters and the map file',
       relatedExec: 'envilder exec reference',
+      relatedMap: 'Map file reference',
+    },
+    guideLocalstackIntegrationTests: {
+      flowTitle: 'How it works',
+      flowItems: [
+        'LocalStack runs an emulator of AWS Systems Manager Parameter Store (SSM) in a Docker container, with its gateway on port 4566.',
+        'Envilder reads a map file and calls ssm:GetParameter, with decryption, once per variable. The AWS SDK inside Envilder sends those calls to LocalStack because AWS_ENDPOINT_URL points there.',
+        'Envilder starts your test command with the values in its environment. If any parameter is missing, empty or unreadable, the command does not start and Envilder exits with 125.',
+        'In this mode Envilder reads and writes no .env file.',
+      ],
+      prereqTitle: 'Prerequisites',
+      prereqItems: [
+        'Docker, to run LocalStack.',
+        'Node.js 22.12 or later, because the Envilder CLI is a Node.js package. This applies to .NET and Python projects too: only the test command is yours. Install the CLI with npm install -g envilder, or prefix the envilder commands below with npx.',
+        'A test command that reads its configuration from environment variables, such as npm test, dotnet test or pytest.',
+      ],
+      startTitle: 'Start LocalStack',
+      startDesc:
+        'Start the container and publish the gateway port. The auth token is passed from your shell without being written in the command:',
+      startComposeDesc: 'The same with Docker Compose:',
+      startTokenNote:
+        'Recent LocalStack images do not start without an auth token. When this guide was written, localstack/localstack and localstack/localstack:stable (version 2026.10.7) exited at startup with License activation failed. LocalStack announced the change with the 2026.03.0 release, and CI runs need a CI auth token. Check the LocalStack pricing page for the plan that fits your use.',
+      startOldNote:
+        'Releases published before that change still start without a token. The output on this page was produced with localstack/localstack:4.14.0, started with docker run and no token. It predates the change, so treat it as a stopgap rather than a default.',
+      startHealthNote:
+        'LocalStack answers on http://127.0.0.1:4566/_localstack/health when it is ready.',
+      pointTitle: 'Point Envilder at LocalStack',
+      pointDesc:
+        'Envilder has no LocalStack option, and the map file has no endpoint field: $config accepts only provider, vaultUrl and profile. Envilder passes no endpoint to its AWS client, so the AWS SDK for JavaScript that the CLI uses applies its own resolution, and that reads AWS_ENDPOINT_URL from the environment. Set four variables in the shell that runs Envilder:',
+      pointItems: [
+        'AWS_ENDPOINT_URL: the LocalStack gateway, http://127.0.0.1:4566.',
+        'AWS_REGION: any region. Seeding and reading must use the same one, because parameters are stored per region. Envilder reads AWS_REGION first, then AWS_DEFAULT_REGION, and ends at us-east-1 when it finds neither. The examples also set AWS_DEFAULT_REGION to the same value, because some SDKs your tests use (such as boto3) read only that one.',
+        'AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY: dummy values such as test. LocalStack accepts any credentials, but the SDK still needs some.',
+      ],
+      pointBashDesc: 'In bash or zsh:',
+      pointPowershellDesc: 'In PowerShell:',
+      pointRealAwsWarn:
+        'Set all four in the same shell. Without AWS_ENDPOINT_URL, Envilder calls real AWS with the dummy credentials and fails with The security token included in the request is invalid. Keep the dummy credentials anyway: a typo in the endpoint can then never reach a real account.',
+      pointGitBashNote:
+        'In Git Bash on Windows, an argument that starts with / such as --secret-path=/my-app/test/db-password is rewritten into a Windows path before Envilder sees it, and the map file ends up with a C:/Program Files/Git/... path. Set MSYS_NO_PATHCONV=1 first, or use PowerShell.',
+      seedTitle: 'Seed the test parameters',
+      seedDesc:
+        'Write the values Envilder will read. One push per variable creates the parameter in LocalStack and records the mapping in the map file, so you do not write it by hand. --push is written out although a push with --key, --value and --secret-path does not need it:',
+      seedOutputDesc:
+        'Each push prints the value and the path with asterisks and keeps only their last three characters:',
+      seedMapDesc: 'The map file now holds the two mappings:',
+      seedMapNote:
+        '--map=envilder.test.json and --provider=aws are written out on purpose. With an explicit --map, a push creates this file and never touches an envilder.json your project already has. Pushing a variable that is already mapped leaves the file as it is.',
+      seedCommitNote:
+        'The map file holds parameter names, not values: commit it, so your team and CI use the same one. The values exist only inside the container, so they are gone when you remove it. Seed again at the start of each run.',
+      runTitle: 'Run the tests with envilder exec',
+      runDesc:
+        'Put envilder exec in front of the test command, with the same --map and --provider. Everything after -- is your command:',
+      runCheckDesc:
+        'To see what a command receives, run one that prints which variables are set, never their values:',
+      runCheckOutputDesc:
+        'The first line is Envilder on stderr, the rest is your command. Run the same script without Envilder and both variables are reported as missing: the shell never had them.',
+      runInheritNote:
+        'Your command inherits the whole environment of the shell, including AWS_ENDPOINT_URL and the dummy credentials. A test that creates its own AWS client in the same process also talks to LocalStack, as long as its SDK reads AWS_ENDPOINT_URL. The .NET and Python SDK acceptance tests of this repository use the same variable.',
+      runProviderNote:
+        '--provider=aws overrides $config.provider and --map picks the file, so a leftover envilder.json in the folder, or a map file that names Azure, cannot change what this command reads.',
+      runExitDesc:
+        'Envilder exits with the exit code of your command, so a failing test fails the step or the script that called it. Exit code 125 is Envilder itself: it could not start your command.',
+      runMissingTitle: 'A missing secret stops the run',
+      runMissingDesc:
+        'Exec mode is fail-closed. If the map file lists a parameter that was never seeded, here STRIPE_KEY, the command does not start:',
+      runMissingOutputDesc:
+        'The exit code is 125. Your tests never run with a half-configured environment, which is the failure that otherwise shows up as a confusing null reference or a missing key deep inside a test.',
+      runDiskNote:
+        'In exec mode Envilder reads and writes no .env file: the values are resolved once, in memory, and handed to your command through its environment. That covers Envilder only. Your tests, or a tool they start, can still write the values wherever they want.',
+      ciTitle: 'Run it in GitHub Actions',
+      ciDesc:
+        'A service container starts LocalStack next to the job. The variables are set at job level, so every step, including the tests, sees them. The AWS credentials are dummy values: no OIDC role is involved, because nothing reaches a real account:',
+      commentWait: 'Wait until LocalStack answers',
+      commentSeed: 'Seed the test parameters',
+      commentRun: 'Run the tests with the secrets in their environment',
+      ciNotes: [
+        'The service reads LOCALSTACK_AUTH_TOKEN from a repository secret. Use a CI auth token, and pin the image tag in your own workflow so a new LocalStack release cannot change your pipeline.',
+        'This workflow was written from the GitHub Actions and LocalStack documentation and the commands above. Unlike the local flow, it was not run on a hosted runner while writing this guide.',
+        'npx envilder downloads the latest published CLI unless you pin one with npx envilder@<version>.',
+      ],
+      ciMore:
+        'For tests that read real SSM parameters in a pipeline, with OIDC instead of dummy credentials, see the',
+      ciMoreLink: 'GitHub Actions guide',
+      altTitle: 'The in-process alternative: Testcontainers and the SDKs',
+      altDesc:
+        'If your code calls the Envilder SDK instead of reading environment variables, start LocalStack from the tests themselves. The macalbert/envilder-examples repository has one example per runtime, each with tests for AWS SSM against LocalStack and for Azure Key Vault against LocalStack for Azure:',
+      altDotnet: '.NET: xUnit v3 and Testcontainers',
+      altPython: 'Python: pytest, Testcontainers and uv',
+      altTypescript: 'TypeScript: Vitest and Testcontainers',
+      altPoints: [
+        'Testcontainers starts and stops the emulators from the test run, so there is no docker run step and no seed command.',
+        'The tests build the cloud client themselves, aimed at the emulator, and hand it to the Envilder client. Everything after that line is the code your app runs.',
+        'The examples fetch the LocalStack auth token with Envilder from your own AWS account and pass it to the containers, so no token sits in a .env file or in the pipeline.',
+      ],
+      altChoose:
+        'Use envilder exec when your application reads environment variables and you want no change in test code. Use the SDK and Testcontainers when the application itself resolves a map file and you want the tests to own the emulator lifecycle.',
+      errorsTitle: 'Common errors',
+      thMessage: 'Message',
+      thFix: 'Fix',
+      errTokenFix:
+        'The request reached real AWS. AWS_ENDPOINT_URL is not set in the shell that runs Envilder, or it is set in another terminal.',
+      errRefusedFix:
+        'Nothing listens on that address. LocalStack is not running, is still starting, or publishes another port. Check docker ps and the health URL.',
+      errCredsFix:
+        'No credentials reached Envilder. Set AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY, even to dummy values.',
+      errNotFoundFix:
+        'The parameter was not seeded in this LocalStack, or was seeded in another region. Seed it again, and compare the path and AWS_REGION with the push.',
+      errorsMore: 'The full list of exit codes and messages is in the',
+      errorsMoreLink: 'envilder exec reference',
+      relatedTitle: 'Related pages',
+      relatedExec:
+        'envilder exec reference: options, exit codes and environment',
+      relatedGha:
+        'GitHub Actions guide: OIDC and real SSM parameters in a workflow',
+      relatedSsm: 'SSM to .env guide: create parameters and the map file',
+      relatedPush: 'envilder push reference: single-secret push',
+      relatedAws: 'AWS SSM provider setup',
       relatedMap: 'Map file reference',
     },
     pushReference: {
@@ -1506,6 +1867,20 @@ export const en: Translations = {
         cardSummary:
           'Install the CLI, map one secret and run your app with envilder exec, for AWS SSM or Azure Key Vault.',
       },
+      alternatives: {
+        title: 'Envilder vs Doppler, Infisical, chamber, SOPS and dotenvx',
+        description:
+          'Compare Envilder with Doppler, Infisical, chamber, SOPS and dotenvx: where secret values live, AWS SSM and Azure Key Vault support, and when each tool fits.',
+        heading:
+          'Envilder compared with Doppler, Infisical, chamber, SOPS and dotenvx',
+        intro:
+          'Is there an open source alternative to Doppler or Infisical that uses AWS SSM or Azure Key Vault directly? Envilder is an MIT-licensed CLI, GitHub Action and set of SDKs that reads secrets straight from AWS SSM Parameter Store or Azure Key Vault, using a map file in Git that holds names and paths, not values. It is not a vault: Doppler and Infisical store the secrets themselves and add a dashboard, rotation and syncs, while Envilder maps and resolves the secrets already in the vault you run. This page compares it with them and with chamber, SOPS and dotenvx, and says when not to choose Envilder.',
+        breadcrumb: 'Alternatives',
+        navLabel: 'Alternatives',
+        cardTitle: 'Envilder and its alternatives',
+        cardSummary:
+          'An honest comparison with Doppler, Infisical, chamber, SOPS and dotenvx, and when not to choose Envilder.',
+      },
       'guide-ssm-to-env': {
         title: 'Load AWS SSM Parameter Store secrets into a .env file',
         description:
@@ -1546,6 +1921,19 @@ export const en: Translations = {
         cardTitle: 'Load SSM parameters in GitHub Actions',
         cardSummary:
           'Sign in to AWS with OIDC and export SSM parameters as environment variables to the steps of a workflow job.',
+      },
+      'guide-localstack-integration-tests': {
+        title: 'Run integration tests against LocalStack without a .env file',
+        description:
+          'Load AWS SSM parameters in integration tests without a .env file: start LocalStack, seed parameters with Envilder, and run npm test, dotnet test or pytest through envilder exec, in CI too.',
+        heading: 'Run integration tests against LocalStack without a .env file',
+        intro:
+          'How can I load secrets from AWS Parameter Store in integration tests without a .env file? Run the test command through envilder exec against LocalStack. Start LocalStack, seed the parameters with envilder --push, point the AWS SDK at it with AWS_ENDPOINT_URL and dummy credentials, then run envilder exec -- followed by npm test, dotnet test or pytest. Envilder reads every parameter listed in a map file from the Parameter Store emulated by LocalStack and starts your tests with them as environment variables. It writes no .env file, and if a parameter is missing it exits with 125 without running a single test.',
+        breadcrumb: 'LocalStack integration tests',
+        navLabel: 'LocalStack integration tests',
+        cardTitle: 'Test against LocalStack without a .env',
+        cardSummary:
+          'Seed SSM parameters in LocalStack and run your integration tests through envilder exec, locally and in GitHub Actions.',
       },
       'aws-ssm': {
         title: 'Use Envilder with AWS SSM Parameter Store',
