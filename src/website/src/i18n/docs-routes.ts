@@ -1,9 +1,11 @@
 export const docsRouteKeys = [
   'hub',
   'getting-started',
+  'alternatives',
   'guide-ssm-to-env',
   'guide-azure-key-vault-to-env',
   'guide-github-actions-ssm',
+  'guide-localstack-integration-tests',
   'aws-ssm',
   'azure-key-vault',
   'custom-provider',
@@ -48,6 +50,12 @@ export const docsRouteManifest = [
     legacyHashes: ['overview', 'requirements', 'installation'],
   },
   {
+    key: 'alternatives',
+    path: '/docs/alternatives/',
+    navGroup: 'gettingStarted',
+    legacyHashes: [],
+  },
+  {
     key: 'guide-ssm-to-env',
     path: '/docs/guides/ssm-to-env/',
     navGroup: 'guides',
@@ -62,6 +70,12 @@ export const docsRouteManifest = [
   {
     key: 'guide-github-actions-ssm',
     path: '/docs/guides/github-actions-ssm/',
+    navGroup: 'guides',
+    legacyHashes: [],
+  },
+  {
+    key: 'guide-localstack-integration-tests',
+    path: '/docs/guides/localstack-integration-tests/',
     navGroup: 'guides',
     legacyHashes: [],
   },

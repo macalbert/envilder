@@ -7,6 +7,8 @@ export const ca: Translations = {
       "Mapeja variables d'entorn a AWS SSM o Azure Key Vault un cop i executa qualsevol ordre amb els secrets al seu entorn. Sense .env al disc. CLI, Action i SDKs open source.",
     ogImageAlt:
       'Envilder - executa apps amb secrets d’AWS SSM i Azure Key Vault, sense fitxer .env',
+    organizationDescription:
+      "CLI, GitHub Action i SDKs d'execució open source que carreguen secrets d'AWS SSM Parameter Store i Azure Key Vault.",
   },
   notFound: {
     title: 'Pàgina no trobada | Envilder',
@@ -966,6 +968,250 @@ export const ca: Translations = {
       relatedExec: "Referència d'envilder exec",
       relatedMap: 'Referència del fitxer de mapa',
     },
+    alternatives: {
+      whatTitle: 'Què és Envilder i què no és',
+      whatItems: [
+        "Un fitxer de mapatge, envilder.json, que llista cada variable i el paràmetre d'AWS SSM o el secret d'Azure Key Vault del qual surt. Es versiona a Git sense cap valor.",
+        'Una CLI, una GitHub Action i uns SDK per a .NET, Python i Node.js que llegeixen aquests valors de la teva caixa forta i els passen a la teva comanda, al teu job o al teu procés.',
+        'No és una caixa forta. Els valors es queden a AWS SSM Parameter Store o a Azure Key Vault, i AWS o Azure continuen decidint qui els pot llegir.',
+        'No és un servei allotjat, un tauler, un motor de rotació ni un operador de Kubernetes.',
+      ],
+      tableTitle: "D'un cop d'ull",
+      tableDesc:
+        'On guarda cada eina els valors dels secrets, i com es relaciona amb AWS SSM Parameter Store i Azure Key Vault.',
+      thTool: 'Eina',
+      thKind: 'Què és',
+      thValues: 'On viuen els valors',
+      thSsm: 'AWS SSM Parameter Store',
+      thKeyVault: 'Azure Key Vault',
+      rows: [
+        {
+          tool: 'Envilder',
+          kind: 'Capa de mapatge i resolució: CLI, GitHub Action i SDK',
+          values: 'Al teu AWS SSM o Azure Key Vault',
+          ssm: 'Llegeix i escriu directament',
+          keyVault: 'Llegeix i escriu directament',
+        },
+        {
+          tool: 'Doppler',
+          kind: 'Gestor de secrets allotjat, amb tauler i CLI',
+          values: 'A Doppler',
+          ssm: 'Destinació de sincronització: Doppler hi escriu una còpia',
+          keyVault: 'Destinació de sincronització: Doppler hi escriu una còpia',
+        },
+        {
+          tool: 'Infisical',
+          kind: 'Plataforma de codi obert, a Infisical Cloud o autoallotjada',
+          values: 'A Infisical',
+          ssm: 'Destinació de sincronització: Infisical hi escriu una còpia',
+          keyVault:
+            'Destinació de sincronització: Infisical hi escriu una còpia',
+        },
+        {
+          tool: 'chamber',
+          kind: 'CLI per a AWS',
+          values: 'A AWS SSM Parameter Store per defecte',
+          ssm: 'Llegeix i escriu directament (backend per defecte)',
+          keyVault: 'No apareix com a backend',
+        },
+        {
+          tool: 'SOPS',
+          kind: 'Editor de fitxers xifrats',
+          values: 'Als fitxers xifrats',
+          ssm: 'No aplica',
+          keyVault: 'Un dels backends de xifratge compatibles',
+        },
+        {
+          tool: 'dotenvx',
+          kind: 'Xifra fitxers .env',
+          values: 'Al fitxer .env xifrat, amb la clau a part',
+          ssm: 'No aplica',
+          keyVault: 'No aplica',
+        },
+      ],
+      tableNote:
+        "Una destinació de sincronització és un magatzem que rep una còpia de valors guardats a l'eina. No aplica vol dir que l'eina no treballa amb aquest tipus de magatzem.",
+      toolsTitle: 'Quan triar una altra eina',
+      tools: [
+        {
+          title: 'Doppler',
+          desc: "Doppler és un gestor de secrets allotjat. Els secrets viuen a projectes i configuracions de Doppler, i la seva CLI els injecta amb doppler run. Les seves integracions els poden sincronitzar a AWS Parameter Store i Azure Key Vault, de manera que aquests magatzems en reben una còpia mentre Doppler continua sent el lloc on s'editen. Envilder no té magatzem propi: llegeix directament el d'AWS o Azure.",
+          chooseTitle: "Tria Doppler en comptes d'Envilder quan:",
+          choose: [
+            'Vols un tauler web on la gent gestioni els secrets per projecte i entorn.',
+            "Necessites rotació de secrets. Doppler documenta secrets rotats per a serveis com usuaris IAM d'AWS i bases de dades.",
+            "Vols peticions de canvi, registres d'activitat, inici de sessió únic SAML o aprovisionament SCIM dins del producte.",
+            'Vols un sol lloc que alimenti moltes plataformes, no només AWS i Azure.',
+          ],
+        },
+        {
+          title: 'Infisical',
+          desc: "Infisical es descriu com una plataforma de codi obert d'infraestructura de seguretat. El seu repositori té llicència MIT excepte els directoris ee, que contenen funcions que requereixen una llicència d'Infisical. Guarda ell mateix els secrets, a Infisical Cloud o autoallotjat, i les seves Secret Syncs els envien a destinacions com AWS Parameter Store i Azure Key Vault.",
+          chooseTitle: "Tria Infisical en comptes d'Envilder quan:",
+          choose: [
+            'Vols una caixa forta de codi obert amb tauler que puguis allotjar tu mateix.',
+            "Necessites rotació de secrets, secrets dinàmics, versions de secrets amb recuperació en un punt del temps o fluxos d'aprovació.",
+            'Vols un operador de Kubernetes, o un agent que injecti secrets sense canviar el codi.',
+            'Vols escaneig de secrets, certificats o accés privilegiat a la mateixa plataforma.',
+          ],
+        },
+        {
+          title: 'chamber',
+          desc: "chamber, de Segment, és una CLI que guarda secrets a AWS SSM Parameter Store, amb AWS Secrets Manager i S3 com a altres backends (el seu README marca S3 com a experimental). chamber exec carrega tots els secrets d'un o més serveis a l'entorn d'una comanda. És l'eina més propera a Envilder per a AWS: cap magatzem addicional. Només funciona amb AWS i tria els secrets per nom de servei, mentre que Envilder llista cada variable i la seva ruta en un fitxer de mapatge revisable i també admet Azure Key Vault.",
+          chooseTitle: "Tria chamber en comptes d'Envilder quan:",
+          choose: [
+            "Només uses AWS i vols carregar tots els secrets d'un servei sense llistar-los un per un.",
+            'Vols AWS Secrets Manager com a backend. Envilder no el suporta.',
+            'Vols les seves ordres list, history, tag i find per inspeccionar el magatzem des del terminal.',
+          ],
+        },
+        {
+          title: 'SOPS',
+          desc: "SOPS és un editor de fitxers xifrats en formats YAML, JSON, ENV, INI i binari. Xifra amb AWS KMS, GCP KMS, Azure Key Vault, HuaweiCloud KMS, age o PGP, i és un projecte sandbox de la CNCF amb llicència Mozilla Public License 2.0. Els valors viuen al mateix fitxer xifrat, així que no hi ha cap magatzem de secrets a part d'on llegir. Amb Envilder el repositori guarda noms i rutes, mai valors, ni tan sols xifrats.",
+          chooseTitle: "Tria SOPS en comptes d'Envilder quan:",
+          choose: [
+            'Vols secrets versionats a Git en forma xifrada, junt amb el codi.',
+            'Necessites xifrar fitxers de configuració sencers en formats com YAML o JSON, no només variables.',
+            'Ja treballes amb claus age o PGP, o amb un servei de claus com AWS KMS o Azure Key Vault, i no vols cap magatzem de secrets.',
+          ],
+        },
+        {
+          title: 'dotenvx',
+          desc: "dotenvx xifra els valors dels fitxers .env perquè el fitxer xifrat es pugui versionar a Git. Una clau privada, guardada a .env.keys o a la variable d'entorn DOTENV_PRIVATE_KEY, els desxifra quan dotenvx run arrenca la teva comanda. El seu README no llista AWS SSM ni Azure Key Vault com a fonts.",
+          chooseTitle: "Tria dotenvx en comptes d'Envilder quan:",
+          choose: [
+            "Vols que els secrets viatgin amb el codi a Git i els desbloquegi una sola clau privada en temps d'execució.",
+            "No tens, o no vols fer servir, un compte d'AWS o Azure per als secrets.",
+            'Vols mantenir un flux de treball amb .env que funcioni amb qualsevol llenguatge.',
+          ],
+        },
+      ],
+      notTitle: 'Quan no triar Envilder',
+      notDesc:
+        "Envilder encaixa quan AWS SSM Parameter Store o Azure Key Vault ja guarden els teus secrets i vols un únic mapa revisable per damunt. No és l'eina adequada quan:",
+      notItems: [
+        "Necessites un tauler on la gent que no fa servir un terminal gestioni els secrets. Envilder no té interfície: els valors es canvien a la consola d'AWS o Azure, o amb envilder --push.",
+        'Necessites rotació de secrets o secrets dinàmics. Envilder llegeix i escriu valors; no els rota.',
+        "Necessites una caixa forta allotjada, o no tens compte d'AWS ni d'Azure. Envilder només llegeix caixes fortes que ja tens.",
+        'Vols secrets versionats a Git en forma xifrada. Envilder només versiona noms i rutes, així que SOPS o dotenvx hi encaixen millor.',
+        'Necessites un controlador que sincronitzi secrets a objectes Secret natius de Kubernetes. Envilder resol els valors en un job o un procés i no inclou cap operador.',
+        "Necessites un backend diferent d'AWS SSM Parameter Store o Azure Key Vault. AWS Secrets Manager i Google Cloud Secret Manager no estan disponibles.",
+        "Necessites fluxos d'aprovació, historial de canvis o registres d'auditoria dins de l'eina. Envilder no n'afegeix cap: fes servir el que ofereixen AWS o Azure.",
+      ],
+      modesTitle: "Tria el mode: on s'han de resoldre els secrets?",
+      modesDesc:
+        "El mateix envilder.json funciona en tots els modes, així que l'elecció depèn d'on calen els valors, no del fitxer de mapatge.",
+      thScenario: 'Escenari',
+      thUse: 'Usa',
+      thWhy: 'Per què',
+      modeRows: [
+        {
+          scenario: 'Desenvolupament local',
+          use: 'envilder exec',
+          why: "Arrenca la teva comanda amb els valors a l'entorn i no escriu cap fitxer .env. Baixa els valors a un fitxer .env només quan una eina el necessiti.",
+        },
+        {
+          scenario: 'CI/CD a GitHub',
+          use: 'La GitHub Action',
+          why: "Després d'un pas d'inici de sessió OIDC separat (configure-aws-credentials o azure/login), exporta els valors, amb emmascarament als logs, als passos següents del job.",
+        },
+        {
+          scenario:
+            'AWS Lambda, Azure Functions, Container Apps, ECS/Fargate i App Service',
+          use: 'Els SDK per a .NET, Python i Node.js',
+          why: "Resolen els valors dins de l'aplicació en arrencar, amb la identitat que li dona la plataforma, com un rol IAM o una identitat gestionada. Sense fitxer ni procés addicional.",
+        },
+      ],
+      modesNote:
+        'Els equips que despleguen a funcions serverless o contenidors gestionats sense equip de plataforma poden fer servir els SDK tal com són: no cal instal·lar res al host.',
+      commentLocal:
+        "# Desenvolupament local: valors només a l'entorn de la comanda",
+      commentFile: '# Quan una eina necessita un fitxer .env',
+      sourcesTitle: 'Fonts',
+      sourcesDesc:
+        "Les afirmacions sobre altres eines surten de la seva documentació oficial, llegida el novembre de 2026. Els productes canvien, així que consulta les seves pàgines per veure'n l'estat actual.",
+      sources: [
+        {
+          label: 'Doppler: guia de la CLI',
+          href: 'https://docs.doppler.com/docs/cli',
+        },
+        {
+          label: 'Doppler: AWS Parameter Store',
+          href: 'https://docs.doppler.com/docs/aws-parameter-store',
+        },
+        {
+          label: 'Doppler: Azure Key Vault',
+          href: 'https://docs.doppler.com/docs/azure-key-vault',
+        },
+        {
+          label: 'Doppler: índex de la documentació',
+          href: 'https://docs.doppler.com/llms.txt',
+        },
+        {
+          label: 'Infisical: README',
+          href: 'https://github.com/Infisical/infisical#readme',
+        },
+        {
+          label: 'Infisical: sincronització amb AWS Parameter Store',
+          href: 'https://infisical.com/docs/integrations/secret-syncs/aws-parameter-store',
+        },
+        {
+          label: 'Infisical: sincronització amb Azure Key Vault',
+          href: 'https://infisical.com/docs/integrations/secret-syncs/azure-key-vault',
+        },
+        {
+          label: 'chamber: README',
+          href: 'https://github.com/segmentio/chamber#readme',
+        },
+        {
+          label: 'SOPS: documentació',
+          href: 'https://getsops.io/docs/',
+        },
+        {
+          label: 'dotenvx: README',
+          href: 'https://github.com/dotenvx/dotenvx#readme',
+        },
+      ],
+      relatedTitle: 'Relacionat',
+      related: [
+        {
+          path: '/docs/getting-started/',
+          label: 'Comença amb Envilder',
+        },
+        {
+          path: '/docs/guides/ssm-to-env/',
+          label: "Carrega paràmetres d'AWS SSM en un fitxer .env",
+        },
+        {
+          path: '/docs/guides/azure-key-vault-to-env/',
+          label: "Sincronitza secrets d'Azure Key Vault en un fitxer .env",
+        },
+        {
+          path: '/docs/guides/github-actions-ssm/',
+          label: "Carrega paràmetres d'AWS SSM a GitHub Actions",
+        },
+        {
+          path: '/docs/cli/exec/',
+          label: 'Referència de envilder exec',
+        },
+        {
+          path: '/docs/github-action/',
+          label: 'Referència de la GitHub Action',
+        },
+        {
+          path: '/docs/sdks/dotnet/',
+          label: 'SDK de .NET',
+        },
+        {
+          path: '/docs/sdks/python/',
+          label: 'SDK de Python',
+        },
+        {
+          path: '/docs/sdks/nodejs/',
+          label: 'SDK de Node.js',
+        },
+      ],
+    },
     guideGithubActionsSsm: {
       flowTitle: 'Com funciona',
       flowItems: [
@@ -1076,6 +1322,124 @@ export const ca: Translations = {
       relatedAws: 'Configuració del proveïdor AWS SSM',
       relatedSsm: 'Guia SSM a .env: crea els paràmetres i el fitxer de mapa',
       relatedExec: 'Referència de envilder exec',
+      relatedMap: 'Referència del fitxer de mapa',
+    },
+    guideLocalstackIntegrationTests: {
+      flowTitle: 'Com funciona',
+      flowItems: [
+        "LocalStack executa un emulador d'AWS Systems Manager Parameter Store (SSM) en un contenidor Docker, amb la passarel·la al port 4566.",
+        "Envilder llegeix un fitxer de mapa i crida ssm:GetParameter, amb desxifrat, un cop per variable. L'SDK d'AWS dins d'Envilder envia aquestes crides a LocalStack perquè AWS_ENDPOINT_URL hi apunta.",
+        "Envilder inicia l'ordre dels tests amb els valors a l'entorn. Si falta un paràmetre, és buit o no es pot llegir, l'ordre no s'inicia i Envilder surt amb 125.",
+        'En aquest mode Envilder no llegeix ni escriu cap fitxer .env.',
+      ],
+      prereqTitle: 'Requisits previs',
+      prereqItems: [
+        'Docker, per executar LocalStack.',
+        "Node.js 22.12 o superior, perquè la CLI d'Envilder és un paquet de Node.js. Val també per a projectes .NET i Python: només l'ordre dels tests és teva. Instal·la la CLI amb npm install -g envilder, o posa npx davant de les ordres envilder d'aquesta guia.",
+        "Una ordre de tests que llegeixi la configuració de variables d'entorn, com npm test, dotnet test o pytest.",
+      ],
+      startTitle: 'Inicia LocalStack',
+      startDesc:
+        "Inicia el contenidor i publica el port de la passarel·la. El token d'autenticació passa des del teu shell sense escriure'l a l'ordre:",
+      startComposeDesc: 'El mateix amb Docker Compose:',
+      startTokenNote:
+        "Les imatges recents de LocalStack no arrenquen sense un token d'autenticació. Quan es va escriure aquesta guia, localstack/localstack i localstack/localstack:stable (versió 2026.10.7) sortien en arrencar amb License activation failed. LocalStack va anunciar el canvi amb la versió 2026.03.0, i les execucions de CI necessiten un token d'autenticació de CI. Consulta la pàgina de preus de LocalStack per veure quin pla s'adapta al teu ús.",
+      startOldNote:
+        "Les versions publicades abans d'aquest canvi encara arrenquen sense token. La sortida d'aquesta pàgina s'ha obtingut amb localstack/localstack:4.14.0, iniciada amb docker run i sense token. És anterior al canvi, així que considera-la una solució provisional i no una opció per defecte.",
+      startHealthNote:
+        'LocalStack respon a http://127.0.0.1:4566/_localstack/health quan està a punt.',
+      pointTitle: 'Apunta Envilder a LocalStack',
+      pointDesc:
+        "Envilder no té cap opció per a LocalStack, i el fitxer de mapa no té cap camp d'endpoint: $config només accepta provider, vaultUrl i profile. Envilder no passa cap endpoint al seu client d'AWS, així que l'SDK d'AWS per a JavaScript que usa la CLI aplica la seva pròpia resolució, i aquesta llegeix AWS_ENDPOINT_URL de l'entorn. Defineix quatre variables al shell que executa Envilder:",
+      pointItems: [
+        'AWS_ENDPOINT_URL: la passarel·la de LocalStack, http://127.0.0.1:4566.',
+        'AWS_REGION: qualsevol regió. Cal sembrar i llegir amb la mateixa, perquè els paràmetres es desen per regió. Envilder llegeix primer AWS_REGION, després AWS_DEFAULT_REGION, i acaba a us-east-1 si no troba cap. Els exemples també fixen AWS_DEFAULT_REGION amb el mateix valor, perquè alguns SDK que fan servir els teus tests (com boto3) només llegeixen aquesta.',
+        "AWS_ACCESS_KEY_ID i AWS_SECRET_ACCESS_KEY: valors fictis com test. LocalStack accepta qualsevol credencial, però l'SDK en necessita alguna.",
+      ],
+      pointBashDesc: 'A bash o zsh:',
+      pointPowershellDesc: 'A PowerShell:',
+      pointRealAwsWarn:
+        "Defineix les quatre al mateix shell. Sense AWS_ENDPOINT_URL, Envilder crida l'AWS real amb les credencials fictícies i falla amb The security token included in the request is invalid. Mantén igualment les credencials fictícies: així una errada a l'endpoint mai no pot arribar a un compte real.",
+      pointGitBashNote:
+        'A Git Bash a Windows, un argument que comença per / com --secret-path=/my-app/test/db-password es reescriu com una ruta de Windows abans que Envilder el vegi, i el fitxer de mapa acaba amb una ruta C:/Program Files/Git/.... Defineix abans MSYS_NO_PATHCONV=1, o usa PowerShell.',
+      seedTitle: 'Sembra els paràmetres de prova',
+      seedDesc:
+        "Escriu els valors que llegirà Envilder. Un push per variable crea el paràmetre a LocalStack i desa la relació al fitxer de mapa, així que no l'has d'escriure a mà. --push s'escriu expressament tot i que un push amb --key, --value i --secret-path no el necessita:",
+      seedOutputDesc:
+        'Cada push imprimeix el valor i la ruta amb asteriscs i només en conserva els tres últims caràcters:',
+      seedMapDesc: 'El fitxer de mapa ara conté les dues relacions:',
+      seedMapNote:
+        "--map=envilder.test.json i --provider=aws s'escriuen expressament. Amb un --map explícit, un push crea aquest fitxer i mai no toca un envilder.json que el teu projecte ja tingui. Fer push d'una variable que ja és al mapa deixa el fitxer tal com està.",
+      seedCommitNote:
+        "El fitxer de mapa conté noms de paràmetres, no valors: fes-ne commit, perquè el teu equip i el CI usin el mateix. Els valors només existeixen dins del contenidor, així que desapareixen quan l'elimines. Torna a sembrar a l'inici de cada execució.",
+      runTitle: 'Executa els tests amb envilder exec',
+      runDesc:
+        "Posa envilder exec davant de l'ordre dels tests, amb el mateix --map i --provider. Tot el que ve després de -- és la teva ordre:",
+      runCheckDesc:
+        "Per veure què rep una ordre, executa'n una que imprimeixi quines variables estan definides, mai els valors:",
+      runCheckOutputDesc:
+        'La primera línia és Envilder a stderr, la resta és la teva ordre. Executa el mateix script sense Envilder i les dues variables surten com a absents: el shell mai no les ha tingut.',
+      runInheritNote:
+        "La teva ordre hereta tot l'entorn del shell, incloent AWS_ENDPOINT_URL i les credencials fictícies. Un test que crea el seu propi client d'AWS al mateix procés també parla amb LocalStack, sempre que el seu SDK llegeixi AWS_ENDPOINT_URL. Els tests d'acceptació dels SDK de .NET i Python d'aquest repositori usen la mateixa variable.",
+      runProviderNote:
+        '--provider=aws té prioritat sobre $config.provider i --map tria el fitxer, així que un envilder.json oblidat a la carpeta, o un fitxer de mapa que anomeni Azure, no poden canviar què llegeix aquesta ordre.',
+      runExitDesc:
+        "Envilder surt amb el codi de sortida de la teva ordre, així que un test que falla fa fallar el pas o l'script que l'ha cridat. El codi 125 és d'Envilder mateix: no ha pogut iniciar la teva ordre.",
+      runMissingTitle: 'Un secret que falta atura l’execució',
+      runMissingDesc:
+        "El mode exec falla en tancat. Si el fitxer de mapa llista un paràmetre que mai no s'ha sembrat, aquí STRIPE_KEY, l'ordre no s'inicia:",
+      runMissingOutputDesc:
+        "El codi de sortida és 125. Els teus tests mai no s'executen amb un entorn a mig configurar, que és l'error que altrament apareix com una referència nul·la o una clau absent confusa dins d'un test.",
+      runDiskNote:
+        "En mode exec Envilder no llegeix ni escriu cap fitxer .env: els valors es resolen un cop, a memòria, i es lliuren a la teva ordre a través de l'entorn. Això només cobreix Envilder. Els teus tests, o una eina que iniciïn, poden escriure els valors allà on vulguin.",
+      ciTitle: 'Executa-ho a GitHub Actions',
+      ciDesc:
+        "Un contenidor de servei inicia LocalStack al costat del job. Les variables es defineixen a nivell de job, així que tots els passos, tests inclosos, les veuen. Les credencials d'AWS són valors fictis: no hi intervé cap rol OIDC, perquè res no arriba a un compte real:",
+      commentWait: 'Espera que LocalStack respongui',
+      commentSeed: 'Sembra els paràmetres de prova',
+      commentRun: "Executa els tests amb els secrets a l'entorn",
+      ciNotes: [
+        "El servei llegeix LOCALSTACK_AUTH_TOKEN d'un secret del repositori. Usa un token d'autenticació de CI, i fixa l'etiqueta de la imatge al teu workflow perquè una nova versió de LocalStack no pugui canviar el teu pipeline.",
+        "Aquest workflow s'ha escrit a partir de la documentació de GitHub Actions i de LocalStack i de les ordres anteriors. A diferència del flux local, no s'ha executat en un runner allotjat mentre s'escrivia aquesta guia.",
+        'npx envilder baixa l’última CLI publicada tret que n’ancoris una amb npx envilder@<version>.',
+      ],
+      ciMore:
+        'Per a tests que llegeixin paràmetres SSM reals en un pipeline, amb OIDC en lloc de credencials fictícies, consulta la',
+      ciMoreLink: 'guia de GitHub Actions',
+      altTitle: "L'alternativa al mateix procés: Testcontainers i els SDK",
+      altDesc:
+        "Si el teu codi crida l'SDK d'Envilder en lloc de llegir variables d'entorn, inicia LocalStack des dels mateixos tests. El repositori macalbert/envilder-examples té un exemple per a cada runtime, cadascun amb tests d'AWS SSM contra LocalStack i d'Azure Key Vault contra LocalStack for Azure:",
+      altDotnet: '.NET: xUnit v3 i Testcontainers',
+      altPython: 'Python: pytest, Testcontainers i uv',
+      altTypescript: 'TypeScript: Vitest i Testcontainers',
+      altPoints: [
+        "Testcontainers inicia i atura els emuladors des de l'execució dels tests, així que no hi ha cap pas docker run ni cap ordre de sembra.",
+        "Els tests construeixen ells mateixos el client del núvol, apuntat a l'emulador, i el lliuren al client d'Envilder. Tot el que ve després d'aquesta línia és el codi que executa la teva aplicació.",
+        "Els exemples obtenen el token d'autenticació de LocalStack amb Envilder del teu propi compte d'AWS i el passen als contenidors, així que cap token no queda en un fitxer .env ni al pipeline.",
+      ],
+      altChoose:
+        "Usa envilder exec quan la teva aplicació llegeix variables d'entorn i no vols cap canvi al codi dels tests. Usa l'SDK i Testcontainers quan l'aplicació mateixa resol un fitxer de mapa i vols que els tests siguin propietaris del cicle de vida de l'emulador.",
+      errorsTitle: 'Errors habituals',
+      thMessage: 'Missatge',
+      thFix: 'Solució',
+      errTokenFix:
+        "La petició ha arribat a l'AWS real. AWS_ENDPOINT_URL no està definida al shell que executa Envilder, o està definida en un altre terminal.",
+      errRefusedFix:
+        "Res no escolta en aquesta adreça. LocalStack no s'executa, encara està arrencant o publica un altre port. Revisa docker ps i la URL d'estat.",
+      errCredsFix:
+        'Cap credencial no ha arribat a Envilder. Defineix AWS_ACCESS_KEY_ID i AWS_SECRET_ACCESS_KEY, encara que siguin valors fictis.',
+      errNotFoundFix:
+        "El paràmetre no s'ha sembrat en aquest LocalStack, o s'ha sembrat en una altra regió. Torna a sembrar-lo i compara la ruta i AWS_REGION amb el push.",
+      errorsMore: 'La llista completa de codis de sortida i missatges és a la',
+      errorsMoreLink: 'referència de envilder exec',
+      relatedTitle: 'Pàgines relacionades',
+      relatedExec:
+        'Referència de envilder exec: opcions, codis de sortida i entorn',
+      relatedGha:
+        'Guia de GitHub Actions: OIDC i paràmetres SSM reals en un workflow',
+      relatedSsm: 'Guia SSM a .env: crea els paràmetres i el fitxer de mapa',
+      relatedPush: 'Referència de envilder push: push d’un sol secret',
+      relatedAws: 'Configuració del proveïdor AWS SSM',
       relatedMap: 'Referència del fitxer de mapa',
     },
     pushReference: {
@@ -1498,10 +1862,11 @@ export const ca: Translations = {
     intro: 'Tot el que necessites per començar amb Envilder.',
     pages: {
       hub: {
-        title: "Documentació d'Envilder",
+        title: "Envilder docs: secrets d'AWS SSM i Key Vault a .env",
         description:
           "Guies per utilitzar Envilder amb AWS SSM Parameter Store, Azure Key Vault, la CLI, GitHub Action i SDKs de temps d'execució.",
-        heading: "Documentació d'Envilder",
+        heading:
+          "Envilder docs: carrega secrets d'AWS SSM i Azure Key Vault a .env, CI i apps",
         intro:
           "Tria una guia per configurar Envilder, resoldre secrets o carregar-los en temps d'execució.",
         breadcrumb: 'Documentació',
@@ -1524,10 +1889,24 @@ export const ca: Translations = {
         cardSummary:
           'Instal·la la CLI, mapeja un secret i executa la teva app amb envilder exec, per a AWS SSM o Azure Key Vault.',
       },
+      alternatives: {
+        title: 'Envilder vs Doppler, Infisical, chamber, SOPS i dotenvx',
+        description:
+          "Compara Envilder amb Doppler, Infisical, chamber, SOPS i dotenvx: on viuen els valors dels secrets, el suport d'AWS SSM i Azure Key Vault, i quan encaixa cada eina.",
+        heading:
+          'Envilder comparat amb Doppler, Infisical, chamber, SOPS i dotenvx',
+        intro:
+          "Hi ha una alternativa de codi obert a Doppler o Infisical que usi AWS SSM o Azure Key Vault directament? Envilder és una CLI, una GitHub Action i uns SDK amb llicència MIT que llegeixen els secrets directament d'AWS SSM Parameter Store o d'Azure Key Vault, amb un fitxer de mapatge a Git que guarda noms i rutes, no valors. No és una caixa forta: Doppler i Infisical guarden ells mateixos els secrets i hi afegeixen un tauler, rotació i sincronitzacions, mentre que Envilder mapeja i resol els secrets que ja tens a la caixa forta que fas servir. Aquesta pàgina el compara amb ells i amb chamber, SOPS i dotenvx, i diu quan no triar Envilder.",
+        breadcrumb: 'Alternatives',
+        navLabel: 'Alternatives',
+        cardTitle: 'Envilder i les seves alternatives',
+        cardSummary:
+          'Una comparació honesta amb Doppler, Infisical, chamber, SOPS i dotenvx, i quan no triar Envilder.',
+      },
       'guide-ssm-to-env': {
         title: "Carrega paràmetres d'AWS SSM Parameter Store en un fitxer .env",
         description:
-          "Exporta paràmetres d'AWS SSM Parameter Store a un fitxer .env amb la CLI d'Envilder: política IAM, mapa envilder.json, diversos entorns, mode exec, CI i errors.",
+          "Utilitza AWS SSM Parameter Store com a cambra forta de secrets i carrega'l en un fitxer .env amb la CLI d'Envilder: política IAM, mapa envilder.json, entorns, mode exec i CI.",
         heading:
           "Carrega paràmetres d'AWS SSM Parameter Store en un fitxer .env",
         intro:
@@ -1567,10 +1946,24 @@ export const ca: Translations = {
         cardSummary:
           "Inicia sessió a AWS amb OIDC i exporta paràmetres SSM com a variables d'entorn als passos d'un job d'un workflow.",
       },
+      'guide-localstack-integration-tests': {
+        title: 'Executa tests d’integració contra LocalStack sense fitxer .env',
+        description:
+          "Carrega paràmetres d'AWS SSM en tests d'integració sense fitxer .env: inicia LocalStack, sembra els paràmetres amb Envilder i executa npm test, dotnet test o pytest amb envilder exec, també al CI.",
+        heading:
+          'Executa tests d’integració contra LocalStack sense fitxer .env',
+        intro:
+          "Com puc carregar secrets d'AWS Parameter Store en tests d'integració sense fitxer .env? Executa l'ordre dels tests amb envilder exec contra LocalStack. Inicia LocalStack, sembra els paràmetres amb envilder --push, apunta-hi l'SDK d'AWS amb AWS_ENDPOINT_URL i credencials fictícies, i executa envilder exec -- seguit de npm test, dotnet test o pytest. Envilder llegeix cada paràmetre llistat en un fitxer de mapa del Parameter Store emulat per LocalStack i inicia els teus tests amb aquests valors com a variables d'entorn. No escriu cap fitxer .env, i si falta un paràmetre surt amb 125 sense executar ni un sol test.",
+        breadcrumb: 'Tests amb LocalStack',
+        navLabel: 'Tests amb LocalStack',
+        cardTitle: 'Prova contra LocalStack sense .env',
+        cardSummary:
+          "Sembra paràmetres SSM a LocalStack i executa els tests d'integració amb envilder exec, en local i a GitHub Actions.",
+      },
       'aws-ssm': {
         title: 'Utilitza Envilder amb AWS SSM Parameter Store',
         description:
-          'Configura les credencials AWS i els permisos IAM per a Envilder amb AWS SSM Parameter Store.',
+          "AWS SSM Parameter Store pot fer de cambra forta de secrets i Envilder hi carrega. Configura les credencials AWS i els permisos IAM per a la CLI, l'Action i els SDKs.",
         heading: 'AWS SSM',
         intro:
           'Configura credencials, permisos IAM i un paràmetre de prova per a AWS SSM Parameter Store.',
