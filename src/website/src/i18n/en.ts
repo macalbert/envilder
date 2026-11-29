@@ -31,7 +31,6 @@ export const en: Translations = {
     docsSdks: 'SDKs',
     docsReference: 'Reference',
     getStarted: 'Get Started',
-    ariaGithub: 'GitHub',
     ariaSponsor: 'Sponsor',
     starOnGithub: 'Star on GitHub',
     starFallback: 'Star',

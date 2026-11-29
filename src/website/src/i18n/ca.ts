@@ -31,7 +31,6 @@ export const ca: Translations = {
     docsSdks: 'SDKs',
     docsReference: 'Referència',
     getStarted: 'Comença',
-    ariaGithub: 'GitHub',
     ariaSponsor: 'Patrocina',
     starOnGithub: 'Dona una estrella a GitHub',
     starFallback: 'Estrella',

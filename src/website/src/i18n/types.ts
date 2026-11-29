@@ -12,7 +12,6 @@ export interface NavLinks {
   docsSdks: string;
   docsReference: string;
   getStarted: string;
-  ariaGithub: string;
   ariaSponsor: string;
   starOnGithub: string;
   starFallback: string;
