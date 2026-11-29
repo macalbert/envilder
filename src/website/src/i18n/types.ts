@@ -747,6 +747,9 @@ export interface GuideDotnetParameterStoreTranslations {
   relatedSdk: string;
   relatedSsm: string;
   relatedGha: string;
+  localTestsDesc: string;
+  relatedLocalstack: string;
+  relatedAlternatives: string;
   relatedAws: string;
   relatedMap: string;
 }

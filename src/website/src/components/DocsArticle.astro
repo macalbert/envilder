@@ -2264,6 +2264,7 @@ const validateSdkRows = [
         <p>{dp.localOutputDesc}</p>
         <CodeBlock lang="text" code={dpLocalOutput} />
         <p class="note">{dp.localMissingNote}</p>
+        <p>{dp.localTestsDesc} <a href={localizedPath(lang, '/docs/guides/localstack-integration-tests/')}>{dp.relatedLocalstack}</a>.</p>
       </section>
 
       <section id="guide-related" class="docs-section">
@@ -2272,6 +2273,8 @@ const validateSdkRows = [
           <li><a href={localizedPath(lang, '/docs/sdks/dotnet/')}>{dp.relatedSdk}</a></li>
           <li><a href={localizedPath(lang, '/docs/guides/ssm-to-env/')}>{dp.relatedSsm}</a></li>
           <li><a href={localizedPath(lang, '/docs/guides/github-actions-ssm/')}>{dp.relatedGha}</a></li>
+          <li><a href={localizedPath(lang, '/docs/guides/localstack-integration-tests/')}>{dp.relatedLocalstack}</a></li>
+          <li><a href={localizedPath(lang, '/docs/alternatives/')}>{dp.relatedAlternatives}</a></li>
           <li><a href={localizedPath(lang, '/docs/providers/aws-ssm/')}>{dp.relatedAws}</a></li>
           <li><a href={localizedPath(lang, '/docs/map-file/')}>{dp.relatedMap}</a></li>
         </ul>

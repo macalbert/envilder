@@ -1482,6 +1482,11 @@ export const ca: Translations = {
       relatedSdk: "Referència de l'SDK .NET",
       relatedSsm: 'Carrega paràmetres SSM en un fitxer .env',
       relatedGha: 'Carrega paràmetres SSM a GitHub Actions',
+      localTestsDesc:
+        'Per executar tota una suite de tests així, amb dotnet test llançat a través de envilder exec, consulta',
+      relatedLocalstack:
+        'Executa tests d’integració contra LocalStack sense fitxer .env',
+      relatedAlternatives: 'Envilder i les seves alternatives',
       relatedAws: 'Configuració del proveïdor AWS SSM',
       relatedMap: 'Referència del fitxer de mapa',
     },

@@ -1485,6 +1485,11 @@ export const es: Translations = {
       relatedSdk: 'Referencia del SDK .NET',
       relatedSsm: 'Carga parámetros SSM en un archivo .env',
       relatedGha: 'Carga parámetros SSM en GitHub Actions',
+      localTestsDesc:
+        'Para ejecutar toda una suite de tests así, con dotnet test lanzado a través de envilder exec, consulta',
+      relatedLocalstack:
+        'Ejecuta tests de integración contra LocalStack sin archivo .env',
+      relatedAlternatives: 'Envilder y sus alternativas',
       relatedAws: 'Configuración del proveedor AWS SSM',
       relatedMap: 'Referencia del archivo de mapa',
     },
