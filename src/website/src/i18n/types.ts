@@ -584,6 +584,50 @@ export interface GuideAzureKeyVaultToEnvTranslations {
   relatedMap: string;
 }
 
+export interface AlternativesTranslations {
+  whatTitle: string;
+  whatItems: string[];
+  tableTitle: string;
+  tableDesc: string;
+  thTool: string;
+  thKind: string;
+  thValues: string;
+  thSsm: string;
+  thKeyVault: string;
+  rows: {
+    tool: string;
+    kind: string;
+    values: string;
+    ssm: string;
+    keyVault: string;
+  }[];
+  tableNote: string;
+  toolsTitle: string;
+  tools: {
+    title: string;
+    desc: string;
+    chooseTitle: string;
+    choose: string[];
+  }[];
+  notTitle: string;
+  notDesc: string;
+  notItems: string[];
+  modesTitle: string;
+  modesDesc: string;
+  thScenario: string;
+  thUse: string;
+  thWhy: string;
+  modeRows: { scenario: string; use: string; why: string }[];
+  modesNote: string;
+  commentLocal: string;
+  commentFile: string;
+  sourcesTitle: string;
+  sourcesDesc: string;
+  sources: { label: string; href: string }[];
+  relatedTitle: string;
+  related: { path: string; label: string }[];
+}
+
 export interface GuideGithubActionsSsmTranslations {
   flowTitle: string;
   prereqTitle: string;
@@ -703,6 +747,74 @@ export interface GuideDotnetParameterStoreTranslations {
   relatedSdk: string;
   relatedSsm: string;
   relatedGha: string;
+  relatedAws: string;
+  relatedMap: string;
+}
+
+export interface GuideLocalstackIntegrationTestsTranslations {
+  flowTitle: string;
+  flowItems: string[];
+  prereqTitle: string;
+  prereqItems: string[];
+  startTitle: string;
+  startDesc: string;
+  startComposeDesc: string;
+  startTokenNote: string;
+  startOldNote: string;
+  startHealthNote: string;
+  pointTitle: string;
+  pointDesc: string;
+  pointItems: string[];
+  pointBashDesc: string;
+  pointPowershellDesc: string;
+  pointRealAwsWarn: string;
+  pointGitBashNote: string;
+  seedTitle: string;
+  seedDesc: string;
+  seedOutputDesc: string;
+  seedMapDesc: string;
+  seedMapNote: string;
+  seedCommitNote: string;
+  runTitle: string;
+  runDesc: string;
+  runCheckDesc: string;
+  runCheckOutputDesc: string;
+  runInheritNote: string;
+  runProviderNote: string;
+  runExitDesc: string;
+  runMissingTitle: string;
+  runMissingDesc: string;
+  runMissingOutputDesc: string;
+  runDiskNote: string;
+  ciTitle: string;
+  ciDesc: string;
+  commentWait: string;
+  commentSeed: string;
+  commentRun: string;
+  ciNotes: string[];
+  ciMore: string;
+  ciMoreLink: string;
+  altTitle: string;
+  altDesc: string;
+  altDotnet: string;
+  altPython: string;
+  altTypescript: string;
+  altPoints: string[];
+  altChoose: string;
+  errorsTitle: string;
+  thMessage: string;
+  thFix: string;
+  errTokenFix: string;
+  errRefusedFix: string;
+  errCredsFix: string;
+  errNotFoundFix: string;
+  errorsMore: string;
+  errorsMoreLink: string;
+  relatedTitle: string;
+  relatedExec: string;
+  relatedGha: string;
+  relatedSsm: string;
+  relatedPush: string;
   relatedAws: string;
   relatedMap: string;
 }
@@ -970,8 +1082,10 @@ export interface DocsTranslations {
   pullReference: PullReferenceTranslations;
   guideSsmToEnv: GuideSsmToEnvTranslations;
   guideAzureKeyVaultToEnv: GuideAzureKeyVaultToEnvTranslations;
+  alternatives: AlternativesTranslations;
   guideGithubActionsSsm: GuideGithubActionsSsmTranslations;
   guideDotnetParameterStore: GuideDotnetParameterStoreTranslations;
+  guideLocalstackIntegrationTests: GuideLocalstackIntegrationTestsTranslations;
   pushReference: PushReferenceTranslations;
   execReference: ExecReferenceTranslations;
   validateReference: ValidateReferenceTranslations;
@@ -984,10 +1098,12 @@ export interface DocsTranslations {
   pages: Record<
     | 'hub'
     | 'getting-started'
+    | 'alternatives'
     | 'guide-ssm-to-env'
     | 'guide-azure-key-vault-to-env'
     | 'guide-github-actions-ssm'
     | 'guide-dotnet-parameter-store'
+    | 'guide-localstack-integration-tests'
     | 'aws-ssm'
     | 'azure-key-vault'
     | 'custom-provider'
@@ -1339,6 +1455,8 @@ export interface HomeMetaTranslations {
   title: string;
   description: string;
   ogImageAlt: string;
+  /** Describes Envilder as an organization in the structured data. */
+  organizationDescription: string;
 }
 
 export interface NotFoundTranslations {
