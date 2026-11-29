@@ -31,6 +31,10 @@
     "hash": "1ec2c2ecfdead17cd9a7c869681560c0bb159d4f1876904f4cae7e523b641838",
     "dateModified": "2026-11-14"
   },
+  "/docs/guides/dotnet-parameter-store/": {
+    "hash": "2cddb59b03af251ee6f4d1feccd3bd9e02f5321af97345be5ec69187638cfd78",
+    "dateModified": "2026-11-29"
+  },
   "/docs/guides/github-actions-ssm/": {
     "hash": "6fa7701804396d3960272eacf1ca5b27d4693115de3857b1c722159fd2089669",
     "dateModified": "2026-11-16"
