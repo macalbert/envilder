@@ -693,6 +693,70 @@ export interface GuideGithubActionsSsmTranslations {
   altPoints: string[];
 }
 
+export interface GuideDotnetParameterStoreTranslations {
+  paramsTitle: string;
+  paramsDesc: string;
+  paramsNote: string;
+  officialTitle: string;
+  officialInstallDesc: string;
+  officialProgramDesc: string;
+  officialProgramComment: string;
+  officialKeysDesc: string;
+  thParameter: string;
+  thKey: string;
+  officialKeysNote: string;
+  officialOptionsDesc: string;
+  officialOptionsCommentReload: string;
+  officialOptionsCommentNames: string;
+  officialOptionsItems: string[];
+  officialIamDesc: string;
+  officialIamNotes: string[];
+  envilderTitle: string;
+  envilderInstallDesc: string;
+  envilderMapDesc: string;
+  envilderProgramDesc: string;
+  envilderProgramComment: string;
+  envilderBehaviourTitle: string;
+  envilderBehaviourItems: string[];
+  envilderProviderNote: string;
+  envilderRegionNote: string;
+  envilderIamDesc: string;
+  envilderIamNote: string;
+  layerTitle: string;
+  layerDesc: string;
+  layerInstallDesc: string;
+  layerComment: string;
+  layerNote: string;
+  compareTitle: string;
+  compareDesc: string;
+  thAspect: string;
+  thOfficial: string;
+  thEnvilder: string;
+  compareRows: { label: string; official: string; envilder: string }[];
+  chooseTitle: string;
+  chooseOfficialTitle: string;
+  chooseOfficialItems: string[];
+  chooseEnvilderTitle: string;
+  chooseEnvilderItems: string[];
+  chooseNote: string;
+  localTitle: string;
+  localDesc: string;
+  localWarn: string;
+  statusSet: string;
+  statusMissing: string;
+  localOutputDesc: string;
+  localMissingNote: string;
+  relatedTitle: string;
+  relatedSdk: string;
+  relatedSsm: string;
+  relatedGha: string;
+  localTestsDesc: string;
+  relatedLocalstack: string;
+  relatedAlternatives: string;
+  relatedAws: string;
+  relatedMap: string;
+}
+
 export interface GuideLocalstackIntegrationTestsTranslations {
   flowTitle: string;
   flowItems: string[];
@@ -1026,6 +1090,7 @@ export interface DocsTranslations {
   guideAzureKeyVaultToEnv: GuideAzureKeyVaultToEnvTranslations;
   alternatives: AlternativesTranslations;
   guideGithubActionsSsm: GuideGithubActionsSsmTranslations;
+  guideDotnetParameterStore: GuideDotnetParameterStoreTranslations;
   guideLocalstackIntegrationTests: GuideLocalstackIntegrationTestsTranslations;
   pushReference: PushReferenceTranslations;
   execReference: ExecReferenceTranslations;
@@ -1043,6 +1108,7 @@ export interface DocsTranslations {
     | 'guide-ssm-to-env'
     | 'guide-azure-key-vault-to-env'
     | 'guide-github-actions-ssm'
+    | 'guide-dotnet-parameter-store'
     | 'guide-localstack-integration-tests'
     | 'aws-ssm'
     | 'azure-key-vault'
