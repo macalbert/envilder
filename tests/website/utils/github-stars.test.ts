@@ -7,10 +7,13 @@ import {
 const jsonResponse = (body: unknown, ok = true) =>
   ({ ok, json: async () => body }) as Response;
 
+const mockFetcher = (body: unknown) =>
+  vi.fn(async (_url: string, _init?: RequestInit) => jsonResponse(body));
+
 describe('fetchStarCount', () => {
   it('Should_ReturnStarCount_When_ApiResponds', async () => {
     // Arrange
-    const fetcher = vi.fn(async () => jsonResponse({ stargazers_count: 139 }));
+    const fetcher = mockFetcher({ stargazers_count: 139 });
 
     // Act
     const actual = await fetchStarCount(fetcher, undefined);
@@ -25,7 +28,7 @@ describe('fetchStarCount', () => {
 
   it('Should_SendBearerToken_When_TokenIsProvided', async () => {
     // Arrange
-    const fetcher = vi.fn(async () => jsonResponse({ stargazers_count: 1 }));
+    const fetcher = mockFetcher({ stargazers_count: 1 });
 
     // Act
     await fetchStarCount(fetcher, 'test-token');
@@ -39,10 +42,11 @@ describe('fetchStarCount', () => {
 
   it('Should_OmitAuthorization_When_NoTokenIsProvided', async () => {
     // Arrange
-    const fetcher = vi.fn(async () => jsonResponse({ stargazers_count: 1 }));
+    const fetcher = mockFetcher({ stargazers_count: 1 });
 
-    // Act
-    await fetchStarCount(fetcher, undefined);
+    // Act: an empty token is explicit omission; undefined would fall back
+    // to GITHUB_TOKEN from the environment (set on CI)
+    await fetchStarCount(fetcher, '');
 
     // Assert
     const init = fetcher.mock.calls[0][1] as RequestInit;
