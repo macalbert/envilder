@@ -471,7 +471,7 @@ var config = new ConfigurationBuilder()
 
 foreach (var key in new[] { "Database:Password", "Api:Token" })
 {
-    Console.WriteLine($"{key}: {(string.IsNullOrEmpty(config[key]) ? "missing" : "set")}");
+    Console.WriteLine($"{key}: {(string.IsNullOrEmpty(config[key]) ? "${dp.statusMissing}" : "${dp.statusSet}")}");
 }`;
 
 const dpOfficialOptions = `using Amazon;
@@ -528,7 +528,7 @@ var config = new ConfigurationBuilder()
 
 foreach (var key in new[] { "Database:Password", "Api:Token" })
 {
-    Console.WriteLine($"{key}: {(string.IsNullOrEmpty(config[key]) ? "missing" : "set")}");
+    Console.WriteLine($"{key}: {(string.IsNullOrEmpty(config[key]) ? "${dp.statusMissing}" : "${dp.statusSet}")}");
 }`;
 
 const dpEnvilderIam = `{
@@ -546,6 +546,9 @@ const dpEnvilderIam = `{
     }
   ]
 }`;
+
+const dpInstallJson =
+  'dotnet add package Microsoft.Extensions.Configuration.Json';
 
 const dpAppsettings = `{
   "Database": {
@@ -570,11 +573,12 @@ const dpLocalStart =
 
 const dpLocalEnv = `$env:AWS_ENDPOINT_URL = 'http://localhost:4566'
 $env:AWS_REGION = 'us-east-1'
+$env:AWS_DEFAULT_REGION = 'us-east-1'
 $env:AWS_ACCESS_KEY_ID = 'test'
 $env:AWS_SECRET_ACCESS_KEY = 'test'`;
 
-const dpLocalOutput = `Database:Password: set
-Api:Token: set`;
+const dpLocalOutput = `Database:Password: ${dp.statusSet}
+Api:Token: ${dp.statusSet}`;
 
 const dpKeyRows = [
   { parameter: '/my-app/dev/Database/Password', key: 'Database:Password' },
@@ -2218,6 +2222,8 @@ const validateSdkRows = [
       <section id="guide-appsettings" class="docs-section">
         <h2>{dp.layerTitle}</h2>
         <p>{dp.layerDesc}</p>
+        <p>{dp.layerInstallDesc}</p>
+        <CodeBlock lang="bash" code={dpInstallJson} />
         <CodeBlock lang="json" filename="appsettings.json" code={dpAppsettings} />
         <CodeBlock lang="csharp" filename="AddSystemsManager" code={dpLayerOfficial} />
         <CodeBlock lang="csharp" filename="AddEnvilder" code={dpLayerEnvilder} />

@@ -1348,7 +1348,7 @@ export const en: Translations = {
       ],
       envilderTitle: 'Option 2: the Envilder .NET SDK',
       envilderInstallDesc:
-        'Envilder is a NuGet package that reads a JSON map file and exposes the values as IConfiguration keys. It targets netstandard2.0, so it runs on .NET 6 and later and on .NET Framework 4.6.1 and later.',
+        'Envilder is a NuGet package that reads a JSON map file and exposes the values as IConfiguration keys. It targets netstandard2.0, so it runs on any in-support .NET release.',
       envilderMapDesc:
         'List each variable with the full name of its parameter. A / in a key becomes a : in the configuration key, and the provider is aws unless the file says otherwise:',
       envilderProgramDesc:
@@ -1373,6 +1373,8 @@ export const en: Translations = {
       layerTitle: 'Keep non-secret settings in appsettings.json',
       layerDesc:
         'Both providers are ordinary configuration sources, so the order decides who wins. Add the secrets after appsettings.json and keep only non-secret defaults in the file:',
+      layerInstallDesc:
+        'AddJsonFile comes from its own package. A console project needs it installed (ASP.NET Core already includes it):',
       layerComment: 'Non-secret defaults first, the parameters on top',
       layerNote:
         'A source added later overrides the ones before it. With Envilder, a key whose parameter does not exist adds nothing, so the appsettings value stays.',
@@ -1462,7 +1464,9 @@ export const en: Translations = {
       localDesc:
         'You can run both programs without an AWS account. LocalStack emulates Parameter Store, and AWS_ENDPOINT_URL makes the AWS SDK for .NET send its calls there. The output below was produced with localstack/localstack:4.14.0, which starts without an auth token. Newer images need LOCALSTACK_AUTH_TOKEN.',
       localWarn:
-        'Set all four variables in the same shell, and run the aws ssm put-parameter commands from the first section in it. Without AWS_ENDPOINT_URL, both providers call real AWS with the dummy credentials and fail.',
+        'Set all five variables in the same shell (AWS CLI v1 reads AWS_DEFAULT_REGION, not AWS_REGION), and run the aws ssm put-parameter commands from the first section in it. Without AWS_ENDPOINT_URL, both providers call real AWS with the dummy credentials and fail.',
+      statusSet: 'set',
+      statusMissing: 'missing',
       localOutputDesc:
         'Each program prints only whether a value is set, so no secret reaches the console. Both print the same:',
       localMissingNote:

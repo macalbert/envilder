@@ -459,6 +459,21 @@ describe('Static website SEO', () => {
     expect(hasEnglishComment).toBe(false);
   });
 
+  it('Should_LocalizeSampleOutput_When_CatalanDotnetParameterStoreGuideIsBuilt', () => {
+    // Arrange
+    const html = readDistFile(
+      'ca/docs/guides/dotnet-parameter-store/index.html',
+    );
+
+    // Act
+    const hasCatalanOutput = html.includes('Api:Token: definit');
+    const hasEnglishOutput = html.includes('Api:Token: set');
+
+    // Assert
+    expect(hasCatalanOutput).toBe(true);
+    expect(hasEnglishOutput).toBe(false);
+  });
+
   it('Should_AnswerTheQuestionFirst_When_AzureKeyVaultGuideIsBuilt', () => {
     // Arrange
     const html = readDistFile('docs/guides/azure-key-vault-to-env/index.html');

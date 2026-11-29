@@ -1358,7 +1358,7 @@ export const ca: Translations = {
       ],
       envilderTitle: "Opció 2: l'SDK .NET d'Envilder",
       envilderInstallDesc:
-        "Envilder és un paquet NuGet que llegeix un fitxer de mapa JSON i n'exposa els valors com a claus d'IConfiguration. Té com a destinació netstandard2.0, així que funciona amb .NET 6 i posteriors i amb .NET Framework 4.6.1 i posteriors.",
+        "Envilder és un paquet NuGet que llegeix un fitxer de mapa JSON i n'exposa els valors com a claus d'IConfiguration. Té com a destinació netstandard2.0, així que funciona amb qualsevol versió de .NET amb suport.",
       envilderMapDesc:
         'Llista cada variable amb el nom complet del seu paràmetre. Una / en una clau passa a ser un : a la clau de configuració, i el proveïdor és aws tret que el fitxer digui el contrari:',
       envilderProgramDesc:
@@ -1383,6 +1383,8 @@ export const ca: Translations = {
       layerTitle: 'Deixa els paràmetres no secrets a appsettings.json',
       layerDesc:
         "Tots dos proveïdors són fonts de configuració normals, així que l'ordre decideix qui guanya. Afegeix els secrets després d'appsettings.json i deixa al fitxer només valors per defecte que no siguin secrets:",
+      layerInstallDesc:
+        "AddJsonFile ve en un paquet propi. Un projecte de consola l'ha d'instal·lar (ASP.NET Core ja l'inclou):",
       layerComment:
         'Primer els valors per defecte no secrets, a sobre els paràmetres',
       layerNote:
@@ -1473,7 +1475,9 @@ export const ca: Translations = {
       localDesc:
         "Pots executar tots dos programes sense compte d'AWS. LocalStack emula Parameter Store, i AWS_ENDPOINT_URL fa que l'SDK d'AWS per a .NET hi enviï les crides. La sortida de sota es va produir amb localstack/localstack:4.14.0, que arrenca sense token d'autenticació. Les imatges més noves necessiten LOCALSTACK_AUTH_TOKEN.",
       localWarn:
-        "Defineix les quatre variables al mateix shell, i executa-hi les ordres aws ssm put-parameter de la primera secció. Sense AWS_ENDPOINT_URL, tots dos proveïdors criden l'AWS real amb les credencials fictícies i fallen.",
+        "Defineix les cinc variables al mateix shell (l'AWS CLI v1 llegeix AWS_DEFAULT_REGION, no AWS_REGION), i executa-hi les ordres aws ssm put-parameter de la primera secció. Sense AWS_ENDPOINT_URL, tots dos proveïdors criden l'AWS real amb les credencials fictícies i fallen.",
+      statusSet: 'definit',
+      statusMissing: 'absent',
       localOutputDesc:
         'Cada programa imprimeix només si un valor està definit, així cap secret arriba a la consola. Tots dos imprimeixen el mateix:',
       localMissingNote:

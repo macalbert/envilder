@@ -724,6 +724,7 @@ export interface GuideDotnetParameterStoreTranslations {
   envilderIamNote: string;
   layerTitle: string;
   layerDesc: string;
+  layerInstallDesc: string;
   layerComment: string;
   layerNote: string;
   compareTitle: string;
@@ -741,6 +742,8 @@ export interface GuideDotnetParameterStoreTranslations {
   localTitle: string;
   localDesc: string;
   localWarn: string;
+  statusSet: string;
+  statusMissing: string;
   localOutputDesc: string;
   localMissingNote: string;
   relatedTitle: string;
