@@ -20,8 +20,8 @@
     "dateModified": "2026-11-17"
   },
   "/docs/getting-started/": {
-    "hash": "2b4d31043d287580d200f989a2754e38726abb0c20c18cd87f341b68b34161dc",
-    "dateModified": "2026-11-17"
+    "hash": "b7aa4f822319d447caad3b7187453c731936597f85b8ddbe876db35e423306b8",
+    "dateModified": "2026-11-18"
   },
   "/docs/github-action/": {
     "hash": "6cd8c63432cacbd6f437311a32c011264d2c046acda4ea3bbda14b22a859267d",
@@ -30,6 +30,10 @@
   "/docs/guides/azure-key-vault-to-env/": {
     "hash": "1ec2c2ecfdead17cd9a7c869681560c0bb159d4f1876904f4cae7e523b641838",
     "dateModified": "2026-11-14"
+  },
+  "/docs/guides/dotnet-parameter-store/": {
+    "hash": "2cddb59b03af251ee6f4d1feccd3bd9e02f5321af97345be5ec69187638cfd78",
+    "dateModified": "2026-11-29"
   },
   "/docs/guides/github-actions-ssm/": {
     "hash": "6fa7701804396d3960272eacf1ca5b27d4693115de3857b1c722159fd2089669",
