@@ -7,7 +7,7 @@ workflows:
         - 'actions/checkout@v7'
     '.github/workflows/codeql-analysis.yml':
         - 'actions/checkout@v7'
-        - 'github/codeql-action@v4.39.3'
+        - 'github/codeql-action@v4.39.4'
     '.github/workflows/context7-refresh.yml': []
     '.github/workflows/coverage-report.yml':
         - 'actions/cache@v6'
@@ -22,7 +22,7 @@ workflows:
         - 'actions/upload-pages-artifact@v5'
         - 'astral-sh/setup-uv@v7'
         - 'aws-actions/configure-aws-credentials@v6.3.0'
-        - 'danielpalme/reportgenerator-github-action@v5.6.0'
+        - 'danielpalme/reportgenerator-github-action@5.6.1'
         - 'pnpm/action-setup@v6'
     '.github/workflows/dependabot-automerge.yml':
         - 'dependabot/fetch-metadata@v3'
@@ -204,9 +204,9 @@ dependencies:
         commit: 'sha1-e1253824e5c10ff9df46874f81ed3ec929e19cfd'
         owner_id: 57468012
         repo_id: 220391287
-    'danielpalme/reportgenerator-github-action@v5.6.0':
-        ref: 'v5.6.0'
-        commit: 'sha1-5f3701a41d14548c9b8e575a5c235230e515cbc0'
+    'danielpalme/reportgenerator-github-action@5.6.1':
+        ref: '5.6.1'
+        commit: 'sha1-70c37c4d588cff5bf9cf190830c6f01dfcfb884b'
         owner_id: 859606
         repo_id: 240972573
     'dependabot/fetch-metadata@v3':
@@ -224,9 +224,9 @@ dependencies:
         commit: 'sha1-d1b5dff021aa968b288b02285a8bf47471c5928a'
         owner_id: 1588572
         repo_id: 300422142
-    'github/codeql-action@v4.39.3':
-        ref: 'v4.39.3'
-        commit: 'sha1-33d7b85da1a04171e211befe2c739303b9a4c066'
+    'github/codeql-action@v4.39.4':
+        ref: 'v4.39.4'
+        commit: 'sha1-1bd86f2fdb4b86187fa4059f16f31a3202acc9ea'
         owner_id: 9919
         repo_id: 259445878
     'ncipollo/release-action@v1':
