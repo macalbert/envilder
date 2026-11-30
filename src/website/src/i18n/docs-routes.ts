@@ -5,6 +5,7 @@ export const docsRouteKeys = [
   'guide-ssm-to-env',
   'guide-azure-key-vault-to-env',
   'guide-github-actions-ssm',
+  'guide-dotnet-parameter-store',
   'guide-localstack-integration-tests',
   'aws-ssm',
   'azure-key-vault',
@@ -70,6 +71,12 @@ export const docsRouteManifest = [
   {
     key: 'guide-github-actions-ssm',
     path: '/docs/guides/github-actions-ssm/',
+    navGroup: 'guides',
+    legacyHashes: [],
+  },
+  {
+    key: 'guide-dotnet-parameter-store',
+    path: '/docs/guides/dotnet-parameter-store/',
     navGroup: 'guides',
     legacyHashes: [],
   },
