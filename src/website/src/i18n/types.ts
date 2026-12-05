@@ -1094,6 +1094,8 @@ export interface TroubleshootSsoTranslations {
   fixPromptDesc: string;
   fixPromptNotes: string[];
   fixProfileDesc: string;
+  profileFlagComment: string;
+  profileMapComment: string;
   verifyDesc: string;
   ciTitle: string;
   ciDesc: string;
@@ -1115,6 +1117,7 @@ export interface TroubleshootNotFoundTranslations {
   causes: string[];
   fixCompareDesc: string;
   fixRegionDesc: string;
+  findRegionComment: string;
   fixCreateDesc: string;
   fixCreateNote: string;
   fixMapDesc: string;
@@ -1213,6 +1216,8 @@ export interface GuideAiCodingAgentsTranslations {
   exampleOutputDesc: string;
   exampleCheckDesc: string;
   exampleCheckNote: string;
+  checkIsSet: string;
+  checkIsMissing: string;
   exampleRemoveDesc: string;
   denyTitle: string;
   denyDesc: string;

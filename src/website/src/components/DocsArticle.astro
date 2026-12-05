@@ -1610,10 +1610,10 @@ const tsSsoPrompt = `Run 'aws sso login --profile dev' now? [y/N] y
 …
 ⭐ Level cleared.`;
 
-const tsSsoProfile = `# Pass the profile for one run
+const tsSsoProfile = `# ${tsSso.profileFlagComment}
 envilder --map=envilder.json --profile=dev
 
-# Or keep it in the map file
+# ${tsSso.profileMapComment}
 {
   "$config": { "provider": "aws", "profile": "dev" },
   "DB_PASSWORD": "/my-app/dev/db-password"
@@ -1651,13 +1651,13 @@ const tsNfCliOutput = `An error occurred (ParameterNotFound) when calling the Ge
 const tsNfCompare = `aws ssm get-parameter --name /my-app/dev/stripe-key \\
   --profile dev --region eu-west-1 --query Parameter.Name`;
 
-const tsNfFindRegion = `# Look for the same name in another region
+const tsNfFindRegion = `# ${tsNf.findRegionComment}
 aws ssm get-parameter --name /my-app/dev/stripe-key --profile dev --region us-east-1 --query Parameter.Name`;
 
-const tsNfRegionRun = `AWS_REGION=us-east-1 envilder --map=envilder.json`;
+const tsNfRegionRun = `AWS_REGION=us-east-1 envilder --map=envilder.json --profile=dev`;
 
-const tsNfPush = `envilder --push --map=envilder.json --key=STRIPE_KEY \\
-  --value="$STRIPE_KEY" --secret-path=/my-app/dev/stripe-key`;
+const tsNfPush = `AWS_REGION=eu-west-1 envilder --push --map=envilder.json --profile=dev \\
+  --key=STRIPE_KEY --value="$STRIPE_KEY" --secret-path=/my-app/dev/stripe-key`;
 
 const tsNfMap = `{
   "$schema": "https://envilder.com/schema/map-file.v1.json",
@@ -1666,7 +1666,7 @@ const tsNfMap = `{
   "STRIPE_KEY": "/my-app/dev/stripe-key"
 }`;
 
-const tsNfValidate = `envilder validate --map=envilder.json --profile=dev`;
+const tsNfValidate = `AWS_REGION=eu-west-1 envilder validate --map=envilder.json --profile=dev`;
 
 const tsDnOutput = `💥 GAME OVER — some secrets could not be fetched
 ${tsRule}
@@ -1741,11 +1741,11 @@ const aiRun = `envilder exec -- npm run dev`;
 
 const aiOutput = `envilder: 2 secrets resolved (aws) → npm …`;
 
-const aiCheck = `envilder exec -- node -e "for (const n of ['DB_PASSWORD','STRIPE_KEY']) console.log(n, process.env[n] ? 'is set' : 'is missing')"`;
+const aiCheck = `envilder exec -- node -e "for (const n of ['DB_PASSWORD','STRIPE_KEY']) console.log(n, process.env[n] ? '${ai.checkIsSet}' : '${ai.checkIsMissing}')"`;
 
 const aiCheckOutput = `envilder: 2 secrets resolved (aws) → node …
-DB_PASSWORD is set
-STRIPE_KEY is set`;
+DB_PASSWORD ${ai.checkIsSet}
+STRIPE_KEY ${ai.checkIsSet}`;
 
 const aiRemove = `rm .env`;
 

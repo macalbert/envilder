@@ -611,6 +611,35 @@ describe('Static website SEO', () => {
     expect(missing).toEqual([]);
   });
 
+  it('Should_LinkToLocalizedTroubleshootingPages_When_TranslatedDocsAreBuilt', () => {
+    // Arrange
+    const expected = [
+      [
+        'ca/docs/cli/pull/index.html',
+        '/ca/docs/troubleshooting/parameter-not-found/',
+      ],
+      ['es/docs/cli/exec/index.html', '/es/docs/guides/ai-coding-agents-env/'],
+      ['ca/docs/cli/exec/index.html', '/ca/docs/security/'],
+      [
+        'es/docs/providers/aws-ssm/index.html',
+        '/es/docs/troubleshooting/ssm-access-denied/',
+      ],
+      [
+        'ca/docs/getting-started/index.html',
+        '/ca/docs/troubleshooting/sso-session-expired/',
+      ],
+    ];
+
+    // Act
+    const missing = expected.filter(
+      ([file, href]) =>
+        !articleBody(readDistFile(file)).includes(`href="${href}"`),
+    );
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+
   it('Should_ExposeManifestBackedHreflangClusters_When_IndexablePagesAreBuilt', () => {
     // Arrange
     const expected: string[] = [];

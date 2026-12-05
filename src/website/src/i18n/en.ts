@@ -2383,13 +2383,15 @@ export const en: Translations = {
         fixLoginDesc:
           'Log in again with the same profile Envilder uses, then re-run the same Envilder command:',
         fixPromptDesc:
-          'When both stdin and stdout are a terminal, Envilder asks before giving up. Answer y and it runs aws sso login for you, then retries once:',
+          'Envilder asks before giving up when it can talk to you: pull mode (envilder --map) needs stdin and stdout to be a terminal, envilder exec needs stdin and stderr (so it still asks when stdout is redirected). Answer y and it runs aws sso login for you, then retries once:',
         fixPromptNotes: [
           'If you answer no, it prints Skipped. Run the command above when ready, then re-run envilder. and exits with 1.',
           'If the AWS CLI is not installed, it prints The AWS CLI was not found on your PATH. Install it, then run the command above.',
           'If the login fails or is cancelled, it prints Login did not complete. Try again, then re-run envilder.',
-          'In CI, or when output is piped, there is no prompt: Envilder prints the block above and exits.',
+          'In CI, or when those streams are not a terminal, there is no prompt: Envilder prints the block above and exits.',
         ],
+        profileFlagComment: 'Pass the profile for one run',
+        profileMapComment: 'Or keep it in the map file',
         fixProfileDesc:
           'If you logged in and the error persists, Envilder is probably reading another profile. Pass it explicitly, or set it once in the map file:',
         verifyDesc:
@@ -2425,12 +2427,13 @@ export const en: Translations = {
         ],
         fixCompareDesc:
           'Read the account and region from the first line Envilder prints, then ask SSM for the same name with the same profile and region:',
+        findRegionComment: 'Look for the same name in another region',
         fixRegionDesc:
           'If the parameter shows up in another region, set the region for the run (or in the profile) and run Envilder again:',
         fixCreateDesc:
           'If the parameter does not exist, create it with Envilder. It writes the parameter and records the entry in the map file, so the next run resolves it:',
         fixCreateNote:
-          'A value passed with --value stays in your shell history. For real secrets, read it from a file or a protected variable, or create it with the AWS console.',
+          'A value passed with --value is a command-line argument: it stays in your shell history, and it is visible in the process list while the command runs. Expanding a variable, as above, keeps the literal out of the history but not out of the process list. Use --value for test values; for real secrets, push from a .env file with envilder --push and delete the file afterwards, or create the parameter in the AWS console.',
         fixMapDesc:
           'If the path in the map file is wrong, fix the entry. The key is the variable name and the value is the full SSM path:',
         verifyDesc:
@@ -2501,12 +2504,12 @@ export const en: Translations = {
       flowPull:
         'envilder (pull): values are written as plain text to a .env file, merged with the lines the file already had.',
       flowGha:
-        'GitHub Action: each value is masked in the log with ::add-mask::. In the default job environment mode the values are exported to later steps through GITHUB_ENV.',
+        'GitHub Action: each value is masked in the log with ::add-mask::. In the default job environment mode the values are appended to the GITHUB_ENV file of the runner, in its temporary directory, and reach the later steps of the job; the runner discards that file when the job ends. With env-file, the action writes a .env file at the path you choose, which stays on the runner like any other file (under runner.temp, the runner empties it at the end of the job).',
       flowSdk:
         'SDKs: values are loaded in memory by your application, and optionally injected into its environment variables.',
       diskTitle: 'What envilder (pull) writes to disk',
       diskDesc:
-        'Pull is the only mode that writes secret values to a file. That has consequences:',
+        'Pull writes secret values to a .env file on your machine, and that file outlives the command. (The GitHub Action also writes files, but on the runner, as described above.) That has consequences:',
       diskItems: [
         'The .env file is plain text, created with the default permissions of your user. Envilder does not encrypt it.',
         'Any process running as your user can read it: editors, build tools, extensions and AI coding agents.',
@@ -2587,6 +2590,8 @@ export const en: Translations = {
         'Envilder resolves every secret, prints one line on stderr and starts the command with the values in its environment:',
       exampleCheckDesc:
         'To check which variables arrive without printing their values:',
+      checkIsSet: 'is set',
+      checkIsMissing: 'is missing',
       exampleCheckNote:
         'If a secret cannot be read, exec does not start the command and exits with 125, so the app never runs with half of its configuration.',
       exampleRemoveDesc:

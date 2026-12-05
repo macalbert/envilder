@@ -2410,13 +2410,15 @@ export const ca: Translations = {
         fixLoginDesc:
           "Torna a iniciar sessió amb el mateix perfil que fa servir Envilder i executa de nou la mateixa ordre d'Envilder:",
         fixPromptDesc:
-          'Quan stdin i stdout són tots dos un terminal, Envilder pregunta abans de rendir-se. Respon y i executa aws sso login per tu, i després ho torna a provar una vegada:',
+          'Envilder pregunta abans de rendir-se quan pot parlar amb tu: el mode pull (envilder --map) necessita que stdin i stdout siguin un terminal, envilder exec necessita stdin i stderr (per tant, encara pregunta quan stdout està redirigit). Respon y i executa aws sso login per tu, i després ho torna a provar una vegada:',
         fixPromptNotes: [
           'Si respons que no, mostra Skipped. Run the command above when ready, then re-run envilder. i surt amb 1.',
           "Si l'AWS CLI no està instal·lada, mostra The AWS CLI was not found on your PATH. Install it, then run the command above.",
           "Si l'inici de sessió falla o es cancel·la, mostra Login did not complete. Try again, then re-run envilder.",
-          'A CI, o quan la sortida va per una canonada, no hi ha pregunta: Envilder mostra el bloc anterior i surt.',
+          'A CI, o quan aquests fluxos no són un terminal, no hi ha pregunta: Envilder mostra el bloc anterior i surt.',
         ],
+        profileFlagComment: 'Passa el perfil per a una execució',
+        profileMapComment: 'O desa-ho al fitxer de mapa',
         fixProfileDesc:
           "Si has iniciat sessió i l'error continua, probablement Envilder llegeix un altre perfil. Passa'l explícitament, o defineix-lo una vegada al fitxer de mapa:",
         verifyDesc:
@@ -2452,12 +2454,13 @@ export const ca: Translations = {
         ],
         fixCompareDesc:
           'Llegeix el compte i la regió de la primera línia que mostra Envilder, i demana a SSM el mateix nom amb el mateix perfil i la mateixa regió:',
+        findRegionComment: 'Busca el mateix nom en una altra regió',
         fixRegionDesc:
           "Si el paràmetre apareix en una altra regió, defineix la regió per a l'execució (o al perfil) i torna a executar Envilder:",
         fixCreateDesc:
           "Si el paràmetre no existeix, crea'l amb Envilder. Escriu el paràmetre i registra l'entrada al fitxer de mapa, perquè la propera execució el resolgui:",
         fixCreateNote:
-          "Un valor passat amb --value queda a l'historial de la shell. Per a secrets reals, llegeix-lo d'un fitxer o d'una variable protegida, o crea'l des de la consola d'AWS.",
+          "Un valor passat amb --value és un argument de la línia d'ordres: queda a l'historial de la shell i és visible a la llista de processos mentre s'executa l'ordre. Expandir una variable, com a dalt, evita el literal a l'historial però no a la llista de processos. Fes servir --value per a valors de prova; per a secrets reals, puja'ls des d'un fitxer .env amb envilder --push i esborra el fitxer després, o crea el paràmetre des de la consola d'AWS.",
         fixMapDesc:
           "Si el camí del fitxer de mapa és incorrecte, corregeix l'entrada. La clau és el nom de la variable i el valor és el camí complet de SSM:",
         verifyDesc:
@@ -2528,12 +2531,12 @@ export const ca: Translations = {
       flowPull:
         "envilder (pull): els valors s'escriuen en text pla en un fitxer .env, fusionats amb les línies que ja tenia el fitxer.",
       flowGha:
-        "GitHub Action: cada valor s'emmascara al registre amb ::add-mask::. En el mode per defecte d'entorn del job, els valors s'exporten als passos següents mitjançant GITHUB_ENV.",
+        "GitHub Action: cada valor s'emmascara al registre amb ::add-mask::. En el mode per defecte d'entorn del job, els valors s'afegeixen al fitxer GITHUB_ENV del runner, al seu directori temporal, i arriben als passos següents del job; el runner descarta aquest fitxer quan acaba el job. Amb env-file, l'acció escriu un fitxer .env al camí que triïs, que es queda al runner com qualsevol altre fitxer (sota runner.temp, el runner el buida en acabar el job).",
       flowSdk:
         "SDK: la teva aplicació carrega els valors a memòria i, opcionalment, els injecta a les seves variables d'entorn.",
       diskTitle: 'Què escriu envilder (pull) al disc',
       diskDesc:
-        "Pull és l'únic mode que escriu valors de secrets en un fitxer. Això té conseqüències:",
+        "Pull escriu valors de secrets en un fitxer .env a la teva màquina, i aquest fitxer sobreviu a l'ordre. (La GitHub Action també escriu fitxers, però al runner, com s'explica més amunt.) Això té conseqüències:",
       diskItems: [
         'El fitxer .env és text pla, creat amb els permisos per defecte del teu usuari. Envilder no el xifra.',
         "Qualsevol procés que s'executi amb el teu usuari el pot llegir: editors, eines de compilació, extensions i agents de programació amb IA.",
@@ -2615,6 +2618,8 @@ export const ca: Translations = {
         "Envilder resol tots els secrets, mostra una línia a stderr i inicia l'ordre amb els valors al seu entorn:",
       exampleCheckDesc:
         'Per comprovar quines variables arriben sense mostrar-ne els valors:',
+      checkIsSet: 'està definida',
+      checkIsMissing: 'falta',
       exampleCheckNote:
         "Si no es pot llegir un secret, exec no inicia l'ordre i surt amb 125, així que l'aplicació no s'executa mai amb la meitat de la configuració.",
       exampleRemoveDesc:
