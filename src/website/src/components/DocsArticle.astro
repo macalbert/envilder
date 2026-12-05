@@ -1572,6 +1572,213 @@ const validateSdkRows = [
     href: '/docs/sdks/dotnet/',
   },
 ] as const;
+const ts = t.docs.troubleshooting;
+const tsSso = ts.sso;
+const tsNf = ts.notFound;
+const tsDn = ts.denied;
+const sec = t.docs.securityPage;
+const ai = t.docs.guideAiCodingAgents;
+const xl = t.docs.crossLinks;
+const tsRule = '━'.repeat(60);
+const tsMaskedPath = `${'*'.repeat(19)}key`;
+
+const tsSsoOutput = `💥 GAME OVER — SSO session expired
+
+  Your AWS SSO session for profile "dev" ran out of lives.
+
+  ⮕ CONTINUE?
+     Run:  aws sso login --profile dev
+     then re-run your envilder command.`;
+
+const tsSsoSdkErrors = [
+  {
+    sdk: 'Node.js, Python (SsoSessionExpiredError)',
+    message:
+      "Your AWS SSO session for profile 'dev' could not be loaded or has expired. Run: aws sso login --profile dev and then re-run this command.",
+  },
+  {
+    sdk: '.NET (SsoSessionExpiredException)',
+    message:
+      "Your AWS SSO session for profile 'dev' has expired. Run 'aws sso login --profile dev' and re-run this command.",
+  },
+];
+
+const tsSsoPrompt = `Run 'aws sso login --profile dev' now? [y/N] y
+…
+🍄 1-UP! SSO session restored.
+↻ Warping back for your secrets…
+…
+⭐ Level cleared.`;
+
+const tsSsoProfile = `# Pass the profile for one run
+envilder --map=envilder.json --profile=dev
+
+# Or keep it in the map file
+{
+  "$config": { "provider": "aws", "profile": "dev" },
+  "DB_PASSWORD": "/my-app/dev/db-password"
+}`;
+
+const tsNfPullOutput = `☁ AWS identity · account=123456789012 · region=eu-west-1 · profile=dev
+
+🪙  RESOLVING SECRETS
+${tsRule}
+  ✓ DB_PASSWORD         → ***************ord
+  ✗ STRIPE_KEY           secret not found (path: ${tsMaskedPath}) — skipped
+
+⭐ LEVEL CLEARED  —  1/2 secrets loaded · .env written`;
+
+const tsNfExecOutput = `🪙  RESOLVING SECRETS
+${tsRule}
+  ✓ DB_PASSWORD         → ***************ord
+
+💥 GAME OVER — some secrets could not be fetched
+${tsRule}
+  ✗ STRIPE_KEY          → ${tsMaskedPath}
+
+  ⮕ WHY?
+     not found`;
+
+const tsNfValidateOutput = `✓ Map file valid: envilder.json
+
+Checking 2 secrets in aws, profile=dev
+  ✓ DB_PASSWORD  /my-app/dev/db-password  exists
+  ✗ STRIPE_KEY   /my-app/dev/stripe-key   missing
+✗ Validation failed: 1 missing`;
+
+const tsNfCliOutput = `An error occurred (ParameterNotFound) when calling the GetParameter operation:`;
+
+const tsNfCompare = `aws ssm get-parameter --name /my-app/dev/stripe-key \\
+  --profile dev --region eu-west-1 --query Parameter.Name`;
+
+const tsNfFindRegion = `# Look for the same name in another region
+aws ssm get-parameter --name /my-app/dev/stripe-key --profile dev --region us-east-1 --query Parameter.Name`;
+
+const tsNfRegionRun = `AWS_REGION=us-east-1 envilder --map=envilder.json`;
+
+const tsNfPush = `envilder --push --map=envilder.json --key=STRIPE_KEY \\
+  --value="$STRIPE_KEY" --secret-path=/my-app/dev/stripe-key`;
+
+const tsNfMap = `{
+  "$schema": "https://envilder.com/schema/map-file.v1.json",
+  "$config": { "provider": "aws" },
+  "DB_PASSWORD": "/my-app/dev/db-password",
+  "STRIPE_KEY": "/my-app/dev/stripe-key"
+}`;
+
+const tsNfValidate = `envilder validate --map=envilder.json --profile=dev`;
+
+const tsDnOutput = `💥 GAME OVER — some secrets could not be fetched
+${tsRule}
+  ✗ API_TOKEN           → ******************ken
+
+  ⮕ WHY?
+     User: arn:aws:sts::123456789012:assumed-role/dev/session is not authorized to perform: ssm:GetParameter on resource: arn:aws:ssm:eu-west-1:123456789012:parameter/my-app/dev/api-token because no identity-based policy allows the ssm:GetParameter action`;
+
+const tsDnCli = `aws ssm get-parameter --name /my-app/dev/api-token --with-decryption --profile dev`;
+
+const tsDnCliOutput = `An error occurred (AccessDeniedException) when calling the GetParameter operation: User: arn:aws:sts::123456789012:assumed-role/dev/session is not authorized to perform: ssm:GetParameter on resource: arn:aws:ssm:eu-west-1:123456789012:parameter/my-app/dev/api-token because no identity-based policy allows the ssm:GetParameter action`;
+
+const tsDnPolicy = `{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": "ssm:GetParameter",
+    "Resource": "arn:aws:ssm:eu-west-1:123456789012:parameter/my-app/dev/*"
+  }]
+}`;
+
+const tsDnKmsPolicy = `{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": "ssm:GetParameter",
+      "Resource": "arn:aws:ssm:eu-west-1:123456789012:parameter/my-app/dev/*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": "kms:Decrypt",
+      "Resource": "arn:aws:kms:eu-west-1:123456789012:key/{KEY_ID}"
+    }
+  ]
+}`;
+
+const tsDnAttach = `aws iam put-role-policy --role-name dev \\
+  --policy-name envilder-read-my-app-dev \\
+  --policy-document file://envilder-read-policy.json`;
+
+const tsDnAzureRbac = `az role assignment create \\
+  --role "Key Vault Secrets User" \\
+  --assignee {OBJECT_ID} \\
+  --scope /subscriptions/{SUB}/resourceGroups/{RG}/providers/Microsoft.KeyVault/vaults/{VAULT}`;
+
+const tsDnAzurePolicy = `az keyvault set-policy \\
+  --name {VAULT_NAME} \\
+  --object-id {OBJECT_ID} \\
+  --secret-permissions get`;
+
+const secGitignore = `.env
+.env.prod`;
+
+const secReadPolicy = `{
+  "Version": "2012-10-17",
+  "Statement": [{
+    "Effect": "Allow",
+    "Action": "ssm:GetParameter",
+    "Resource": "arn:aws:ssm:eu-west-1:123456789012:parameter/my-app/prod/*"
+  }]
+}`;
+
+const aiMap = `{
+  "$schema": "https://envilder.com/schema/map-file.v1.json",
+  "$config": { "provider": "aws", "profile": "dev" },
+  "DB_PASSWORD": "/my-app/dev/db-password",
+  "STRIPE_KEY": "/my-app/dev/stripe-key"
+}`;
+
+const aiRun = `envilder exec -- npm run dev`;
+
+const aiOutput = `envilder: 2 secrets resolved (aws) → npm …`;
+
+const aiCheck = `envilder exec -- node -e "for (const n of ['DB_PASSWORD','STRIPE_KEY']) console.log(n, process.env[n] ? 'is set' : 'is missing')"`;
+
+const aiCheckOutput = `envilder: 2 secrets resolved (aws) → node …
+DB_PASSWORD is set
+STRIPE_KEY is set`;
+
+const aiRemove = `rm .env`;
+
+const aiClaude = `{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  }
+}`;
+
+const aiGemini = `.env
+.env.*`;
+
+const aiCopilot = `"*":
+  - "**/.env"`;
+
+const aiErrors = [
+  {
+    message:
+      '--envfile cannot be used with exec: exec mode never reads or writes a .env file.',
+    fix: 'errEnvfileFix',
+  },
+  {
+    message: '💥 GAME OVER — some secrets could not be fetched',
+    fix: 'errMissingFix',
+  },
+  {
+    message: '💥 GAME OVER — SSO session expired',
+    fix: 'errSsoFix',
+  },
+] as const;
 ---
 
 <DocsShell lang={lang} routeKey={routeKey}>
@@ -1668,6 +1875,8 @@ const validateSdkRows = [
           <li><a href={localizedPath(lang, '/docs/map-file/')}>{gs.nextMap}</a></li>
           <li><a href={localizedPath(lang, '/docs/cli/exec/')}>{gs.nextExec}</a></li>
           <li><a href={localizedPath(lang, '/docs/cli/pull/')}>{gs.nextPull}</a></li>
+          <li><a href={localizedPath(lang, '/docs/troubleshooting/sso-session-expired/')}>{xl.troubleshootSso}</a></li>
+          <li><a href={localizedPath(lang, '/docs/security/')}>{xl.security}</a></li>
         </ul>
         <p class="note">{gs.starNote} <a href="https://github.com/macalbert/envilder" target="_blank" rel="noopener noreferrer">{gs.starLink}</a></p>
       </section>
@@ -1795,6 +2004,7 @@ const validateSdkRows = [
           <li><a href={localizedPath(lang, '/docs/map-file/')}>{g.relatedMap}</a></li>
           <li><a href={localizedPath(lang, '/docs/providers/aws-ssm/')}>{g.relatedAws}</a></li>
           <li><a href={localizedPath(lang, '/docs/github-action/')}>{g.relatedGha}</a></li>
+          <li><a href={localizedPath(lang, '/docs/troubleshooting/parameter-not-found/')}>{xl.troubleshootNotFound}</a></li>
         </ul>
       </section>
     </>
@@ -2423,6 +2633,358 @@ const validateSdkRows = [
     </>
   )}
 
+  {routeKey === 'troubleshoot-sso-session-expired' && (
+    <>
+      <section id="ts-message" class="docs-section">
+        <h2>{ts.messageTitle}</h2>
+        <p>{tsSso.messageDesc}</p>
+        <CodeBlock lang="text" code={tsSsoOutput} />
+        <p>{tsSso.messageNoProfile}</p>
+        <p>{tsSso.sdkDesc}</p>
+        <table class="docs-table">
+          <thead>
+            <tr><th>{ts.thSdk}</th><th>{ts.thMessage}</th></tr>
+          </thead>
+          <tbody>
+            {tsSsoSdkErrors.map((row) => (
+              <tr><td>{row.sdk}</td><td><code>{row.message}</code></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section id="ts-causes" class="docs-section">
+        <h2>{ts.causesTitle}</h2>
+        <ul class="docs-list">
+          {tsSso.causes.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="ts-fix" class="docs-section">
+        <h2>{ts.fixTitle}</h2>
+        <p>{tsSso.fixLoginDesc}</p>
+        <CodeBlock lang="bash" code={`aws sso login --profile dev\nenvilder --map=envilder.json --profile=dev`} />
+        <p>{tsSso.fixPromptDesc}</p>
+        <CodeBlock lang="text" code={tsSsoPrompt} />
+        <ul class="docs-list">
+          {tsSso.fixPromptNotes.map((item) => <li>{item}</li>)}
+        </ul>
+        <p>{tsSso.fixProfileDesc}</p>
+        <CodeBlock lang="bash" code={tsSsoProfile} />
+      </section>
+
+      <section id="ts-verify" class="docs-section">
+        <h2>{ts.verifyTitle}</h2>
+        <p>{tsSso.verifyDesc}</p>
+        <CodeBlock lang="bash" code="aws sts get-caller-identity --profile dev" />
+        <h3>{tsSso.ciTitle}</h3>
+        <p>{tsSso.ciDesc} <a href={localizedPath(lang, '/docs/guides/github-actions-ssm/')}>{tsSso.ciLink}</a>.</p>
+        <h3>{tsSso.expiredTitle}</h3>
+        <p>{tsSso.expiredDesc}</p>
+      </section>
+
+      <section id="ts-related" class="docs-section">
+        <h2>{ts.relatedTitle}</h2>
+        <ul class="docs-list">
+          <li><a href={localizedPath(lang, '/docs/getting-started/')}>{tsSso.relatedStart}</a></li>
+          <li><a href={localizedPath(lang, '/docs/providers/aws-ssm/')}>{tsSso.relatedAws}</a></li>
+          <li><a href={localizedPath(lang, '/docs/cli/pull/')}>{tsSso.relatedPull}</a></li>
+          <li><a href={localizedPath(lang, '/docs/cli/exec/')}>{tsSso.relatedExec}</a></li>
+        </ul>
+      </section>
+    </>
+  )}
+
+  {routeKey === 'troubleshoot-parameter-not-found' && (
+    <>
+      <section id="ts-message" class="docs-section">
+        <h2>{ts.messageTitle}</h2>
+        <p>{tsNf.messagePullDesc}</p>
+        <CodeBlock lang="text" code={tsNfPullOutput} />
+        <p class="note">{tsNf.messagePullNote}</p>
+        <p>{tsNf.messageExecDesc}</p>
+        <CodeBlock lang="text" code={tsNfExecOutput} />
+        <p>{tsNf.messageValidateDesc}</p>
+        <CodeBlock lang="text" code={tsNfValidateOutput} />
+        <p>{tsNf.messageCliDesc}</p>
+        <CodeBlock lang="text" code={tsNfCliOutput} />
+      </section>
+
+      <section id="ts-causes" class="docs-section">
+        <h2>{ts.causesTitle}</h2>
+        <ul class="docs-list">
+          {tsNf.causes.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="ts-fix" class="docs-section">
+        <h2>{ts.fixTitle}</h2>
+        <p>{tsNf.fixCompareDesc}</p>
+        <CodeBlock lang="bash" code={tsNfCompare} />
+        <p>{tsNf.fixRegionDesc}</p>
+        <CodeBlock lang="bash" code={`${tsNfFindRegion}\n\n${tsNfRegionRun}`} />
+        <p>{tsNf.fixCreateDesc}</p>
+        <CodeBlock lang="bash" code={tsNfPush} />
+        <div class="callout callout-warning">
+          <span class="callout-icon">⚠️</span>
+          <div>{tsNf.fixCreateNote}</div>
+        </div>
+        <p>{tsNf.fixMapDesc}</p>
+        <CodeBlock lang="json" filename="envilder.json" code={tsNfMap} />
+      </section>
+
+      <section id="ts-verify" class="docs-section">
+        <h2>{ts.verifyTitle}</h2>
+        <p>{tsNf.verifyDesc}</p>
+        <CodeBlock lang="bash" code={tsNfValidate} />
+        <h3>{tsNf.azureTitle}</h3>
+        <p>{tsNf.azureDesc}</p>
+      </section>
+
+      <section id="ts-related" class="docs-section">
+        <h2>{ts.relatedTitle}</h2>
+        <ul class="docs-list">
+          <li><a href={localizedPath(lang, '/docs/cli/pull/')}>{tsNf.relatedPull}</a></li>
+          <li><a href={localizedPath(lang, '/docs/cli/push/')}>{tsNf.relatedPush}</a></li>
+          <li><a href={localizedPath(lang, '/docs/map-file/')}>{tsNf.relatedMap}</a></li>
+          <li><a href={localizedPath(lang, '/docs/cli/validate/')}>{tsNf.relatedValidate}</a></li>
+        </ul>
+      </section>
+    </>
+  )}
+
+  {routeKey === 'troubleshoot-ssm-access-denied' && (
+    <>
+      <section id="ts-message" class="docs-section">
+        <h2>{ts.messageTitle}</h2>
+        <p>{tsDn.messageDesc}</p>
+        <CodeBlock lang="text" code={tsDnOutput} />
+        <p>{tsDn.messageCliDesc}</p>
+        <CodeBlock lang="bash" code={tsDnCli} />
+        <CodeBlock lang="text" code={tsDnCliOutput} />
+        <ul class="docs-list">
+          {tsDn.messageBehaviour.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="ts-causes" class="docs-section">
+        <h2>{ts.causesTitle}</h2>
+        <ul class="docs-list">
+          {tsDn.causes.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="ts-fix" class="docs-section">
+        <h2>{ts.fixTitle}</h2>
+        <p>{tsDn.fixPolicyDesc}</p>
+        <CodeBlock lang="json" filename="envilder-read-policy.json" code={tsDnPolicy} />
+        <p class="note">{tsDn.fixPolicyNote}</p>
+        <p>{tsDn.fixKmsDesc}</p>
+        <CodeBlock lang="json" filename="envilder-read-policy.json" code={tsDnKmsPolicy} />
+        <p>{tsDn.fixAttachDesc}</p>
+        <CodeBlock lang="bash" code={tsDnAttach} />
+        <p class="note">{tsDn.fixValidateDesc}</p>
+      </section>
+
+      <section id="ts-verify" class="docs-section">
+        <h2>{ts.verifyTitle}</h2>
+        <p>{tsDn.verifyDesc}</p>
+        <CodeBlock lang="bash" code={tsDnCli} />
+        <h3>{tsDn.azureTitle}</h3>
+        <p>{tsDn.azureDesc}</p>
+        <CodeBlock lang="bash" code={tsDnAzureRbac} />
+        <p>{tsDn.azureRbacDesc}</p>
+        <CodeBlock lang="bash" code={azVaultShow} />
+        <p>{tsDn.azurePolicyDesc}</p>
+        <CodeBlock lang="bash" code={tsDnAzurePolicy} />
+      </section>
+
+      <section id="ts-related" class="docs-section">
+        <h2>{ts.relatedTitle}</h2>
+        <ul class="docs-list">
+          <li><a href={localizedPath(lang, '/docs/providers/aws-ssm/')}>{tsDn.relatedAws}</a></li>
+          <li><a href={localizedPath(lang, '/docs/guides/github-actions-ssm/')}>{tsDn.relatedGha}</a></li>
+          <li><a href={localizedPath(lang, '/docs/cli/pull/')}>{tsDn.relatedPull}</a></li>
+          <li><a href={localizedPath(lang, '/docs/security/')}>{tsDn.relatedSecurity}</a></li>
+        </ul>
+      </section>
+    </>
+  )}
+
+  {routeKey === 'security' && (
+    <>
+      <section id="security-model" class="docs-section">
+        <h2>{sec.modelTitle}</h2>
+        <ul class="docs-list">
+          {sec.modelItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="security-flow" class="docs-section">
+        <h2>{sec.flowTitle}</h2>
+        <p>{sec.flowDesc}</p>
+        <ul class="docs-list">
+          <li>{sec.flowExec}</li>
+          <li>{sec.flowPull}</li>
+          <li>{sec.flowGha}</li>
+          <li>{sec.flowSdk}</li>
+        </ul>
+      </section>
+
+      <section id="security-disk" class="docs-section">
+        <h2>{sec.diskTitle}</h2>
+        <p>{sec.diskDesc}</p>
+        <ul class="docs-list">
+          {sec.diskItems.map((item) => <li>{item}</li>)}
+        </ul>
+        <p>{sec.diskGitignoreDesc}</p>
+        <CodeBlock lang="text" filename=".gitignore" code={secGitignore} />
+      </section>
+
+      <section id="security-logs" class="docs-section">
+        <h2>{sec.logsTitle}</h2>
+        <ul class="docs-list">
+          {sec.logsItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="security-permissions" class="docs-section">
+        <h2>{sec.permsTitle}</h2>
+        <p>{sec.permsAwsDesc}</p>
+        <CodeBlock lang="json" code={secReadPolicy} />
+        <p class="note">{sec.permsKmsNote}</p>
+        <p>{sec.permsAzureDesc}</p>
+        <p class="note">{sec.permsPushNote}</p>
+      </section>
+
+      <section id="security-limits" class="docs-section">
+        <h2>{sec.limitsTitle}</h2>
+        <p>{sec.limitsDesc}</p>
+        <ul class="docs-list">
+          {sec.limitsItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="security-reporting" class="docs-section">
+        <h2>{sec.reportTitle}</h2>
+        <p>{sec.reportDesc}</p>
+        <ul class="docs-list">
+          <li><a href="https://github.com/macalbert/envilder/security/advisories/new" target="_blank" rel="noopener noreferrer">{sec.reportAdvisory}</a></li>
+          <li>{sec.reportEmail}</li>
+        </ul>
+        <ul class="docs-list">
+          {sec.reportItems.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="note">{sec.reportNote}</p>
+        <p><a href="https://github.com/macalbert/envilder/blob/main/docs/SECURITY.md" target="_blank" rel="noopener noreferrer">{sec.reportPolicyLink}</a></p>
+      </section>
+
+      <section id="security-related" class="docs-section">
+        <h2>{sec.relatedTitle}</h2>
+        <ul class="docs-list">
+          <li><a href={localizedPath(lang, '/docs/cli/exec/')}>{sec.relatedExec}</a></li>
+          <li><a href={localizedPath(lang, '/docs/cli/pull/')}>{sec.relatedPull}</a></li>
+          <li><a href={localizedPath(lang, '/docs/providers/aws-ssm/')}>{sec.relatedAws}</a></li>
+          <li><a href={localizedPath(lang, '/docs/providers/azure-key-vault/')}>{sec.relatedAzure}</a></li>
+          <li><a href={localizedPath(lang, '/docs/guides/ai-coding-agents-env/')}>{sec.relatedAgents}</a></li>
+          <li><a href="https://github.com/macalbert/envilder/blob/main/docs/security-assurance-case.md" target="_blank" rel="noopener noreferrer">{sec.relatedAssurance}</a></li>
+        </ul>
+      </section>
+    </>
+  )}
+
+  {routeKey === 'guide-ai-coding-agents-env' && (
+    <>
+      <section id="guide-problem" class="docs-section">
+        <h2>{ai.problemTitle}</h2>
+        <p>{ai.problemDesc}</p>
+        <ul class="docs-list">
+          {ai.problemItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="guide-prerequisites" class="docs-section">
+        <h2>{ai.prereqTitle}</h2>
+        <ul class="docs-list">
+          {ai.prereqItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="guide-example" class="docs-section">
+        <h2>{ai.exampleTitle}</h2>
+        <p>{ai.exampleMapDesc}</p>
+        <CodeBlock lang="json" filename="envilder.json" code={aiMap} />
+        <p class="note">{ai.exampleMapNote}</p>
+        <p>{ai.exampleRunDesc}</p>
+        <CodeBlock lang="bash" code={aiRun} />
+        <p>{ai.exampleOutputDesc}</p>
+        <CodeBlock lang="text" code={aiOutput} />
+        <p>{ai.exampleCheckDesc}</p>
+        <CodeBlock lang="bash" code={aiCheck} />
+        <CodeBlock lang="text" code={aiCheckOutput} />
+        <p class="note">{ai.exampleCheckNote}</p>
+        <p>{ai.exampleRemoveDesc}</p>
+        <CodeBlock lang="bash" code={aiRemove} />
+      </section>
+
+      <section id="guide-deny" class="docs-section">
+        <h2>{ai.denyTitle}</h2>
+        <p>{ai.denyDesc}</p>
+        <h3>{ai.claudeTitle}</h3>
+        <p>{ai.claudeDesc}</p>
+        <CodeBlock lang="json" filename=".claude/settings.json" code={aiClaude} />
+        <p class="note">{ai.claudeNote}</p>
+        <h3>{ai.geminiTitle}</h3>
+        <p>{ai.geminiDesc}</p>
+        <CodeBlock lang="text" filename=".geminiignore" code={aiGemini} />
+        <h3>{ai.copilotTitle}</h3>
+        <p>{ai.copilotDesc}</p>
+        <CodeBlock lang="yaml" code={aiCopilot} />
+        <p class="note">{ai.copilotNote}</p>
+        <p>{ai.otherAgentsNote}</p>
+      </section>
+
+      <section id="guide-limits" class="docs-section">
+        <h2>{ai.limitsTitle}</h2>
+        <p>{ai.limitsDesc}</p>
+        <ul class="docs-list">
+          {ai.limitsItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="guide-errors" class="docs-section">
+        <h2>{ai.errorsTitle}</h2>
+        <table class="docs-table">
+          <thead>
+            <tr><th>{ai.thMessage}</th><th>{ai.thFix}</th></tr>
+          </thead>
+          <tbody>
+            {aiErrors.map((row) => (
+              <tr><td><code>{row.message}</code></td><td>{ai[row.fix]}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section id="guide-why" class="docs-section">
+        <h2>{ai.whyTitle}</h2>
+        <ul class="docs-list">
+          {ai.whyItems.map((item) => <li>{item}</li>)}
+        </ul>
+      </section>
+
+      <section id="guide-related" class="docs-section">
+        <h2>{ai.relatedTitle}</h2>
+        <ul class="docs-list">
+          <li><a href={localizedPath(lang, '/docs/cli/exec/')}>{ai.relatedExec}</a></li>
+          <li><a href={localizedPath(lang, '/docs/security/')}>{ai.relatedSecurity}</a></li>
+          <li><a href={localizedPath(lang, '/docs/map-file/')}>{ai.relatedMap}</a></li>
+          <li><a href={localizedPath(lang, '/docs/guides/localstack-integration-tests/')}>{ai.relatedLocalstack}</a></li>
+        </ul>
+      </section>
+    </>
+  )}
+
   {routeKey === 'aws-ssm' && (
     <>
       <section id="aws-setup" class="docs-section">
@@ -2465,6 +3027,12 @@ const validateSdkRows = [
 
 secrets = Envilder.load("aws-test-map.json")
 print(secrets["HELLO"])  # world`} />
+        <p>{xl.awsTroubleshootLead}</p>
+        <ul class="docs-list">
+          <li><a href={localizedPath(lang, '/docs/troubleshooting/ssm-access-denied/')}>{xl.troubleshootDenied}</a></li>
+          <li><a href={localizedPath(lang, '/docs/troubleshooting/parameter-not-found/')}>{xl.troubleshootNotFound}</a></li>
+          <li><a href={localizedPath(lang, '/docs/troubleshooting/sso-session-expired/')}>{xl.troubleshootSso}</a></li>
+        </ul>
       </section>
     </>
   )}
@@ -2859,6 +3427,9 @@ MULTILINE="first\\nsecond"`} />
           <li><a href={localizedPath(lang, '/docs/cli/exec/')}>{pr.relatedExec}</a></li>
           <li><a href={localizedPath(lang, '/docs/cli/push/')}>{pr.relatedPush}</a></li>
           <li><a href={localizedPath(lang, '/docs/guides/ssm-to-env/')}>{pr.relatedGuide}</a></li>
+          <li><a href={localizedPath(lang, '/docs/troubleshooting/parameter-not-found/')}>{xl.troubleshootNotFound}</a></li>
+          <li><a href={localizedPath(lang, '/docs/troubleshooting/sso-session-expired/')}>{xl.troubleshootSso}</a></li>
+          <li><a href={localizedPath(lang, '/docs/troubleshooting/ssm-access-denied/')}>{xl.troubleshootDenied}</a></li>
         </ul>
       </section>
     </>
@@ -3124,6 +3695,8 @@ MULTILINE="first\\nsecond"`} />
           <li><a href={localizedPath(lang, '/docs/getting-started/')}>{ex.relatedStart}</a></li>
           <li><a href={localizedPath(lang, '/docs/map-file/')}>{ex.relatedMap}</a></li>
           <li><a href={localizedPath(lang, '/docs/cli/pull/')}>{ex.relatedPull}</a></li>
+          <li><a href={localizedPath(lang, '/docs/guides/ai-coding-agents-env/')}>{xl.aiAgents}</a></li>
+          <li><a href={localizedPath(lang, '/docs/security/')}>{xl.security}</a></li>
         </ul>
         <p><a href="https://github.com/macalbert/envilder/blob/main/docs/exec-command.md" target="_blank" rel="noopener noreferrer">{ex.guideLink}</a></p>
       </section>

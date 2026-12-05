@@ -2306,6 +2306,77 @@ export const ca: Translations = {
         cardTitle: "Guia de l'SDK Node.js",
         cardSummary: "Instal·la i utilitza l'SDK de temps d'execució Node.js.",
       },
+      'guide-ai-coding-agents-env': {
+        title:
+          'Evita que els agents de programació amb IA llegeixin el teu .env | Envilder',
+        description:
+          "Qualsevol agent de programació amb IA del teu repositori pot llegir un fitxer .env. Executa l'aplicació amb envilder exec perquè els secrets només existeixin al procés fill, i afegeix regles de denegació a cada agent.",
+        heading:
+          'Com evitar que els agents de programació amb IA llegeixin el teu .env',
+        intro:
+          "Com evito que un agent de programació amb IA llegeixi els meus secrets? No els guardis en un fitxer .env: executa l'aplicació amb envilder exec -- <ordre>, perquè Envilder llegeixi els valors d'AWS SSM Parameter Store o d'Azure Key Vault i els passi només a l'entorn del procés que inicia. Després afegeix una regla de denegació per als fitxers .env a cada agent que facis servir. Això redueix l'exposició accidental; no és un sandbox, perquè un agent amb accés a la shell i a les teves credencials del núvol encara pot obtenir els secrets pel seu compte.",
+        breadcrumb: 'Agents de programació amb IA i .env',
+        navLabel: 'Agents amb IA i .env',
+        cardTitle: 'Mantén els agents amb IA lluny del .env',
+        cardSummary:
+          'Executa les aplicacions amb envilder exec perquè no quedi cap fitxer de secrets al disc, i afegeix regles de denegació per a Claude Code, Gemini CLI i GitHub Copilot.',
+      },
+      security: {
+        title:
+          'Seguretat a Envilder: gestió de secrets, permisos i notificació',
+        description:
+          "Com gestiona Envilder els secrets: sense servidor propi, els valors van d'AWS SSM o Azure Key Vault al teu procés, què escriu pull al disc, permisos mínims i com notificar una vulnerabilitat.",
+        heading: 'Seguretat',
+        intro:
+          "Com gestiona Envilder els meus secrets? Envilder s'executa a la teva màquina o al runner de CI i no té cap servidor propi: els valors viatgen d'AWS SSM Parameter Store o Azure Key Vault a través de l'SDK oficial del proveïdor fins al teu procés, o a un fitxer .env si fas servir pull. Aquesta pàgina explica què s'escriu al disc, quins permisos necessita Envilder, de què no et protegeix i com notificar una vulnerabilitat en privat.",
+        breadcrumb: 'Seguretat',
+        navLabel: 'Seguretat',
+        cardTitle: 'Model de seguretat',
+        cardSummary:
+          "On van els valors dels secrets, què s'escriu al disc, permisos mínims d'IAM i Key Vault, i com notificar una vulnerabilitat.",
+      },
+      'troubleshoot-sso-session-expired': {
+        title:
+          "SsoSessionExpired: soluciona una sessió d'AWS SSO caducada a Envilder",
+        description:
+          "Envilder s'atura amb SsoSessionExpired quan la sessió d'AWS SSO del teu perfil ha caducat. Executa aws sso login amb aquest perfil i torna a executar l'ordre. Missatges exactes, causes i notes per a CI.",
+        heading: "SsoSessionExpired: sessió d'AWS SSO caducada",
+        intro:
+          "Envilder s'atura amb SsoSessionExpired quan la sessió d'AWS SSO del perfil que fa servir ha caducat o no es pot carregar, i per tant no pot cridar AWS SSM Parameter Store. Executa aws sso login --profile <nom> amb aquest mateix perfil i torna a executar l'ordre d'Envilder; en un terminal interactiu, Envilder s'ofereix a fer l'inici de sessió per tu.",
+        breadcrumb: 'SsoSessionExpired',
+        navLabel: 'SsoSessionExpired',
+        cardTitle: 'Soluciona SsoSessionExpired',
+        cardSummary:
+          "La sessió d'AWS SSO del teu perfil ha caducat. Torna a iniciar sessió amb aws sso login i executa Envilder de nou.",
+      },
+      'troubleshoot-parameter-not-found': {
+        title:
+          "ParameterNotFound: soluciona un paràmetre d'AWS SSM que falta a Envilder",
+        description:
+          'Envilder informa de secret not found quan AWS SSM retorna ParameterNotFound. Comprova el camí, la regió i el compte, i corregeix el fitxer de mapa o crea el paràmetre amb envilder --push.',
+        heading: 'ParameterNotFound: el paràmetre de SSM no existeix',
+        intro:
+          "ParameterNotFound és l'error que retorna AWS SSM Parameter Store quan no hi ha cap paràmetre amb el nom del teu fitxer de mapa d'Envilder, al compte i la regió que Envilder crida; Envilder el mostra com a secret not found. Comprova el nom, la regió i el compte a la sortida d'Envilder, i després corregeix l'entrada del fitxer de mapa o crea el paràmetre amb envilder --push.",
+        breadcrumb: 'ParameterNotFound',
+        navLabel: 'ParameterNotFound',
+        cardTitle: 'Soluciona ParameterNotFound',
+        cardSummary:
+          'El camí del fitxer de mapa no existeix en aquesta regió o compte. Troba la diferència i corregeix-la.',
+      },
+      'troubleshoot-ssm-access-denied': {
+        title:
+          "AccessDeniedException a ssm:GetParameter: corregeix l'IAM per a Envilder",
+        description:
+          "Envilder falla amb not authorized to perform: ssm:GetParameter quan la identitat d'IAM no té cap política per al paràmetre. Política d'IAM mínima, notes sobre KMS i rols d'Azure Key Vault.",
+        heading: 'AccessDeniedException: sense permís per a ssm:GetParameter',
+        intro:
+          "AccessDeniedException vol dir que AWS ha rebutjat la crida a ssm:GetParameter que ha fet Envilder, perquè la identitat d'IAM amb què s'executa no té cap política que la permeti sobre aquest paràmetre. Adjunta una política que permeti ssm:GetParameter sobre els camins del teu fitxer de mapa, més kms:Decrypt si un SecureString fa servir una clau de KMS gestionada pel client, i torna a executar Envilder.",
+        breadcrumb: 'AccessDeniedException',
+        navLabel: 'AccessDeniedException',
+        cardTitle: 'Soluciona AccessDeniedException',
+        cardSummary:
+          "La identitat no pot llegir el paràmetre. Concedeix ssm:GetParameter sobre l'ARN correcte, i kms:Decrypt quan calgui.",
+      },
     },
     breadcrumbLabel: "Fil d'Ariadna",
     breadcrumbHome: 'Inici',
@@ -2314,6 +2385,300 @@ export const ca: Translations = {
     mobileNavigation: 'Tria una pàgina de documentació',
     anchorLabel: 'Enllaç a aquesta secció',
     navGettingStarted: 'Comença',
+    navTroubleshooting: 'Resolució de problemes',
+    troubleshooting: {
+      messageTitle: "El missatge d'error",
+      causesTitle: 'Causes',
+      fixTitle: 'Solució',
+      verifyTitle: 'Comprova la solució',
+      thSdk: 'SDK',
+      thMessage: 'Missatge',
+      relatedTitle: 'Documentació relacionada',
+      sso: {
+        messageDesc:
+          "La CLI mostra aquest bloc a stderr quan l'SDK d'AWS no pot carregar ni renovar el token SSO del perfil en ús. Aquí el perfil és dev:",
+        messageNoProfile:
+          "Sense un perfil amb nom, la segona línia diu Your AWS SSO session ran out of lives. i l'ordre suggerida és aws sso login. envilder (pull) surt amb 1 i envilder exec surt amb 125 sense iniciar la teva ordre.",
+        sdkDesc:
+          "Els SDK d'execució llancen un error tipat amb el mateix significat, de manera que el pots capturar i mostrar l'ordre d'inici de sessió:",
+        causes: [
+          "La sessió SSO s'ha acabat. La seva durada es defineix a IAM Identity Center, així que caduca amb un calendari que no controles des d'Envilder.",
+          "No has executat mai aws sso login per a aquest perfil en aquesta màquina, o s'ha esborrat el token desat a ~/.aws/sso/cache.",
+          'Envilder fa servir un perfil diferent del perfil amb què has iniciat sessió. El perfil surt de --profile, després de "profile" al $config del fitxer de mapa, i després de la cadena de credencials per defecte d\'AWS (que llegeix AWS_PROFILE).',
+          "L'error de l'SDK que hi ha al darrere: TokenProviderError a la CLI i a l'SDK de Node.js; TokenRetrievalError, UnauthorizedSSOTokenError o SSOTokenLoadError a l'SDK de Python; UnauthorizedClientException o InvalidGrantException a l'SDK de .NET.",
+        ],
+        fixLoginDesc:
+          "Torna a iniciar sessió amb el mateix perfil que fa servir Envilder i executa de nou la mateixa ordre d'Envilder:",
+        fixPromptDesc:
+          'Quan stdin i stdout són tots dos un terminal, Envilder pregunta abans de rendir-se. Respon y i executa aws sso login per tu, i després ho torna a provar una vegada:',
+        fixPromptNotes: [
+          'Si respons que no, mostra Skipped. Run the command above when ready, then re-run envilder. i surt amb 1.',
+          "Si l'AWS CLI no està instal·lada, mostra The AWS CLI was not found on your PATH. Install it, then run the command above.",
+          "Si l'inici de sessió falla o es cancel·la, mostra Login did not complete. Try again, then re-run envilder.",
+          'A CI, o quan la sortida va per una canonada, no hi ha pregunta: Envilder mostra el bloc anterior i surt.',
+        ],
+        fixProfileDesc:
+          "Si has iniciat sessió i l'error continua, probablement Envilder llegeix un altre perfil. Passa'l explícitament, o defineix-lo una vegada al fitxer de mapa:",
+        verifyDesc:
+          "Comprova que el perfil té una sessió vàlida abans d'executar Envilder. Aquesta ordre mostra el compte i el rol; amb una sessió caducada falla de la mateixa manera:",
+        ciTitle: 'A CI: no facis servir SSO',
+        ciDesc:
+          "SSO és un inici de sessió interactiu per a persones. Una pipeline no pot respondre la petició del navegador, així que l'error torna cada vegada que el token caduca. A GitHub Actions, assumeix un rol d'IAM amb OIDC, perquè cada execució rebi credencials de curta durada sense cap clau desada.",
+        ciLink: 'Carrega secrets de SSM a GitHub Actions amb OIDC',
+        expiredTitle: "Un error semblant: credencials d'AWS caducades",
+        expiredDesc:
+          "Amb credencials temporals que no són SSO (per exemple, claus d'un rol assumit exportades a l'entorn), el bloc diu GAME OVER seguit de AWS credentials expired i Your security token ran out of time. La solució és renovar aquestes credencials; per a un perfil SSO, aws sso login.",
+        relatedStart: "Primers passos: credencials d'AWS i primera execució",
+        relatedAws: 'Proveïdor AWS SSM: perfils, regió i IAM',
+        relatedPull: "Referència d'envilder (pull): errors i codis de sortida",
+        relatedExec: "Referència d'envilder exec: codi de sortida 125",
+      },
+      notFound: {
+        messagePullDesc:
+          "envilder (pull) no s'atura per un paràmetre que falta. Mostra un avís per a aquesta variable, escriu les altres i manté el valor que ja tenia el fitxer .env:",
+        messagePullNote:
+          "El camí apareix emmascarat: només se'n mostren els 3 últims caràcters. Un paràmetre que existeix però és buit es mostra com a no value found, i s'omet de la mateixa manera.",
+        messageExecDesc:
+          'envilder exec falla de manera tancada: no inicia la teva ordre amb un conjunt de secrets incomplet, i surt amb 125:',
+        messageValidateDesc:
+          'envilder validate marca la variable com a missing, amb el camí complet:',
+        messageCliDesc:
+          "L'AWS CLI mostra l'error amb el seu nom d'AWS, cosa útil per reproduir-lo fora d'Envilder:",
+        causes: [
+          'Un error tipogràfic al camí, o falta la barra inicial. Els noms de paràmetre distingeixen majúscules: /my-app/dev/Stripe-Key i /my-app/dev/stripe-key són paràmetres diferents.',
+          "El paràmetre existeix en una altra regió. Envilder agafa la regió d'AWS_REGION, després d'AWS_DEFAULT_REGION, després del perfil, i si no, fa servir us-east-1. La regió en ús apareix a la línia d'identitat d'AWS.",
+          'El paràmetre existeix en un altre compte: el perfil o les credencials apunten a un compte diferent del compte on el vas crear. El compte surt a la mateixa línia.',
+          "El paràmetre no s'ha creat mai, o s'ha esborrat.",
+        ],
+        fixCompareDesc:
+          'Llegeix el compte i la regió de la primera línia que mostra Envilder, i demana a SSM el mateix nom amb el mateix perfil i la mateixa regió:',
+        fixRegionDesc:
+          "Si el paràmetre apareix en una altra regió, defineix la regió per a l'execució (o al perfil) i torna a executar Envilder:",
+        fixCreateDesc:
+          "Si el paràmetre no existeix, crea'l amb Envilder. Escriu el paràmetre i registra l'entrada al fitxer de mapa, perquè la propera execució el resolgui:",
+        fixCreateNote:
+          "Un valor passat amb --value queda a l'historial de la shell. Per a secrets reals, llegeix-lo d'un fitxer o d'una variable protegida, o crea'l des de la consola d'AWS.",
+        fixMapDesc:
+          "Si el camí del fitxer de mapa és incorrecte, corregeix l'entrada. La clau és el nom de la variable i el valor és el camí complet de SSM:",
+        verifyDesc:
+          "Comprova totes les entrades del fitxer de mapa d'una vegada. Envilder surt amb 1 si en falta alguna:",
+        azureTitle: 'Azure Key Vault',
+        azureDesc:
+          'Amb --provider=azure, un secret que no existeix al vault (HTTP 404) es mostra amb els mateixos missatges de not found. Comprova el nom del secret i la URL del vault a $config.vaultUrl o --vault-url.',
+        relatedPull:
+          "Referència d'envilder (pull): secrets que falten i regles de fusió",
+        relatedPush: 'envilder --push: crea o actualitza un paràmetre',
+        relatedMap: 'Referència del fitxer de mapa: camins i $config',
+        relatedValidate: "envilder validate: comprova el mapa abans d'executar",
+      },
+      denied: {
+        messageDesc:
+          'Envilder mostra el missatge que retorna AWS sota WHY?. La identitat pot autenticar-se, però cap política li permet llegir aquest paràmetre:',
+        messageCliDesc:
+          "L'SDK d'AWS ho llança com a AccessDeniedException. L'AWS CLI mostra aquest nom, així que pots reproduir l'error amb el mateix perfil:",
+        messageBehaviour: [
+          "envilder (pull) s'atura abans d'escriure res: el fitxer .env queda intacte, i el codi de sortida és 1.",
+          'envilder exec no inicia la teva ordre i surt amb 125.',
+          "L'ARN del missatge t'indica el compte, la regió i el paràmetre exacte que s'ha rebutjat.",
+        ],
+        causes: [
+          "La política del rol o de l'usuari no permet ssm:GetParameter de cap manera. Envilder llegeix cada nom amb GetParameter, així que ssm:GetParametersByPath sol no n'hi ha prou.",
+          "El Resource de la política no coincideix: un altre prefix de camí, una altra regió o un altre compte a l'ARN.",
+          'Un Deny explícit guanya a qualsevol Allow: revisa els permission boundaries, les polítiques de sessió i les service control policies. Llavors el missatge diu with an explicit deny en lloc de because no identity-based policy allows the ssm:GetParameter action.',
+          'El paràmetre és un SecureString xifrat amb una clau de KMS gestionada pel client, i la identitat o la política de la clau no permeten kms:Decrypt. Llavors el missatge esmenta kms:Decrypt en lloc de ssm:GetParameter.',
+        ],
+        fixPolicyDesc:
+          "Permet ssm:GetParameter sobre els camins que fa servir el teu fitxer de mapa, i res més. Fes servir el compte, la regió i el prefix de camí de l'ARN del missatge:",
+        fixPolicyNote:
+          "L'asterisc final cobreix tots els paràmetres sota /my-app/dev/. Els paràmetres xifrats amb la clau per defecte aws/ssm no necessiten res més.",
+        fixKmsDesc:
+          "Si un paràmetre fa servir una clau de KMS gestionada pel client, permet també kms:Decrypt sobre aquesta clau, i assegura't que la política de la clau deixa fer-la servir a aquesta identitat:",
+        fixAttachDesc:
+          "Adjunta la política al rol o a l'usuari amb què s'executa Envilder. Per exemple, com a política inline d'un rol:",
+        fixValidateDesc:
+          'envilder validate llegeix els noms amb GetParameters, així que per executar-lo permet també ssm:GetParameters sobre el mateix ARN. envilder --push necessita ssm:PutParameter.',
+        verifyDesc:
+          "Els canvis d'IAM són eventualment consistents i poden tardar una mica a aplicar-se. Després executa la mateixa crida de l'AWS CLI; quan mostri el paràmetre, torna a executar Envilder:",
+        azureTitle: 'Azure Key Vault',
+        azureDesc:
+          "A Azure, Envilder mostra el missatge de l'SDK d'Azure tal com arriba, així que el text depèn del vault. La identitat necessita permís per obtenir secrets. Amb Azure RBAC, assigna el rol Key Vault Secrets User sobre el vault:",
+        azureRbacDesc:
+          'Comprova quin model fa servir el vault amb az keyvault show (true vol dir RBAC):',
+        azurePolicyDesc:
+          "Amb les antigues polítiques d'accés, concedeix get sobre els secrets a la identitat:",
+        relatedAws: "Proveïdor AWS SSM: credencials, regió i política d'IAM",
+        relatedGha: 'GitHub Actions amb OIDC: un rol de només lectura per a CI',
+        relatedPull: "Referència d'envilder (pull): errors i codis de sortida",
+        relatedSecurity: 'Seguretat: permisos mínims',
+      },
+    },
+    securityPage: {
+      modelTitle: "Sense servidor d'Envilder",
+      modelItems: [
+        "Envilder és una CLI, una GitHub Action i SDK d'execució per a .NET, Python i Node.js. No hi ha cap servei, compte ni API d'Envilder pel mig.",
+        "Els valors dels secrets es llegeixen d'AWS SSM Parameter Store o Azure Key Vault amb els SDK oficials d'AWS i d'Azure, per les seves connexions TLS, amb credencials que ja existeixen a la màquina.",
+        "La CLI no fa cap altra crida de xarxa: ni telemetria, ni comprovació d'actualitzacions, ni analítica.",
+        'El fitxer de mapa (envilder.json) conté noms de variables i camins de paràmetres, mai valors, així que es pot fer commit.',
+      ],
+      flowTitle: 'On van els valors',
+      flowDesc:
+        'Cada mode decideix on acaben els valors resolts. Tria el que deixi menys còpies:',
+      flowExec:
+        "envilder exec -- <ordre>: els valors es passen a l'entorn del procés que inicia Envilder, i enlloc més. Exec no llegeix ni escriu mai cap fitxer .env; --envfile es rebutja. L'ordre s'inicia sense shell, i els valors desapareixen quan el procés acaba.",
+      flowPull:
+        "envilder (pull): els valors s'escriuen en text pla en un fitxer .env, fusionats amb les línies que ja tenia el fitxer.",
+      flowGha:
+        "GitHub Action: cada valor s'emmascara al registre amb ::add-mask::. En el mode per defecte d'entorn del job, els valors s'exporten als passos següents mitjançant GITHUB_ENV.",
+      flowSdk:
+        "SDK: la teva aplicació carrega els valors a memòria i, opcionalment, els injecta a les seves variables d'entorn.",
+      diskTitle: 'Què escriu envilder (pull) al disc',
+      diskDesc:
+        "Pull és l'únic mode que escriu valors de secrets en un fitxer. Això té conseqüències:",
+      diskItems: [
+        'El fitxer .env és text pla, creat amb els permisos per defecte del teu usuari. Envilder no el xifra.',
+        "Qualsevol procés que s'executi amb el teu usuari el pot llegir: editors, eines de compilació, extensions i agents de programació amb IA.",
+        "El fitxer es queda quan l'ordre acaba. Envilder no esborra mai cap línia, així que els valors antics es queden fins que els eliminis.",
+        'Les còpies de seguretat, les carpetes sincronitzades i un commit fet per error en guarden còpies que no pots recuperar.',
+      ],
+      diskGitignoreDesc:
+        "Si fas servir pull, mantén el fitxer fora de git i esborra'l quan acabis. El patró .env no coincideix amb .env.prod, així que llista cada fitxer:",
+      logsTitle: 'Què mostra Envilder',
+      logsItems: [
+        'Els valors no es mostren mai. Els valors emmascarats només mostren els 3 últims caràcters quan en tenen més de 10, i res en cas contrari.',
+        "Els camins dels paràmetres també s'emmascaren als avisos, excepte a envilder validate, que els mostra per ajudar-te a corregir el mapa.",
+        'Els noms de variable només admeten lletres, dígits, guió baix, punt, barra i guió, de manera que un fitxer de mapa no pot injectar línies extra al fitxer .env.',
+      ],
+      permsTitle: 'Permisos mínims',
+      permsAwsDesc:
+        "Envilder llegeix els noms d'un en un amb GetParameter. Una identitat de només lectura necessita ssm:GetParameter sobre els camins que fa servir, res més:",
+      permsKmsNote:
+        'Afegeix kms:Decrypt sobre la clau només per als paràmetres SecureString xifrats amb una clau de KMS gestionada pel client. envilder validate també necessita ssm:GetParameters.',
+      permsAzureDesc:
+        "A Azure Key Vault, la identitat necessita el permís get sobre els secrets: el rol Key Vault Secrets User amb Azure RBAC, o una política d'accés amb get.",
+      permsPushNote:
+        'Només envilder --push escriu: ssm:PutParameter a AWS, o set a Azure. Fes-lo servir amb una identitat diferent de la que fan servir les aplicacions i CI per llegir.',
+      limitsTitle: 'De què no et protegeix Envilder',
+      limitsDesc:
+        'Envilder controla com arriben els secrets al teu procés. No controla què passa al voltant:',
+      limitsItems: [
+        "El procés fill: un cop un valor és al seu entorn, l'ordre el pot registrar, escriure o enviar a qualsevol lloc.",
+        "Altres processos que s'executen amb el mateix usuari, que en alguns sistemes poden llegir l'entorn d'un procés, i en tots poden llegir el fitxer .env.",
+        "Un fitxer de mapa maliciós: decideix quins camins es llegeixen i quins noms de variable els reben. Revisa'n els canvis com si fossin codi.",
+        'Una màquina, un runner de CI o un compte del núvol compromesos. Qui tingui les credencials pot llegir els secrets sense Envilder.',
+      ],
+      reportTitle: 'Notifica una vulnerabilitat',
+      reportDesc:
+        "No obris una issue pública per a un problema de seguretat. Notifica'l en privat:",
+      reportAdvisory: 'Obre un avís de seguretat privat a GitHub (preferit)',
+      reportEmail:
+        "O envia un correu a mac.albert@gmail.com amb l'assumpte [SECURITY] Envilder - seguit d'una descripció breu.",
+      reportItems: [
+        'Una descripció del problema i del seu impacte.',
+        'Els passos per reproduir-lo, i una prova de concepte si en tens.',
+        'La versió afectada, i una proposta de solució si en tens.',
+      ],
+      reportNote:
+        "Envilder el manté una sola persona. Les notificacions es confirmen en un termini de 14 dies, i només l'última versió rep correccions de seguretat.",
+      reportPolicyLink: 'Política de seguretat completa (SECURITY.md)',
+      relatedTitle: 'Documentació relacionada',
+      relatedExec: 'envilder exec: executa una ordre sense fitxer .env',
+      relatedPull: 'envilder (pull): què conté el fitxer .env',
+      relatedAws: "Proveïdor AWS SSM: política d'IAM",
+      relatedAzure: "Proveïdor Azure Key Vault: RBAC i polítiques d'accés",
+      relatedAgents:
+        'Evita que els agents de programació amb IA llegeixin el teu .env',
+      relatedAssurance: 'Cas de garantia de seguretat',
+    },
+    guideAiCodingAgents: {
+      problemTitle: 'Per què un fitxer .env queda exposat',
+      problemDesc:
+        'Un agent de programació amb IA treballa dins del teu repositori amb els permisos del teu usuari. Un fitxer .env allà és un fitxer més:',
+      problemItems: [
+        "Els agents llegeixen fitxers per construir context. Un fitxer .env a l'arbre de treball pot acabar en un prompt, un resum o un registre sense que ningú ho demani.",
+        "Els agents executen ordres de shell com cat, grep o un script de proves, i qualsevol d'elles pot mostrar el fitxer.",
+        "Ignorar el fitxer a git el manté fora dels commits, no fora de l'abast de les eines que llegeixen el disc.",
+      ],
+      prereqTitle: 'Requisits previs',
+      prereqItems: [
+        'Envilder instal·lat: npm install -g envilder.',
+        'Els teus secrets desats a AWS SSM Parameter Store o Azure Key Vault, i credencials que els puguin llegir (consulta Primers passos).',
+        'Un fitxer de mapa, envilder.json, amb les variables que necessita la teva aplicació.',
+      ],
+      exampleTitle: "Executa l'aplicació sense fitxer .env",
+      exampleMapDesc:
+        'El fitxer de mapa conté noms i camins, no valors, així que un agent el pot llegir sense risc i es pot fer commit:',
+      exampleMapNote:
+        'Per a Azure Key Vault, defineix "provider": "azure" i "vaultUrl" a $config, i fes servir noms de secret com a valors.',
+      exampleRunDesc:
+        "Inicia l'aplicació amb envilder exec. Tot el que va després de -- és la teva ordre habitual:",
+      exampleOutputDesc:
+        "Envilder resol tots els secrets, mostra una línia a stderr i inicia l'ordre amb els valors al seu entorn:",
+      exampleCheckDesc:
+        'Per comprovar quines variables arriben sense mostrar-ne els valors:',
+      exampleCheckNote:
+        "Si no es pot llegir un secret, exec no inicia l'ordre i surt amb 125, així que l'aplicació no s'executa mai amb la meitat de la configuració.",
+      exampleRemoveDesc:
+        "Quan l'aplicació ja s'inicia així, esborra el fitxer antic. Envilder no l'esborra per tu:",
+      denyTitle: 'Afegeix una regla de denegació a cada agent',
+      denyDesc:
+        'Fins i tot amb exec, al repositori pot quedar un fitxer .env antic o un de creat per una altra eina. Digues a cada agent que no el llegeixi. Aquesta és la configuració documentada de cada eina:',
+      claudeTitle: 'Claude Code',
+      claudeDesc:
+        "Afegeix regles de denegació a .claude/settings.json del repositori. Els camins que comencen per ./ són relatius al directori on s'executa Claude Code:",
+      claudeNote:
+        'Claude Code aplica aquestes regles a les seves eines de fitxers i a les ordres de shell habituals que llegeixen fitxers, com cat o head. La seva documentació avisa que altres ordres, com un script, encara poden llegir el fitxer. .claudeignore no té cap efecte.',
+      geminiTitle: 'Gemini CLI',
+      geminiDesc:
+        "Crea un fitxer .geminiignore a l'arrel del projecte. Fa servir la mateixa sintaxi que .gitignore, i les eines que l'admeten ometen els fitxers que hi llistis. Reinicia la sessió després de canviar-lo:",
+      copilotTitle: 'GitHub Copilot',
+      copilotDesc:
+        "L'exclusió de contingut es configura a la configuració del repositori o de l'organització a GitHub, no en un fitxer del repositori. A la configuració de l'organització, això exclou els fitxers .env de tots els repositoris:",
+      copilotNote:
+        "GitHub adverteix que els agents poden no detectar l'accés indirecte a fitxers, que l'exclusió no substitueix els permisos del sistema operatiu, i que un canvi pot tardar fins a 30 minuts a aplicar-se.",
+      otherAgentsNote:
+        "Per a altres agents, consulta la seva documentació per trobar un fitxer d'exclusió o una opció de permisos. No donis per fet que respecten un fitxer d'estil .gitignore.",
+      limitsTitle: 'Què no evita això',
+      limitsDesc:
+        'Aquesta configuració elimina el fitxer que un agent podria llegir per accident. No és un sandbox:',
+      limitsItems: [
+        'Un agent que pot executar ordres de shell amb les teves credencials del núvol pot cridar aws ssm get-parameter, az keyvault secret show o envilder exec -- printenv i llegir tots els secrets que pot llegir la teva identitat.',
+        "Un cop l'aplicació s'executa, té els valors a memòria i al seu entorn. Un agent que s'hi pugui connectar o en pugui llegir els registres veurà el que l'aplicació exposi.",
+        "Les regles de denegació les aplica l'agent, no el sistema operatiu.",
+      ],
+      errorsTitle: 'Errors habituals',
+      thMessage: 'Missatge',
+      thFix: 'Solució',
+      errEnvfileFix:
+        'exec no fa servir mai cap fitxer .env. Treu --envfile, o fes servir envilder (pull) si de debò necessites el fitxer.',
+      errMissingFix:
+        "No s'ha pogut llegir un secret i l'ordre no s'ha iniciat. La línia sota WHY? en dona el motiu (not found, accés denegat, sessió caducada).",
+      errSsoFix:
+        "La teva sessió d'AWS SSO ha caducat. Executa aws sso login --profile dev i torna a iniciar l'ordre.",
+      whyTitle: 'Per què no mantenir el fitxer .env i simplement ignorar-lo',
+      whyItems: [
+        "Una regla d'exclusió protegeix un agent. El fitxer continua sent llegible per totes les altres eines, extensions i processos que s'executen amb el teu usuari.",
+        'Un fitxer .env sobreviu a la sessió: conserva els valors del mes passat, i es copia a les còpies de seguretat i a altres màquines.',
+        "Amb exec els valors només existeixen mentre s'executa la teva ordre, en aquest procés. No queda res al disc que puguis oblidar.",
+      ],
+      relatedTitle: 'Documentació relacionada',
+      relatedExec:
+        "Referència d'envilder exec: opcions, codis de sortida i senyals",
+      relatedSecurity: 'Seguretat: com gestiona Envilder els secrets',
+      relatedMap: 'Referència del fitxer de mapa',
+      relatedLocalstack: "Executa proves d'integració sense fitxer .env",
+    },
+    crossLinks: {
+      troubleshootSso: 'Resolució de problemes: SsoSessionExpired',
+      troubleshootNotFound: 'Resolució de problemes: ParameterNotFound',
+      troubleshootDenied:
+        'Resolució de problemes: AccessDeniedException a ssm:GetParameter',
+      security:
+        "Seguretat: on van els valors dels secrets i què s'escriu al disc",
+      aiAgents:
+        'Evita que els agents de programació amb IA llegeixin el teu .env',
+      awsTroubleshootLead:
+        "Si una ordre falla amb un d'aquests errors, consulta:",
+    },
     navGuides: 'Guies',
     navProviders: 'Proveïdors',
     hubCardsLabel: 'Guies de documentació',

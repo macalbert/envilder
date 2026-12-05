@@ -2282,6 +2282,74 @@ export const en: Translations = {
         cardTitle: 'Node.js SDK guide',
         cardSummary: 'Install and use the Node.js runtime SDK.',
       },
+      'guide-ai-coding-agents-env': {
+        title: 'Keep AI coding agents from reading your .env file | Envilder',
+        description:
+          'A .env file is readable by any AI coding agent in your repository. Run your app with envilder exec so secrets exist only in the child process, and add deny rules in each agent.',
+        heading: 'How to keep AI coding agents from reading your .env',
+        intro:
+          'How do I keep an AI coding agent from reading my secrets? Do not keep them in a .env file: run your app with envilder exec -- <command>, so Envilder reads the values from AWS SSM Parameter Store or Azure Key Vault and passes them only to the environment of the process it starts. Then add a deny rule for .env files in each agent you use. This reduces accidental exposure; it is not a sandbox, because an agent with shell access and your cloud credentials can still fetch the secrets itself.',
+        breadcrumb: 'AI coding agents and .env',
+        navLabel: 'AI coding agents and .env',
+        cardTitle: 'Keep AI coding agents away from .env',
+        cardSummary:
+          'Run apps with envilder exec so no secrets file sits on disk, and add deny rules for Claude Code, Gemini CLI and GitHub Copilot.',
+      },
+      security: {
+        title:
+          'Envilder security: how secrets are handled, permissions and reporting',
+        description:
+          'How Envilder handles secrets: no Envilder server, values go from AWS SSM or Azure Key Vault to your process, what pull writes to disk, minimal permissions and how to report a vulnerability.',
+        heading: 'Security',
+        intro:
+          'How does Envilder handle my secrets? Envilder runs on your machine or CI runner and has no server of its own: values travel from AWS SSM Parameter Store or Azure Key Vault through the official provider SDK to your process, or to a .env file if you use pull. This page covers what is written to disk, which permissions Envilder needs, what it does not protect against, and how to report a vulnerability privately.',
+        breadcrumb: 'Security',
+        navLabel: 'Security',
+        cardTitle: 'Security model',
+        cardSummary:
+          'Where secret values travel, what is written to disk, minimal IAM and Key Vault permissions, and how to report a vulnerability.',
+      },
+      'troubleshoot-sso-session-expired': {
+        title: 'SsoSessionExpired: fix an expired AWS SSO session in Envilder',
+        description:
+          'Envilder stops with SsoSessionExpired when the AWS SSO session of your profile has expired. Run aws sso login with that profile and re-run the command. Exact messages, causes and CI notes.',
+        heading: 'SsoSessionExpired: AWS SSO session expired',
+        intro:
+          'Envilder stops with SsoSessionExpired when the AWS SSO session of the profile it uses has expired or cannot be loaded, so it cannot call AWS SSM Parameter Store. Run aws sso login --profile <name> with that same profile and re-run the Envilder command; in an interactive terminal Envilder offers to run the login for you.',
+        breadcrumb: 'SsoSessionExpired',
+        navLabel: 'SsoSessionExpired',
+        cardTitle: 'Fix SsoSessionExpired',
+        cardSummary:
+          'The AWS SSO session of your profile expired. Log in again with aws sso login and re-run Envilder.',
+      },
+      'troubleshoot-parameter-not-found': {
+        title: 'ParameterNotFound: fix a missing AWS SSM parameter in Envilder',
+        description:
+          'Envilder reports secret not found when AWS SSM returns ParameterNotFound. Check the path, region and account, then fix the map file or create the parameter with envilder --push.',
+        heading: 'ParameterNotFound: the SSM parameter does not exist',
+        intro:
+          'ParameterNotFound is the error AWS SSM Parameter Store returns when no parameter has the name in your Envilder map file, in the account and region Envilder is calling; Envilder shows it as secret not found. Check the name, region and account in the Envilder output, then fix the map file entry or create the parameter with envilder --push.',
+        breadcrumb: 'ParameterNotFound',
+        navLabel: 'ParameterNotFound',
+        cardTitle: 'Fix ParameterNotFound',
+        cardSummary:
+          'The path in the map file does not exist in that region or account. Find the mismatch and fix it.',
+      },
+      'troubleshoot-ssm-access-denied': {
+        title:
+          'AccessDeniedException on ssm:GetParameter: fix IAM for Envilder',
+        description:
+          'Envilder fails with not authorized to perform: ssm:GetParameter when the IAM identity has no policy for the parameter. Minimal IAM policy, KMS notes and Azure Key Vault roles.',
+        heading:
+          'AccessDeniedException: not authorized to perform ssm:GetParameter',
+        intro:
+          'AccessDeniedException means AWS refused the ssm:GetParameter call Envilder made, because the IAM identity it runs as has no policy that allows it on that parameter. Attach a policy that allows ssm:GetParameter on the paths in your map file, plus kms:Decrypt if a SecureString uses a customer-managed KMS key, and re-run Envilder.',
+        breadcrumb: 'AccessDeniedException',
+        navLabel: 'AccessDeniedException',
+        cardTitle: 'Fix AccessDeniedException',
+        cardSummary:
+          'The identity cannot read the parameter. Grant ssm:GetParameter on the right ARN, and kms:Decrypt when needed.',
+      },
     },
     breadcrumbLabel: 'Breadcrumb',
     breadcrumbHome: 'Home',
@@ -2290,6 +2358,295 @@ export const en: Translations = {
     mobileNavigation: 'Choose a documentation page',
     anchorLabel: 'Link to this section',
     navGettingStarted: 'Getting started',
+    navTroubleshooting: 'Troubleshooting',
+    troubleshooting: {
+      messageTitle: 'The error message',
+      causesTitle: 'Causes',
+      fixTitle: 'Fix',
+      verifyTitle: 'Check the fix',
+      thSdk: 'SDK',
+      thMessage: 'Message',
+      relatedTitle: 'Related docs',
+      sso: {
+        messageDesc:
+          'The CLI prints this block on stderr when the AWS SDK cannot load or refresh the SSO token of the profile in use. Here the profile is dev:',
+        messageNoProfile:
+          'Without a named profile the second line reads Your AWS SSO session ran out of lives. and the suggested command is aws sso login. envilder (pull) exits with 1 and envilder exec exits with 125 without starting your command.',
+        sdkDesc:
+          'The runtime SDKs raise a typed error with the same meaning, so you can catch it and show the login command:',
+        causes: [
+          'The SSO session ended. Its length is set in IAM Identity Center, so it expires on a schedule you do not control from Envilder.',
+          'You never ran aws sso login for this profile on this machine, or the cached token in ~/.aws/sso/cache was deleted.',
+          'Envilder uses a different profile from the one you logged in with. The profile comes from --profile, then "profile" in the $config of the map file, then the default AWS credential chain (which reads AWS_PROFILE).',
+          'The SDK error behind it: TokenProviderError in the CLI and the Node.js SDK; TokenRetrievalError, UnauthorizedSSOTokenError or SSOTokenLoadError in the Python SDK; UnauthorizedClientException or InvalidGrantException in the .NET SDK.',
+        ],
+        fixLoginDesc:
+          'Log in again with the same profile Envilder uses, then re-run the same Envilder command:',
+        fixPromptDesc:
+          'When both stdin and stdout are a terminal, Envilder asks before giving up. Answer y and it runs aws sso login for you, then retries once:',
+        fixPromptNotes: [
+          'If you answer no, it prints Skipped. Run the command above when ready, then re-run envilder. and exits with 1.',
+          'If the AWS CLI is not installed, it prints The AWS CLI was not found on your PATH. Install it, then run the command above.',
+          'If the login fails or is cancelled, it prints Login did not complete. Try again, then re-run envilder.',
+          'In CI, or when output is piped, there is no prompt: Envilder prints the block above and exits.',
+        ],
+        fixProfileDesc:
+          'If you logged in and the error persists, Envilder is probably reading another profile. Pass it explicitly, or set it once in the map file:',
+        verifyDesc:
+          'Check that the profile has a valid session before running Envilder. This command prints the account and role; with an expired session it fails the same way:',
+        ciTitle: 'In CI: do not use SSO',
+        ciDesc:
+          'SSO is an interactive login for people. A pipeline cannot answer the browser prompt, so the error comes back every time the token expires. In GitHub Actions, assume an IAM role through OIDC instead, so each run gets short-lived credentials without a stored key.',
+        ciLink: 'Load SSM secrets in GitHub Actions with OIDC',
+        expiredTitle: 'A similar error: AWS credentials expired',
+        expiredDesc:
+          'With temporary credentials that are not SSO (for example keys from an assumed role exported to the environment), the block reads GAME OVER followed by AWS credentials expired and Your security token ran out of time. The fix is to refresh those credentials; for an SSO profile, aws sso login.',
+        relatedStart: 'Getting started: AWS credentials and the first run',
+        relatedAws: 'AWS SSM provider: profiles, region and IAM',
+        relatedPull: 'envilder (pull) reference: errors and exit codes',
+        relatedExec: 'envilder exec reference: exit code 125',
+      },
+      notFound: {
+        messagePullDesc:
+          'envilder (pull) does not stop on a missing parameter. It prints a warning for that variable, writes the others and keeps the value the .env file already had for it:',
+        messagePullNote:
+          'The path is masked: only its last 3 characters are shown. A parameter that exists but is empty is reported as no value found instead, and is skipped the same way.',
+        messageExecDesc:
+          'envilder exec fails closed: it does not start your command with an incomplete set of secrets, and exits with 125:',
+        messageValidateDesc:
+          'envilder validate lists the variable as missing, with the full path:',
+        messageCliDesc:
+          'The AWS CLI shows the error with its AWS name, which is useful to reproduce it outside Envilder:',
+        causes: [
+          'A typo in the path, or a missing leading slash. Parameter names are case sensitive: /my-app/dev/Stripe-Key and /my-app/dev/stripe-key are different parameters.',
+          'The parameter exists in another region. Envilder takes the region from AWS_REGION, then AWS_DEFAULT_REGION, then the profile, and falls back to us-east-1. The region in use is printed on the AWS identity line.',
+          'The parameter exists in another account: the profile or the credentials point to a different account from the one you created it in. The account is on the same line.',
+          'The parameter was never created, or it was deleted.',
+        ],
+        fixCompareDesc:
+          'Read the account and region from the first line Envilder prints, then ask SSM for the same name with the same profile and region:',
+        fixRegionDesc:
+          'If the parameter shows up in another region, set the region for the run (or in the profile) and run Envilder again:',
+        fixCreateDesc:
+          'If the parameter does not exist, create it with Envilder. It writes the parameter and records the entry in the map file, so the next run resolves it:',
+        fixCreateNote:
+          'A value passed with --value stays in your shell history. For real secrets, read it from a file or a protected variable, or create it with the AWS console.',
+        fixMapDesc:
+          'If the path in the map file is wrong, fix the entry. The key is the variable name and the value is the full SSM path:',
+        verifyDesc:
+          'Check every entry of the map file in one call. Envilder exits with 1 if anything is missing:',
+        azureTitle: 'Azure Key Vault',
+        azureDesc:
+          'With --provider=azure, a secret that does not exist in the vault (HTTP 404) is reported with the same not found messages. Check the secret name and the vault URL in $config.vaultUrl or --vault-url.',
+        relatedPull:
+          'envilder (pull) reference: missing secrets and merge rules',
+        relatedPush: 'envilder --push: create or update a parameter',
+        relatedMap: 'Map file reference: paths and $config',
+        relatedValidate: 'envilder validate: check the map before you run',
+      },
+      denied: {
+        messageDesc:
+          'Envilder prints the message AWS returns under WHY?. The identity is allowed to sign in, but no policy lets it read that parameter:',
+        messageCliDesc:
+          'The AWS SDK raises this as an AccessDeniedException. The AWS CLI shows that name, so you can reproduce the error with the same profile:',
+        messageBehaviour: [
+          'envilder (pull) stops before writing anything: the .env file is left untouched, and the exit code is 1.',
+          'envilder exec does not start your command and exits with 125.',
+          'The ARN in the message tells you the account, the region and the exact parameter that was refused.',
+        ],
+        causes: [
+          'The policy of the role or user does not allow ssm:GetParameter at all. Envilder reads each name with GetParameter, so ssm:GetParametersByPath alone is not enough.',
+          'The Resource in the policy does not match: another path prefix, another region or another account in the ARN.',
+          'An explicit Deny wins over any Allow: check permission boundaries, session policies and service control policies. The message then says with an explicit deny instead of because no identity-based policy allows the ssm:GetParameter action.',
+          'The parameter is a SecureString encrypted with a customer-managed KMS key, and the identity or the key policy does not allow kms:Decrypt. The message then names kms:Decrypt instead of ssm:GetParameter.',
+        ],
+        fixPolicyDesc:
+          'Allow ssm:GetParameter on the paths your map file uses, and nothing else. Use the account, region and path prefix from the ARN in the message:',
+        fixPolicyNote:
+          'The trailing * covers every parameter under /my-app/dev/. Parameters encrypted with the default aws/ssm key need nothing more.',
+        fixKmsDesc:
+          'If a parameter uses a customer-managed KMS key, also allow kms:Decrypt on that key, and make sure the key policy lets this identity use it:',
+        fixAttachDesc:
+          'Attach the policy to the role or user Envilder runs as. For example, as an inline policy on a role:',
+        fixValidateDesc:
+          'envilder validate reads the names with GetParameters, so to run it also allow ssm:GetParameters on the same ARN. envilder --push needs ssm:PutParameter.',
+        verifyDesc:
+          'IAM changes are eventually consistent and can take a moment to apply. Then run the same AWS CLI call; when it prints the parameter, run Envilder again:',
+        azureTitle: 'Azure Key Vault',
+        azureDesc:
+          'On Azure, Envilder passes the message of the Azure SDK through as it is, so the text depends on the vault. The identity needs permission to get secrets. With Azure RBAC, assign the Key Vault Secrets User role on the vault:',
+        azureRbacDesc:
+          'Check which model the vault uses with az keyvault show (true means RBAC):',
+        azurePolicyDesc:
+          'With the older access policies, grant get on secrets to the identity:',
+        relatedAws: 'AWS SSM provider: credentials, region and IAM policy',
+        relatedGha: 'GitHub Actions with OIDC: a read-only role for CI',
+        relatedPull: 'envilder (pull) reference: errors and exit codes',
+        relatedSecurity: 'Security: minimal permissions',
+      },
+    },
+    securityPage: {
+      modelTitle: 'No Envilder server',
+      modelItems: [
+        'Envilder is a CLI, a GitHub Action and runtime SDKs for .NET, Python and Node.js. There is no Envilder service, account or API in between.',
+        'Secret values are read from AWS SSM Parameter Store or Azure Key Vault with the official AWS and Azure SDKs, over their TLS connections, using credentials that already exist on the machine.',
+        'The CLI makes no other network calls: no telemetry, no update check, no analytics.',
+        'The map file (envilder.json) holds variable names and parameter paths, never values, so it can be committed.',
+      ],
+      flowTitle: 'Where the values go',
+      flowDesc:
+        'Each mode decides where the resolved values end up. Choose the one that leaves the fewest copies:',
+      flowExec:
+        'envilder exec -- <command>: values are passed to the environment of the process Envilder starts, and nowhere else. Exec never reads or writes a .env file; --envfile is rejected. The command starts without a shell, and the values disappear when the process ends.',
+      flowPull:
+        'envilder (pull): values are written as plain text to a .env file, merged with the lines the file already had.',
+      flowGha:
+        'GitHub Action: each value is masked in the log with ::add-mask::. In the default job environment mode the values are exported to later steps through GITHUB_ENV.',
+      flowSdk:
+        'SDKs: values are loaded in memory by your application, and optionally injected into its environment variables.',
+      diskTitle: 'What envilder (pull) writes to disk',
+      diskDesc:
+        'Pull is the only mode that writes secret values to a file. That has consequences:',
+      diskItems: [
+        'The .env file is plain text, created with the default permissions of your user. Envilder does not encrypt it.',
+        'Any process running as your user can read it: editors, build tools, extensions and AI coding agents.',
+        'The file stays after the command ends. Envilder never removes a line, so old values stay until you delete them.',
+        'Backups, sync folders and a commit made by mistake keep copies you cannot recall.',
+      ],
+      diskGitignoreDesc:
+        'If you use pull, keep the file out of git and delete it when you are done. The pattern .env does not match .env.prod, so list each file:',
+      logsTitle: 'What Envilder prints',
+      logsItems: [
+        'Values are never printed. Masked values show only their last 3 characters when longer than 10, and nothing otherwise.',
+        'Parameter paths are masked in warnings too, except for envilder validate, which shows them to help you fix the map.',
+        'Variable names are allowlisted to letters, digits, underscore, dot, slash and hyphen, so a map file cannot inject extra lines into the .env file.',
+      ],
+      permsTitle: 'Minimal permissions',
+      permsAwsDesc:
+        'Envilder reads one name at a time with GetParameter. A read-only identity needs ssm:GetParameter on the paths it uses, nothing more:',
+      permsKmsNote:
+        'Add kms:Decrypt on the key only for SecureString parameters encrypted with a customer-managed KMS key. envilder validate also needs ssm:GetParameters.',
+      permsAzureDesc:
+        'On Azure Key Vault, the identity needs the get permission on secrets: the Key Vault Secrets User role with Azure RBAC, or an access policy with get.',
+      permsPushNote:
+        'Only envilder --push writes: ssm:PutParameter on AWS, or set on Azure. Keep it on a separate identity from the one apps and CI use to read.',
+      limitsTitle: 'What Envilder does not protect against',
+      limitsDesc:
+        'Envilder controls how secrets reach your process. It does not control what happens around it:',
+      limitsItems: [
+        'The child process: once a value is in its environment, the command can log it, write it or send it anywhere.',
+        'Other processes running as the same user, which can read the environment of a process on some systems, and the .env file on all of them.',
+        'A malicious map file: it decides which paths are read and which variable names receive them. Review changes to it like code.',
+        'A compromised machine, CI runner or cloud account. Whoever holds the credentials can read the secrets without Envilder.',
+      ],
+      reportTitle: 'Report a vulnerability',
+      reportDesc:
+        'Do not open a public issue for a security problem. Report it privately:',
+      reportAdvisory: 'Open a private security advisory on GitHub (preferred)',
+      reportEmail:
+        'Or email mac.albert@gmail.com with the subject [SECURITY] Envilder - followed by a short description.',
+      reportItems: [
+        'A description of the problem and its impact.',
+        'Steps to reproduce it, and a proof of concept if you have one.',
+        'The affected version, and a suggested fix if you have one.',
+      ],
+      reportNote:
+        'Envilder is maintained by one person. Reports are acknowledged within 14 days, and only the latest version receives security fixes.',
+      reportPolicyLink: 'Full security policy (SECURITY.md)',
+      relatedTitle: 'Related docs',
+      relatedExec: 'envilder exec: run a command without a .env file',
+      relatedPull: 'envilder (pull): what the .env file contains',
+      relatedAws: 'AWS SSM provider: IAM policy',
+      relatedAzure: 'Azure Key Vault provider: RBAC and access policies',
+      relatedAgents: 'Keep AI coding agents from reading your .env',
+      relatedAssurance: 'Security assurance case',
+    },
+    guideAiCodingAgents: {
+      problemTitle: 'Why a .env file is exposed',
+      problemDesc:
+        'An AI coding agent works inside your repository with your user permissions. A .env file there is just another file:',
+      problemItems: [
+        'Agents read files to build context. A .env file in the working tree can end up in a prompt, a summary or a log without anyone asking for it.',
+        'Agents run shell commands such as cat, grep or a test script, and any of them can print the file.',
+        'Ignoring the file in git keeps it out of commits, not out of reach of tools that read the disk.',
+      ],
+      prereqTitle: 'Prerequisites',
+      prereqItems: [
+        'Envilder installed: npm install -g envilder.',
+        'Your secrets stored in AWS SSM Parameter Store or Azure Key Vault, and credentials that can read them (see Getting started).',
+        'A map file, envilder.json, listing the variables your app needs.',
+      ],
+      exampleTitle: 'Run your app without a .env file',
+      exampleMapDesc:
+        'The map file holds names and paths, not values, so it is safe for an agent to read and to commit:',
+      exampleMapNote:
+        'For Azure Key Vault, set "provider": "azure" and "vaultUrl" in $config, and use secret names as values.',
+      exampleRunDesc:
+        'Start the app through envilder exec. Everything after -- is your usual command:',
+      exampleOutputDesc:
+        'Envilder resolves every secret, prints one line on stderr and starts the command with the values in its environment:',
+      exampleCheckDesc:
+        'To check which variables arrive without printing their values:',
+      exampleCheckNote:
+        'If a secret cannot be read, exec does not start the command and exits with 125, so the app never runs with half of its configuration.',
+      exampleRemoveDesc:
+        'Once the app starts this way, delete the old file. Envilder does not delete it for you:',
+      denyTitle: 'Add a deny rule in each agent',
+      denyDesc:
+        'Even with exec, an old .env file or one created by another tool can stay in the repository. Tell each agent not to read it. These are the documented settings of each tool:',
+      claudeTitle: 'Claude Code',
+      claudeDesc:
+        'Add deny rules to .claude/settings.json in the repository. Paths starting with ./ are relative to the directory where Claude Code runs:',
+      claudeNote:
+        'Claude Code enforces these rules for its file tools and for common shell commands that read files, such as cat or head. Its documentation warns that other commands, such as a script, can still read the file. .claudeignore has no effect.',
+      geminiTitle: 'Gemini CLI',
+      geminiDesc:
+        'Create a .geminiignore file at the root of the project. It uses the same syntax as .gitignore, and tools that support it skip the files it lists. Restart the session after changing it:',
+      copilotTitle: 'GitHub Copilot',
+      copilotDesc:
+        'Content exclusion is configured in the repository or organization settings on GitHub, not in a file of the repository. In the organization settings, this excludes .env files in every repository:',
+      copilotNote:
+        'GitHub notes that agents might not detect indirect file access, that exclusion is not a substitute for operating system permissions, and that a change can take up to 30 minutes to apply.',
+      otherAgentsNote:
+        'For other agents, check their documentation for an ignore file or a permission setting. Do not assume a .gitignore-style file is honoured.',
+      limitsTitle: 'What this does not prevent',
+      limitsDesc:
+        'This setup removes the file an agent could read by accident. It is not a sandbox:',
+      limitsItems: [
+        'An agent that can run shell commands with your cloud credentials can call aws ssm get-parameter, az keyvault secret show or envilder exec -- printenv and read every secret your identity can read.',
+        'Once the app runs, it holds the values in memory and in its environment. An agent that can attach to it or read its logs can see what the app exposes.',
+        'Deny rules are enforced by the agent, not by the operating system.',
+      ],
+      errorsTitle: 'Common errors',
+      thMessage: 'Message',
+      thFix: 'Fix',
+      errEnvfileFix:
+        'exec never uses a .env file. Remove --envfile, or use envilder (pull) if you really need the file.',
+      errMissingFix:
+        'A secret could not be read and the command was not started. The line under WHY? gives the reason (not found, access denied, expired session).',
+      errSsoFix:
+        'Your AWS SSO session expired. Run aws sso login --profile dev and start the command again.',
+      whyTitle: 'Why not keep the .env file and just ignore it',
+      whyItems: [
+        'An ignore rule protects one agent. The file stays readable by every other tool, extension and process running as you.',
+        "A .env file outlives the session: it keeps last month's values, and it gets copied to backups and to other machines.",
+        'With exec the values exist only while your command runs, in that process. There is nothing on disk to forget about.',
+      ],
+      relatedTitle: 'Related docs',
+      relatedExec: 'envilder exec reference: flags, exit codes and signals',
+      relatedSecurity: 'Security: how Envilder handles secrets',
+      relatedMap: 'Map file reference',
+      relatedLocalstack: 'Run integration tests without a .env file',
+    },
+    crossLinks: {
+      troubleshootSso: 'Troubleshooting: SsoSessionExpired',
+      troubleshootNotFound: 'Troubleshooting: ParameterNotFound',
+      troubleshootDenied:
+        'Troubleshooting: AccessDeniedException on ssm:GetParameter',
+      security: 'Security: where secret values go and what is written to disk',
+      aiAgents: 'Keep AI coding agents from reading your .env',
+      awsTroubleshootLead: 'If a command fails with one of these errors, see:',
+    },
     navGuides: 'Guides',
     navProviders: 'Providers',
     hubCardsLabel: 'Documentation guides',
