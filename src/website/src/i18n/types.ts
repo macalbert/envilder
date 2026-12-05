@@ -1085,6 +1085,178 @@ export interface CustomProviderGuideTranslations {
   examplesDesc: string;
 }
 
+export interface TroubleshootSsoTranslations {
+  messageDesc: string;
+  messageNoProfile: string;
+  sdkDesc: string;
+  causes: string[];
+  fixLoginDesc: string;
+  fixPromptDesc: string;
+  fixPromptNotes: string[];
+  fixProfileDesc: string;
+  profileFlagComment: string;
+  profileMapComment: string;
+  verifyDesc: string;
+  ciTitle: string;
+  ciDesc: string;
+  ciLink: string;
+  expiredTitle: string;
+  expiredDesc: string;
+  relatedStart: string;
+  relatedAws: string;
+  relatedPull: string;
+  relatedExec: string;
+}
+
+export interface TroubleshootNotFoundTranslations {
+  messagePullDesc: string;
+  messagePullNote: string;
+  messageExecDesc: string;
+  messageValidateDesc: string;
+  messageCliDesc: string;
+  causes: string[];
+  fixCompareDesc: string;
+  fixRegionDesc: string;
+  findRegionComment: string;
+  fixCreateDesc: string;
+  fixCreateNote: string;
+  fixMapDesc: string;
+  verifyDesc: string;
+  azureTitle: string;
+  azureDesc: string;
+  relatedPull: string;
+  relatedPush: string;
+  relatedMap: string;
+  relatedValidate: string;
+}
+
+export interface TroubleshootDeniedTranslations {
+  messageDesc: string;
+  messageCliDesc: string;
+  messageBehaviour: string[];
+  causes: string[];
+  fixPolicyDesc: string;
+  fixPolicyNote: string;
+  fixKmsDesc: string;
+  fixAttachDesc: string;
+  fixValidateDesc: string;
+  verifyDesc: string;
+  azureTitle: string;
+  azureDesc: string;
+  azureRbacDesc: string;
+  azurePolicyDesc: string;
+  relatedAws: string;
+  relatedGha: string;
+  relatedPull: string;
+  relatedSecurity: string;
+}
+
+export interface TroubleshootingTranslations {
+  messageTitle: string;
+  causesTitle: string;
+  fixTitle: string;
+  verifyTitle: string;
+  thSdk: string;
+  thMessage: string;
+  relatedTitle: string;
+  sso: TroubleshootSsoTranslations;
+  notFound: TroubleshootNotFoundTranslations;
+  denied: TroubleshootDeniedTranslations;
+}
+
+export interface SecurityPageTranslations {
+  modelTitle: string;
+  modelItems: string[];
+  flowTitle: string;
+  flowDesc: string;
+  flowExec: string;
+  flowPull: string;
+  flowGha: string;
+  flowSdk: string;
+  diskTitle: string;
+  diskDesc: string;
+  diskItems: string[];
+  diskGitignoreDesc: string;
+  logsTitle: string;
+  logsItems: string[];
+  permsTitle: string;
+  permsAwsDesc: string;
+  permsKmsNote: string;
+  permsAzureDesc: string;
+  permsPushNote: string;
+  limitsTitle: string;
+  limitsDesc: string;
+  limitsItems: string[];
+  reportTitle: string;
+  reportDesc: string;
+  reportAdvisory: string;
+  reportEmail: string;
+  reportItems: string[];
+  reportNote: string;
+  reportPolicyLink: string;
+  relatedTitle: string;
+  relatedExec: string;
+  relatedPull: string;
+  relatedAws: string;
+  relatedAzure: string;
+  relatedAgents: string;
+  relatedAssurance: string;
+}
+
+export interface GuideAiCodingAgentsTranslations {
+  problemTitle: string;
+  problemDesc: string;
+  problemItems: string[];
+  prereqTitle: string;
+  prereqItems: string[];
+  exampleTitle: string;
+  exampleMapDesc: string;
+  exampleMapNote: string;
+  exampleRunDesc: string;
+  exampleOutputDesc: string;
+  exampleCheckDesc: string;
+  exampleCheckNote: string;
+  checkIsSet: string;
+  checkIsMissing: string;
+  exampleRemoveDesc: string;
+  denyTitle: string;
+  denyDesc: string;
+  claudeTitle: string;
+  claudeDesc: string;
+  claudeNote: string;
+  geminiTitle: string;
+  geminiDesc: string;
+  copilotTitle: string;
+  copilotDesc: string;
+  copilotNote: string;
+  otherAgentsNote: string;
+  limitsTitle: string;
+  limitsDesc: string;
+  limitsItems: string[];
+  errorsTitle: string;
+  thMessage: string;
+  thFix: string;
+  errEnvfileFix: string;
+  errMissingFix: string;
+  errSsoFix: string;
+  whyTitle: string;
+  whyItems: string[];
+  relatedTitle: string;
+  relatedExec: string;
+  relatedSecurity: string;
+  relatedMap: string;
+  relatedLocalstack: string;
+}
+
+export interface CrossLinkTranslations {
+  troubleshootSso: string;
+  troubleshootNotFound: string;
+  troubleshootDenied: string;
+  security: string;
+  aiAgents: string;
+  awsTroubleshootLead: string;
+}
+
 export interface DocsTranslations {
   gettingStartedGuide: GettingStartedGuideTranslations;
   mapFileReference: MapFileReferenceTranslations;
@@ -1099,6 +1271,12 @@ export interface DocsTranslations {
   execReference: ExecReferenceTranslations;
   validateReference: ValidateReferenceTranslations;
   customProviderGuide: CustomProviderGuideTranslations;
+  troubleshooting: TroubleshootingTranslations;
+  securityPage: SecurityPageTranslations;
+  guideAiCodingAgents: GuideAiCodingAgentsTranslations;
+  /** Labels for links from existing pages to troubleshooting, security and the AI agents guide. */
+  crossLinks: CrossLinkTranslations;
+  navTroubleshooting: string;
   title: string;
   description: string;
   backToHome: string;
@@ -1113,6 +1291,8 @@ export interface DocsTranslations {
     | 'guide-github-actions-ssm'
     | 'guide-dotnet-parameter-store'
     | 'guide-localstack-integration-tests'
+    | 'guide-ai-coding-agents-env'
+    | 'security'
     | 'aws-ssm'
     | 'azure-key-vault'
     | 'custom-provider'
@@ -1124,7 +1304,10 @@ export interface DocsTranslations {
     | 'github-action'
     | 'sdk-dotnet'
     | 'sdk-python'
-    | 'sdk-nodejs',
+    | 'sdk-nodejs'
+    | 'troubleshoot-sso-session-expired'
+    | 'troubleshoot-parameter-not-found'
+    | 'troubleshoot-ssm-access-denied',
     DocsPageTranslations
   >;
   breadcrumbLabel: string;

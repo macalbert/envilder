@@ -2312,6 +2312,77 @@ export const es: Translations = {
         cardTitle: 'Guía del SDK Node.js',
         cardSummary: 'Instala y usa el SDK de tiempo de ejecución Node.js.',
       },
+      'guide-ai-coding-agents-env': {
+        title:
+          'Evita que los agentes de programación con IA lean tu .env | Envilder',
+        description:
+          'Cualquier agente de programación con IA de tu repositorio puede leer un archivo .env. Ejecuta la aplicación con envilder exec para que los secretos solo existan en el proceso hijo, y añade reglas de denegación en cada agente.',
+        heading:
+          'Cómo evitar que los agentes de programación con IA lean tu .env',
+        intro:
+          '¿Cómo evito que un agente de programación con IA lea mis secretos? No los guardes en un archivo .env: ejecuta la aplicación con envilder exec -- <comando>, para que Envilder lea los valores de AWS SSM Parameter Store o Azure Key Vault y los pase solo al entorno del proceso que inicia. Después añade una regla de denegación para los archivos .env en cada agente que uses. Esto reduce la exposición accidental; no es un sandbox, porque un agente con acceso a la shell y a tus credenciales de la nube todavía puede obtener los secretos por su cuenta.',
+        breadcrumb: 'Agentes de programación con IA y .env',
+        navLabel: 'Agentes con IA y .env',
+        cardTitle: 'Mantén a los agentes con IA lejos del .env',
+        cardSummary:
+          'Ejecuta las aplicaciones con envilder exec para que no quede ningún archivo de secretos en disco, y añade reglas de denegación para Claude Code, Gemini CLI y GitHub Copilot.',
+      },
+      security: {
+        title:
+          'Seguridad en Envilder: gestión de secretos, permisos y notificación',
+        description:
+          'Cómo gestiona Envilder los secretos: sin servidor propio, los valores van de AWS SSM o Azure Key Vault a tu proceso, qué escribe pull en disco, permisos mínimos y cómo notificar una vulnerabilidad.',
+        heading: 'Seguridad',
+        intro:
+          '¿Cómo gestiona Envilder mis secretos? Envilder se ejecuta en tu máquina o en el runner de CI y no tiene ningún servidor propio: los valores viajan de AWS SSM Parameter Store o Azure Key Vault a través del SDK oficial del proveedor hasta tu proceso, o a un archivo .env si usas pull. Esta página explica qué se escribe en disco, qué permisos necesita Envilder, de qué no te protege y cómo notificar una vulnerabilidad en privado.',
+        breadcrumb: 'Seguridad',
+        navLabel: 'Seguridad',
+        cardTitle: 'Modelo de seguridad',
+        cardSummary:
+          'Adónde van los valores de los secretos, qué se escribe en disco, permisos mínimos de IAM y Key Vault, y cómo notificar una vulnerabilidad.',
+      },
+      'troubleshoot-sso-session-expired': {
+        title:
+          'SsoSessionExpired: soluciona una sesión de AWS SSO caducada en Envilder',
+        description:
+          'Envilder se detiene con SsoSessionExpired cuando la sesión de AWS SSO de tu perfil ha caducado. Ejecuta aws sso login con ese perfil y vuelve a ejecutar el comando. Mensajes exactos, causas y notas para CI.',
+        heading: 'SsoSessionExpired: sesión de AWS SSO caducada',
+        intro:
+          'Envilder se detiene con SsoSessionExpired cuando la sesión de AWS SSO del perfil que usa ha caducado o no se puede cargar, así que no puede llamar a AWS SSM Parameter Store. Ejecuta aws sso login --profile <nombre> con ese mismo perfil y vuelve a ejecutar el comando de Envilder; en un terminal interactivo, Envilder se ofrece a iniciar la sesión por ti.',
+        breadcrumb: 'SsoSessionExpired',
+        navLabel: 'SsoSessionExpired',
+        cardTitle: 'Soluciona SsoSessionExpired',
+        cardSummary:
+          'La sesión de AWS SSO de tu perfil ha caducado. Vuelve a iniciar sesión con aws sso login y ejecuta Envilder de nuevo.',
+      },
+      'troubleshoot-parameter-not-found': {
+        title:
+          'ParameterNotFound: soluciona un parámetro de AWS SSM que falta en Envilder',
+        description:
+          'Envilder informa de secret not found cuando AWS SSM devuelve ParameterNotFound. Comprueba la ruta, la región y la cuenta, y corrige el archivo de mapa o crea el parámetro con envilder --push.',
+        heading: 'ParameterNotFound: el parámetro de SSM no existe',
+        intro:
+          'ParameterNotFound es el error que devuelve AWS SSM Parameter Store cuando no hay ningún parámetro con el nombre de tu archivo de mapa de Envilder, en la cuenta y la región a las que llama Envilder; Envilder lo muestra como secret not found. Comprueba el nombre, la región y la cuenta en la salida de Envilder, y después corrige la entrada del archivo de mapa o crea el parámetro con envilder --push.',
+        breadcrumb: 'ParameterNotFound',
+        navLabel: 'ParameterNotFound',
+        cardTitle: 'Soluciona ParameterNotFound',
+        cardSummary:
+          'La ruta del archivo de mapa no existe en esa región o cuenta. Encuentra la diferencia y corrígela.',
+      },
+      'troubleshoot-ssm-access-denied': {
+        title:
+          'AccessDeniedException en ssm:GetParameter: corrige el IAM para Envilder',
+        description:
+          'Envilder falla con not authorized to perform: ssm:GetParameter cuando la identidad de IAM no tiene ninguna política para el parámetro. Política de IAM mínima, notas sobre KMS y roles de Azure Key Vault.',
+        heading: 'AccessDeniedException: sin permiso para ssm:GetParameter',
+        intro:
+          'AccessDeniedException significa que AWS ha rechazado la llamada a ssm:GetParameter que ha hecho Envilder, porque la identidad de IAM con la que se ejecuta no tiene ninguna política que la permita sobre ese parámetro. Adjunta una política que permita ssm:GetParameter sobre las rutas de tu archivo de mapa, más kms:Decrypt si un SecureString usa una clave de KMS administrada por el cliente, y vuelve a ejecutar Envilder.',
+        breadcrumb: 'AccessDeniedException',
+        navLabel: 'AccessDeniedException',
+        cardTitle: 'Soluciona AccessDeniedException',
+        cardSummary:
+          'La identidad no puede leer el parámetro. Concede ssm:GetParameter sobre el ARN correcto, y kms:Decrypt cuando haga falta.',
+      },
     },
     breadcrumbLabel: 'Migas de pan',
     breadcrumbHome: 'Inicio',
@@ -2320,6 +2391,308 @@ export const es: Translations = {
     mobileNavigation: 'Elige una página de documentación',
     anchorLabel: 'Enlace a esta sección',
     navGettingStarted: 'Primeros pasos',
+    navTroubleshooting: 'Solución de problemas',
+    troubleshooting: {
+      messageTitle: 'El mensaje de error',
+      causesTitle: 'Causas',
+      fixTitle: 'Solución',
+      verifyTitle: 'Comprueba la solución',
+      thSdk: 'SDK',
+      thMessage: 'Mensaje',
+      relatedTitle: 'Documentación relacionada',
+      sso: {
+        messageDesc:
+          'La CLI muestra este bloque en stderr cuando el SDK de AWS no puede cargar ni renovar el token SSO del perfil en uso. Aquí el perfil es dev:',
+        messageNoProfile:
+          'Sin un perfil con nombre, la segunda línea dice Your AWS SSO session ran out of lives. y el comando sugerido es aws sso login. envilder (pull) sale con 1 y envilder exec sale con 125 sin iniciar tu comando.',
+        sdkDesc:
+          'Los SDK de ejecución lanzan un error tipado con el mismo significado, así que puedes capturarlo y mostrar el comando de inicio de sesión:',
+        causes: [
+          'La sesión SSO ha terminado. Su duración se define en IAM Identity Center, así que caduca con un calendario que no controlas desde Envilder.',
+          'Nunca has ejecutado aws sso login para este perfil en esta máquina, o se ha borrado el token guardado en ~/.aws/sso/cache.',
+          'Envilder usa un perfil distinto del perfil con el que has iniciado sesión. El perfil sale de --profile, después de "profile" en el $config del archivo de mapa, y después de la cadena de credenciales por defecto de AWS (que lee AWS_PROFILE).',
+          'El error del SDK que hay detrás: TokenProviderError en la CLI y en el SDK de Node.js; TokenRetrievalError, UnauthorizedSSOTokenError o SSOTokenLoadError en el SDK de Python; UnauthorizedClientException o InvalidGrantException en el SDK de .NET.',
+        ],
+        fixLoginDesc:
+          'Vuelve a iniciar sesión con el mismo perfil que usa Envilder y ejecuta de nuevo el mismo comando de Envilder:',
+        fixPromptDesc:
+          'Envilder pregunta antes de rendirse cuando puede hablar contigo: el modo pull (envilder --map) necesita que stdin y stdout sean un terminal, envilder exec necesita stdin y stderr (así que sigue preguntando cuando stdout está redirigido). Responde y y ejecuta aws sso login por ti, y después lo vuelve a intentar una vez:',
+        fixPromptNotes: [
+          'Si respondes que no, muestra Skipped. Run the command above when ready, then re-run envilder. y sale con 1.',
+          'Si la AWS CLI no está instalada, muestra The AWS CLI was not found on your PATH. Install it, then run the command above.',
+          'Si el inicio de sesión falla o se cancela, muestra Login did not complete. Try again, then re-run envilder.',
+          'En CI, o cuando esos flujos no son un terminal, no hay pregunta: Envilder muestra el bloque anterior y sale.',
+        ],
+        profileFlagComment: 'Pasa el perfil para una ejecución',
+        profileMapComment: 'O guárdalo en el archivo de mapa',
+        fixProfileDesc:
+          'Si has iniciado sesión y el error continúa, probablemente Envilder lee otro perfil. Pásalo explícitamente, o defínelo una vez en el archivo de mapa:',
+        verifyDesc:
+          'Comprueba que el perfil tiene una sesión válida antes de ejecutar Envilder. Este comando muestra la cuenta y el rol; con una sesión caducada falla de la misma manera:',
+        ciTitle: 'En CI: no uses SSO',
+        ciDesc:
+          'SSO es un inicio de sesión interactivo para personas. Una pipeline no puede responder la petición del navegador, así que el error vuelve cada vez que el token caduca. En GitHub Actions, asume un rol de IAM con OIDC, para que cada ejecución reciba credenciales de corta duración sin ninguna clave guardada.',
+        ciLink: 'Carga secretos de SSM en GitHub Actions con OIDC',
+        expiredTitle: 'Un error parecido: credenciales de AWS caducadas',
+        expiredDesc:
+          'Con credenciales temporales que no son SSO (por ejemplo, claves de un rol asumido exportadas al entorno), el bloque dice GAME OVER seguido de AWS credentials expired y Your security token ran out of time. La solución es renovar esas credenciales; para un perfil SSO, aws sso login.',
+        relatedStart: 'Primeros pasos: credenciales de AWS y primera ejecución',
+        relatedAws: 'Proveedor AWS SSM: perfiles, región e IAM',
+        relatedPull:
+          'Referencia de envilder (pull): errores y códigos de salida',
+        relatedExec: 'Referencia de envilder exec: código de salida 125',
+      },
+      notFound: {
+        messagePullDesc:
+          'envilder (pull) no se detiene por un parámetro que falta. Muestra un aviso para esa variable, escribe las demás y mantiene el valor que ya tenía el archivo .env:',
+        messagePullNote:
+          'La ruta aparece enmascarada: solo se muestran sus 3 últimos caracteres. Un parámetro que existe pero está vacío se muestra como no value found, y se omite de la misma manera.',
+        messageExecDesc:
+          'envilder exec falla de forma cerrada: no inicia tu comando con un conjunto de secretos incompleto, y sale con 125:',
+        messageValidateDesc:
+          'envilder validate marca la variable como missing, con la ruta completa:',
+        messageCliDesc:
+          'La AWS CLI muestra el error con su nombre de AWS, lo que es útil para reproducirlo fuera de Envilder:',
+        causes: [
+          'Una errata en la ruta, o falta la barra inicial. Los nombres de parámetro distinguen mayúsculas: /my-app/dev/Stripe-Key y /my-app/dev/stripe-key son parámetros distintos.',
+          'El parámetro existe en otra región. Envilder toma la región de AWS_REGION, después de AWS_DEFAULT_REGION, después del perfil, y si no, usa us-east-1. La región en uso aparece en la línea de identidad de AWS.',
+          'El parámetro existe en otra cuenta: el perfil o las credenciales apuntan a una cuenta distinta de la cuenta donde lo creaste. La cuenta sale en la misma línea.',
+          'El parámetro no se ha creado nunca, o se ha borrado.',
+        ],
+        fixCompareDesc:
+          'Lee la cuenta y la región de la primera línea que muestra Envilder, y pide a SSM el mismo nombre con el mismo perfil y la misma región:',
+        findRegionComment: 'Busca el mismo nombre en otra región',
+        fixRegionDesc:
+          'Si el parámetro aparece en otra región, define la región para la ejecución (o en el perfil) y vuelve a ejecutar Envilder:',
+        fixCreateDesc:
+          'Si el parámetro no existe, créalo con Envilder. Escribe el parámetro y registra la entrada en el archivo de mapa, para que la próxima ejecución lo resuelva:',
+        fixCreateNote:
+          'Un valor pasado con --value es un argumento de la línea de comandos: queda en el historial de la shell y es visible en la lista de procesos mientras se ejecuta el comando. Expandir una variable, como arriba, evita el literal en el historial pero no en la lista de procesos. Usa --value para valores de prueba; para secretos reales, súbelos desde un archivo .env con envilder --push y borra el archivo después, o crea el parámetro desde la consola de AWS.',
+        fixMapDesc:
+          'Si la ruta del archivo de mapa es incorrecta, corrige la entrada. La clave es el nombre de la variable y el valor es la ruta completa de SSM:',
+        verifyDesc:
+          'Comprueba todas las entradas del archivo de mapa de una vez. Envilder sale con 1 si falta alguna:',
+        azureTitle: 'Azure Key Vault',
+        azureDesc:
+          'Con --provider=azure, un secreto que no existe en el vault (HTTP 404) se muestra con los mismos mensajes de not found. Comprueba el nombre del secreto y la URL del vault en $config.vaultUrl o --vault-url.',
+        relatedPull:
+          'Referencia de envilder (pull): secretos que faltan y reglas de fusión',
+        relatedPush: 'envilder --push: crea o actualiza un parámetro',
+        relatedMap: 'Referencia del archivo de mapa: rutas y $config',
+        relatedValidate:
+          'envilder validate: comprueba el mapa antes de ejecutar',
+      },
+      denied: {
+        messageDesc:
+          'Envilder muestra el mensaje que devuelve AWS bajo WHY?. La identidad puede autenticarse, pero ninguna política le permite leer ese parámetro:',
+        messageCliDesc:
+          'El SDK de AWS lo lanza como AccessDeniedException. La AWS CLI muestra ese nombre, así que puedes reproducir el error con el mismo perfil:',
+        messageBehaviour: [
+          'envilder (pull) se detiene antes de escribir nada: el archivo .env queda intacto, y el código de salida es 1.',
+          'envilder exec no inicia tu comando y sale con 125.',
+          'El ARN del mensaje te indica la cuenta, la región y el parámetro exacto que se ha rechazado.',
+        ],
+        causes: [
+          'La política del rol o del usuario no permite ssm:GetParameter de ninguna forma. Envilder lee cada nombre con GetParameter, así que ssm:GetParametersByPath solo no basta.',
+          'El Resource de la política no coincide: otro prefijo de ruta, otra región u otra cuenta en el ARN.',
+          'Un Deny explícito gana a cualquier Allow: revisa los permission boundaries, las políticas de sesión y las service control policies. Entonces el mensaje dice with an explicit deny en lugar de because no identity-based policy allows the ssm:GetParameter action.',
+          'El parámetro es un SecureString cifrado con una clave de KMS administrada por el cliente, y la identidad o la política de la clave no permiten kms:Decrypt. Entonces el mensaje menciona kms:Decrypt en lugar de ssm:GetParameter.',
+        ],
+        fixPolicyDesc:
+          'Permite ssm:GetParameter sobre las rutas que usa tu archivo de mapa, y nada más. Usa la cuenta, la región y el prefijo de ruta del ARN del mensaje:',
+        fixPolicyNote:
+          'El asterisco final cubre todos los parámetros bajo /my-app/dev/. Los parámetros cifrados con la clave por defecto aws/ssm no necesitan nada más.',
+        fixKmsDesc:
+          'Si un parámetro usa una clave de KMS administrada por el cliente, permite también kms:Decrypt sobre esa clave, y asegúrate de que la política de la clave deja usarla a esta identidad:',
+        fixAttachDesc:
+          'Adjunta la política al rol o al usuario con el que se ejecuta Envilder. Por ejemplo, como política inline de un rol:',
+        fixValidateDesc:
+          'envilder validate lee los nombres con GetParameters, así que para ejecutarlo permite también ssm:GetParameters sobre el mismo ARN. envilder --push necesita ssm:PutParameter.',
+        verifyDesc:
+          'Los cambios de IAM son eventualmente consistentes y pueden tardar un poco en aplicarse. Después ejecuta la misma llamada de la AWS CLI; cuando muestre el parámetro, vuelve a ejecutar Envilder:',
+        azureTitle: 'Azure Key Vault',
+        azureDesc:
+          'En Azure, Envilder muestra el mensaje del SDK de Azure tal como llega, así que el texto depende del vault. La identidad necesita permiso para obtener secretos. Con Azure RBAC, asigna el rol Key Vault Secrets User sobre el vault:',
+        azureRbacDesc:
+          'Comprueba qué modelo usa el vault con az keyvault show (true significa RBAC):',
+        azurePolicyDesc:
+          'Con las antiguas directivas de acceso, concede get sobre los secretos a la identidad:',
+        relatedAws: 'Proveedor AWS SSM: credenciales, región y política de IAM',
+        relatedGha: 'GitHub Actions con OIDC: un rol de solo lectura para CI',
+        relatedPull:
+          'Referencia de envilder (pull): errores y códigos de salida',
+        relatedSecurity: 'Seguridad: permisos mínimos',
+      },
+    },
+    securityPage: {
+      modelTitle: 'Sin servidor de Envilder',
+      modelItems: [
+        'Envilder es una CLI, una GitHub Action y SDK de ejecución para .NET, Python y Node.js. No hay ningún servicio, cuenta ni API de Envilder por medio.',
+        'Los valores de los secretos se leen de AWS SSM Parameter Store o Azure Key Vault con los SDK oficiales de AWS y de Azure, por sus conexiones TLS, con credenciales que ya existen en la máquina.',
+        'La CLI no hace ninguna otra llamada de red: ni telemetría, ni comprobación de actualizaciones, ni analítica.',
+        'El archivo de mapa (envilder.json) contiene nombres de variables y rutas de parámetros, nunca valores, así que se puede hacer commit.',
+      ],
+      flowTitle: 'Adónde van los valores',
+      flowDesc:
+        'Cada modo decide dónde acaban los valores resueltos. Elige el que deje menos copias:',
+      flowExec:
+        'envilder exec -- <comando>: los valores se pasan al entorno del proceso que inicia Envilder, y a ningún otro sitio. Exec nunca lee ni escribe un archivo .env; --envfile se rechaza. El comando se inicia sin shell, y los valores desaparecen cuando el proceso termina.',
+      flowPull:
+        'envilder (pull): los valores se escriben en texto plano en un archivo .env, fusionados con las líneas que ya tenía el archivo.',
+      flowGha:
+        'GitHub Action: cada valor se enmascara en el registro con ::add-mask::. En el modo por defecto de entorno del job, los valores se añaden al archivo GITHUB_ENV del runner, en su directorio temporal, y llegan a los pasos siguientes del job; el runner descarta ese archivo cuando termina el job. Con env-file, la acción escribe un archivo .env en la ruta que elijas, que se queda en el runner como cualquier otro archivo (bajo runner.temp, el runner lo vacía al terminar el job).',
+      flowSdk:
+        'SDK: tu aplicación carga los valores en memoria y, opcionalmente, los inyecta en sus variables de entorno.',
+      diskTitle: 'Qué escribe envilder (pull) en disco',
+      diskDesc:
+        'Pull escribe valores de secretos en un archivo .env en tu máquina, y ese archivo sobrevive al comando. (La GitHub Action también escribe archivos, pero en el runner, como se explica más arriba.) Eso tiene consecuencias:',
+      diskItems: [
+        'El archivo .env es texto plano, creado con los permisos por defecto de tu usuario. Envilder no lo cifra.',
+        'Cualquier proceso que se ejecute con tu usuario puede leerlo: editores, herramientas de compilación, extensiones y agentes de programación con IA.',
+        'El archivo se queda cuando el comando termina. Envilder nunca borra una línea, así que los valores antiguos se quedan hasta que los elimines.',
+        'Las copias de seguridad, las carpetas sincronizadas y un commit hecho por error guardan copias que no puedes recuperar.',
+      ],
+      diskGitignoreDesc:
+        'Si usas pull, mantén el archivo fuera de git y bórralo cuando acabes. El patrón .env no coincide con .env.prod, así que lista cada archivo:',
+      logsTitle: 'Qué muestra Envilder',
+      logsItems: [
+        'Los valores no se muestran nunca. Los valores enmascarados solo muestran sus 3 últimos caracteres cuando tienen más de 10, y nada en caso contrario.',
+        'Las rutas de los parámetros también se enmascaran en los avisos, excepto en envilder validate, que las muestra para ayudarte a corregir el mapa.',
+        'Los nombres de variable solo admiten letras, dígitos, guion bajo, punto, barra y guion, de modo que un archivo de mapa no puede inyectar líneas extra en el archivo .env.',
+      ],
+      permsTitle: 'Permisos mínimos',
+      permsAwsDesc:
+        'Envilder lee los nombres de uno en uno con GetParameter. Una identidad de solo lectura necesita ssm:GetParameter sobre las rutas que usa, nada más:',
+      permsKmsNote:
+        'Añade kms:Decrypt sobre la clave solo para los parámetros SecureString cifrados con una clave de KMS administrada por el cliente. envilder validate también necesita ssm:GetParameters.',
+      permsAzureDesc:
+        'En Azure Key Vault, la identidad necesita el permiso get sobre los secretos: el rol Key Vault Secrets User con Azure RBAC, o una directiva de acceso con get.',
+      permsPushNote:
+        'Solo envilder --push escribe: ssm:PutParameter en AWS, o set en Azure. Úsalo con una identidad distinta de la que usan las aplicaciones y CI para leer.',
+      limitsTitle: 'De qué no te protege Envilder',
+      limitsDesc:
+        'Envilder controla cómo llegan los secretos a tu proceso. No controla lo que pasa alrededor:',
+      limitsItems: [
+        'El proceso hijo: una vez que un valor está en su entorno, el comando puede registrarlo, escribirlo o enviarlo a cualquier sitio.',
+        'Otros procesos que se ejecutan con el mismo usuario, que en algunos sistemas pueden leer el entorno de un proceso, y en todos pueden leer el archivo .env.',
+        'Un archivo de mapa malicioso: decide qué rutas se leen y qué nombres de variable las reciben. Revisa sus cambios como si fueran código.',
+        'Una máquina, un runner de CI o una cuenta de la nube comprometidos. Quien tenga las credenciales puede leer los secretos sin Envilder.',
+      ],
+      reportTitle: 'Notifica una vulnerabilidad',
+      reportDesc:
+        'No abras una issue pública para un problema de seguridad. Notifícalo en privado:',
+      reportAdvisory:
+        'Abre un aviso de seguridad privado en GitHub (preferido)',
+      reportEmail:
+        'O envía un correo a mac.albert@gmail.com con el asunto [SECURITY] Envilder - seguido de una descripción breve.',
+      reportItems: [
+        'Una descripción del problema y de su impacto.',
+        'Los pasos para reproducirlo, y una prueba de concepto si la tienes.',
+        'La versión afectada, y una propuesta de solución si la tienes.',
+      ],
+      reportNote:
+        'Envilder lo mantiene una sola persona. Las notificaciones se confirman en un plazo de 14 días, y solo la última versión recibe correcciones de seguridad.',
+      reportPolicyLink: 'Política de seguridad completa (SECURITY.md)',
+      relatedTitle: 'Documentación relacionada',
+      relatedExec: 'envilder exec: ejecuta un comando sin archivo .env',
+      relatedPull: 'envilder (pull): qué contiene el archivo .env',
+      relatedAws: 'Proveedor AWS SSM: política de IAM',
+      relatedAzure: 'Proveedor Azure Key Vault: RBAC y directivas de acceso',
+      relatedAgents:
+        'Evita que los agentes de programación con IA lean tu .env',
+      relatedAssurance: 'Caso de garantía de seguridad',
+    },
+    guideAiCodingAgents: {
+      problemTitle: 'Por qué un archivo .env queda expuesto',
+      problemDesc:
+        'Un agente de programación con IA trabaja dentro de tu repositorio con los permisos de tu usuario. Un archivo .env ahí es un archivo más:',
+      problemItems: [
+        'Los agentes leen archivos para construir contexto. Un archivo .env en el árbol de trabajo puede acabar en un prompt, un resumen o un registro sin que nadie lo pida.',
+        'Los agentes ejecutan comandos de shell como cat, grep o un script de pruebas, y cualquiera de ellos puede mostrar el archivo.',
+        'Ignorar el archivo en git lo mantiene fuera de los commits, no fuera del alcance de las herramientas que leen el disco.',
+      ],
+      prereqTitle: 'Requisitos previos',
+      prereqItems: [
+        'Envilder instalado: npm install -g envilder.',
+        'Tus secretos guardados en AWS SSM Parameter Store o Azure Key Vault, y credenciales que puedan leerlos (consulta Primeros pasos).',
+        'Un archivo de mapa, envilder.json, con las variables que necesita tu aplicación.',
+      ],
+      exampleTitle: 'Ejecuta la aplicación sin archivo .env',
+      exampleMapDesc:
+        'El archivo de mapa contiene nombres y rutas, no valores, así que un agente puede leerlo sin riesgo y se puede hacer commit:',
+      exampleMapNote:
+        'Para Azure Key Vault, define "provider": "azure" y "vaultUrl" en $config, y usa nombres de secreto como valores.',
+      exampleRunDesc:
+        'Inicia la aplicación con envilder exec. Todo lo que va después de -- es tu comando habitual:',
+      exampleOutputDesc:
+        'Envilder resuelve todos los secretos, muestra una línea en stderr e inicia el comando con los valores en su entorno:',
+      exampleCheckDesc:
+        'Para comprobar qué variables llegan sin mostrar sus valores:',
+      checkIsSet: 'está definida',
+      checkIsMissing: 'falta',
+      exampleCheckNote:
+        'Si no se puede leer un secreto, exec no inicia el comando y sale con 125, así que la aplicación nunca se ejecuta con la mitad de la configuración.',
+      exampleRemoveDesc:
+        'Cuando la aplicación ya se inicia así, borra el archivo antiguo. Envilder no lo borra por ti:',
+      denyTitle: 'Añade una regla de denegación en cada agente',
+      denyDesc:
+        'Incluso con exec, en el repositorio puede quedar un archivo .env antiguo o uno creado por otra herramienta. Dile a cada agente que no lo lea. Esta es la configuración documentada de cada herramienta:',
+      claudeTitle: 'Claude Code',
+      claudeDesc:
+        'Añade reglas de denegación a .claude/settings.json del repositorio. Las rutas que empiezan por ./ son relativas al directorio donde se ejecuta Claude Code:',
+      claudeNote:
+        'Claude Code aplica estas reglas a sus herramientas de archivos y a los comandos de shell habituales que leen archivos, como cat o head. Su documentación avisa de que otros comandos, como un script, todavía pueden leer el archivo. .claudeignore no tiene ningún efecto.',
+      geminiTitle: 'Gemini CLI',
+      geminiDesc:
+        'Crea un archivo .geminiignore en la raíz del proyecto. Usa la misma sintaxis que .gitignore, y las herramientas que lo admiten omiten los archivos que lista. Reinicia la sesión después de cambiarlo:',
+      copilotTitle: 'GitHub Copilot',
+      copilotDesc:
+        'La exclusión de contenido se configura en la configuración del repositorio o de la organización en GitHub, no en un archivo del repositorio. En la configuración de la organización, esto excluye los archivos .env de todos los repositorios:',
+      copilotNote:
+        'GitHub advierte de que los agentes pueden no detectar el acceso indirecto a archivos, de que la exclusión no sustituye los permisos del sistema operativo, y de que un cambio puede tardar hasta 30 minutos en aplicarse.',
+      otherAgentsNote:
+        'Para otros agentes, consulta su documentación para encontrar un archivo de exclusión o una opción de permisos. No des por hecho que respetan un archivo de estilo .gitignore.',
+      limitsTitle: 'Qué no evita esto',
+      limitsDesc:
+        'Esta configuración elimina el archivo que un agente podría leer por accidente. No es un sandbox:',
+      limitsItems: [
+        'Un agente que puede ejecutar comandos de shell con tus credenciales de la nube puede llamar a aws ssm get-parameter, az keyvault secret show o envilder exec -- printenv y leer todos los secretos que puede leer tu identidad.',
+        'Una vez que la aplicación se ejecuta, tiene los valores en memoria y en su entorno. Un agente que pueda conectarse a ella o leer sus registros verá lo que la aplicación exponga.',
+        'Las reglas de denegación las aplica el agente, no el sistema operativo.',
+      ],
+      errorsTitle: 'Errores habituales',
+      thMessage: 'Mensaje',
+      thFix: 'Solución',
+      errEnvfileFix:
+        'exec nunca usa un archivo .env. Quita --envfile, o usa envilder (pull) si de verdad necesitas el archivo.',
+      errMissingFix:
+        'No se ha podido leer un secreto y el comando no se ha iniciado. La línea bajo WHY? indica el motivo (not found, acceso denegado, sesión caducada).',
+      errSsoFix:
+        'Tu sesión de AWS SSO ha caducado. Ejecuta aws sso login --profile dev y vuelve a iniciar el comando.',
+      whyTitle: 'Por qué no mantener el archivo .env y simplemente ignorarlo',
+      whyItems: [
+        'Una regla de exclusión protege a un agente. El archivo sigue siendo legible por todas las demás herramientas, extensiones y procesos que se ejecutan con tu usuario.',
+        'Un archivo .env sobrevive a la sesión: conserva los valores del mes pasado, y se copia a las copias de seguridad y a otras máquinas.',
+        'Con exec los valores solo existen mientras se ejecuta tu comando, en ese proceso. No queda nada en disco que puedas olvidar.',
+      ],
+      relatedTitle: 'Documentación relacionada',
+      relatedExec:
+        'Referencia de envilder exec: opciones, códigos de salida y señales',
+      relatedSecurity: 'Seguridad: cómo gestiona Envilder los secretos',
+      relatedMap: 'Referencia del archivo de mapa',
+      relatedLocalstack: 'Ejecuta pruebas de integración sin archivo .env',
+    },
+    crossLinks: {
+      troubleshootSso: 'Solución de problemas: SsoSessionExpired',
+      troubleshootNotFound: 'Solución de problemas: ParameterNotFound',
+      troubleshootDenied:
+        'Solución de problemas: AccessDeniedException en ssm:GetParameter',
+      security:
+        'Seguridad: adónde van los valores de los secretos y qué se escribe en disco',
+      aiAgents: 'Evita que los agentes de programación con IA lean tu .env',
+      awsTroubleshootLead:
+        'Si un comando falla con uno de estos errores, consulta:',
+    },
     navGuides: 'Guías',
     navProviders: 'Proveedores',
     hubCardsLabel: 'Guías de documentación',

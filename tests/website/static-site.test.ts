@@ -297,6 +297,9 @@ describe('Static website SEO', () => {
     expect(llms).toContain(
       `(${siteUrl}/docs/guides/localstack-integration-tests/)`,
     );
+    expect(llms).toContain('## Docs: Troubleshooting');
+    expect(llms).toContain(`(${siteUrl}/docs/security/)`);
+    expect(llms).toContain(`(${siteUrl}/docs/guides/ai-coding-agents-env/)`);
   });
 
   it('Should_AnswerTheQuestionFirst_When_AlternativesPageIsBuilt', () => {
@@ -502,6 +505,139 @@ describe('Static website SEO', () => {
     // Assert
     expect(hasCatalanComment).toBe(true);
     expect(hasEnglishComment).toBe(false);
+  });
+
+  it.each([
+    [
+      'docs/troubleshooting/sso-session-expired/index.html',
+      'SsoSessionExpired',
+    ],
+    [
+      'docs/troubleshooting/parameter-not-found/index.html',
+      'ParameterNotFound',
+    ],
+    [
+      'docs/troubleshooting/ssm-access-denied/index.html',
+      'AccessDeniedException',
+    ],
+  ])(
+    'Should_NameTheErrorAndFixFirst_When_TroubleshootingPageIsBuilt (%s)',
+    (file, error) => {
+      // Arrange
+      const html = readDistFile(file);
+
+      // Act
+      const heading = html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/)?.[1];
+      const firstParagraph = html.match(
+        /<p class="docs-intro"[^>]*>([\s\S]*?)<\/p>/,
+      )?.[1];
+
+      // Assert
+      expect(heading).toContain(error);
+      expect(firstParagraph).toContain(error);
+      expect(firstParagraph).toContain('Envilder');
+    },
+  );
+
+  it('Should_PointToThePrivateReportingChannel_When_SecurityPageIsBuilt', () => {
+    // Arrange
+    const html = readDistFile('docs/security/index.html');
+
+    // Act
+    const linksAdvisory = html.includes(
+      'https://github.com/macalbert/envilder/security/advisories/new',
+    );
+
+    // Assert
+    expect(linksAdvisory).toBe(true);
+  });
+
+  it('Should_AnswerTheQuestionFirst_When_AiCodingAgentsGuideIsBuilt', () => {
+    // Arrange
+    const html = readDistFile('docs/guides/ai-coding-agents-env/index.html');
+
+    // Act
+    const firstParagraph = html.match(
+      /<p class="docs-intro"[^>]*>([\s\S]*?)<\/p>/,
+    )?.[1];
+
+    // Assert
+    expect(firstParagraph).toContain('.env');
+    expect(firstParagraph).toContain('envilder exec');
+    expect(html).toContain('Read(./.env)');
+  });
+
+  // The sidebar links to every page, so only the article sections count.
+  const articleBody = (html: string) =>
+    html.slice(
+      html.indexOf('class="docs-section"'),
+      html.indexOf('class="docs-pager"'),
+    );
+
+  it('Should_LinkToTroubleshootingPages_When_RelatedDocsAreBuilt', () => {
+    // Arrange
+    const expected = [
+      [
+        'docs/cli/pull/index.html',
+        '/docs/troubleshooting/parameter-not-found/',
+      ],
+      [
+        'docs/cli/pull/index.html',
+        '/docs/troubleshooting/sso-session-expired/',
+      ],
+      ['docs/cli/exec/index.html', '/docs/guides/ai-coding-agents-env/'],
+      ['docs/cli/exec/index.html', '/docs/security/'],
+      [
+        'docs/providers/aws-ssm/index.html',
+        '/docs/troubleshooting/ssm-access-denied/',
+      ],
+      [
+        'docs/getting-started/index.html',
+        '/docs/troubleshooting/sso-session-expired/',
+      ],
+      [
+        'docs/guides/ssm-to-env/index.html',
+        '/docs/troubleshooting/parameter-not-found/',
+      ],
+    ];
+
+    // Act
+    const missing = expected.filter(
+      ([file, href]) =>
+        !articleBody(readDistFile(file)).includes(`href="${href}"`),
+    );
+
+    // Assert
+    expect(missing).toEqual([]);
+  });
+
+  it('Should_LinkToLocalizedTroubleshootingPages_When_TranslatedDocsAreBuilt', () => {
+    // Arrange
+    const expected = [
+      [
+        'ca/docs/cli/pull/index.html',
+        '/ca/docs/troubleshooting/parameter-not-found/',
+      ],
+      ['es/docs/cli/exec/index.html', '/es/docs/guides/ai-coding-agents-env/'],
+      ['ca/docs/cli/exec/index.html', '/ca/docs/security/'],
+      [
+        'es/docs/providers/aws-ssm/index.html',
+        '/es/docs/troubleshooting/ssm-access-denied/',
+      ],
+      [
+        'ca/docs/getting-started/index.html',
+        '/ca/docs/troubleshooting/sso-session-expired/',
+      ],
+    ];
+
+    // Act
+    const missing = expected.filter(
+      ([file, href]) =>
+        !articleBody(readDistFile(file)).includes(`href="${href}"`),
+    );
+
+    // Assert
+    expect(missing).toEqual([]);
   });
 
   it('Should_ExposeManifestBackedHreflangClusters_When_IndexablePagesAreBuilt', () => {
