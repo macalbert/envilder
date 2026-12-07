@@ -76,7 +76,7 @@ jobs:
 
       - name: 💉 Configure AWS credentials
         if: steps.version-check.outputs.version_changed == 'true'
-        uses: aws-actions/configure-aws-credentials@v6.3.0
+        uses: aws-actions/configure-aws-credentials@v6.3.1
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ secrets.AWS_REGION }}
