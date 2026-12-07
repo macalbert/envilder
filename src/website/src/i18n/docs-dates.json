@@ -4,12 +4,12 @@
     "dateModified": "2026-11-18"
   },
   "/docs/cli/exec/": {
-    "hash": "edb9bd437ac701f8f819f3ee25a9316aa543c4a075ab0a6b6efeeb8382958f59",
-    "dateModified": "2026-10-29"
+    "hash": "d377e5c1141e055da8af699ca0abcdb3011de50bac215163558cf58fbd2ab016",
+    "dateModified": "2026-12-05"
   },
   "/docs/cli/pull/": {
-    "hash": "8f2d91692ed1340ed8ce949a4d973c218eabd2c6977c1ad1c81f7b1e12e20096",
-    "dateModified": "2026-11-05"
+    "hash": "1e3d7c167f852ca3a69c9b40b9b7d8b0b1650f768c50d19a842876017f54a7df",
+    "dateModified": "2026-12-05"
   },
   "/docs/cli/push/": {
     "hash": "524c4703f50cfbcf9798054babcfaf2c8d61711127af0dd2cd857f876ad5ff22",
@@ -20,12 +20,16 @@
     "dateModified": "2026-11-17"
   },
   "/docs/getting-started/": {
-    "hash": "b7aa4f822319d447caad3b7187453c731936597f85b8ddbe876db35e423306b8",
-    "dateModified": "2026-11-18"
+    "hash": "86520e619f81ce95f7099a747c16297542b5e3e1ff06325af3b80c162b952bce",
+    "dateModified": "2026-12-05"
   },
   "/docs/github-action/": {
     "hash": "6cd8c63432cacbd6f437311a32c011264d2c046acda4ea3bbda14b22a859267d",
     "dateModified": "2026-11-01"
+  },
+  "/docs/guides/ai-coding-agents-env/": {
+    "hash": "8287d6bca3da918b30848e1bb037b248c1dddf111fe47ee693eadf2fb6ee5735",
+    "dateModified": "2026-12-05"
   },
   "/docs/guides/azure-key-vault-to-env/": {
     "hash": "1ec2c2ecfdead17cd9a7c869681560c0bb159d4f1876904f4cae7e523b641838",
@@ -44,16 +48,16 @@
     "dateModified": "2026-11-28"
   },
   "/docs/guides/ssm-to-env/": {
-    "hash": "6866f0e828239762f615cb6f1d700725226fc41c078ed7dafd4d6b3442ed2fd2",
-    "dateModified": "2026-11-05"
+    "hash": "b933d4f90be5de7a64be01eda17f2038f2c5ca5101d64daefe73dc53fe1e8877",
+    "dateModified": "2026-12-05"
   },
   "/docs/map-file/": {
     "hash": "ce0e62754c0d4db01694cd009491eb37a9e4f2b4499277d02319f96c477c71a9",
     "dateModified": "2026-10-27"
   },
   "/docs/providers/aws-ssm/": {
-    "hash": "6a08f461581ea43be0163fceb96a8ad09b881b0cf438389cccf39da03ce7b0b1",
-    "dateModified": "2026-10-27"
+    "hash": "33a7baab2a6661dd2ad4b9e50cdbe685d6088f7d4c3436aae714d23b90565ad8",
+    "dateModified": "2026-12-05"
   },
   "/docs/providers/azure-key-vault/": {
     "hash": "7ab44fac3c655b7fdda7d2dcf043e36f47c8b70f267fba5f91d73ed9ff6f5a04",
@@ -74,5 +78,21 @@
   "/docs/sdks/python/": {
     "hash": "3bef2d79681402d29459fd6a2ef9c1b49166bc30133bff74e3da74be9b8f3dec",
     "dateModified": "2026-11-08"
+  },
+  "/docs/security/": {
+    "hash": "06ee4556fe6b4341e646012984d3786b79013a7e4f8653ef5bd8c3064c542736",
+    "dateModified": "2026-12-05"
+  },
+  "/docs/troubleshooting/parameter-not-found/": {
+    "hash": "67cb36bfa02e1aa4b5b017a2a57a5218fe247d87091ead6801f7b014c7c8cbf8",
+    "dateModified": "2026-12-05"
+  },
+  "/docs/troubleshooting/ssm-access-denied/": {
+    "hash": "48d2150663f72de7a5254101d674769cc8a0ec33c27a9e515e9f041f5bc3c1de",
+    "dateModified": "2026-12-05"
+  },
+  "/docs/troubleshooting/sso-session-expired/": {
+    "hash": "e26371d81c7c5ce4e278b13feabe6fe022246a5f6b2a2415564b034cbb3cdf72",
+    "dateModified": "2026-12-05"
   }
 }

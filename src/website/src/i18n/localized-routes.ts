@@ -20,5 +20,10 @@ export const localizedRoutes = {
   '/docs/sdks/dotnet/': ['en', 'ca', 'es'],
   '/docs/sdks/python/': ['en', 'ca', 'es'],
   '/docs/sdks/nodejs/': ['en', 'ca', 'es'],
+  '/docs/guides/ai-coding-agents-env/': ['en', 'ca', 'es'],
+  '/docs/security/': ['en', 'ca', 'es'],
+  '/docs/troubleshooting/sso-session-expired/': ['en', 'ca', 'es'],
+  '/docs/troubleshooting/parameter-not-found/': ['en', 'ca', 'es'],
+  '/docs/troubleshooting/ssm-access-denied/': ['en', 'ca', 'es'],
   '/changelog/': ['en'],
 } as const satisfies Record<string, readonly string[]>;
