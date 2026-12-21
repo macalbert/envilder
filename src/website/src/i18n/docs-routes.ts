@@ -7,6 +7,8 @@ export const docsRouteKeys = [
   'guide-github-actions-ssm',
   'guide-dotnet-parameter-store',
   'guide-localstack-integration-tests',
+  'guide-ai-coding-agents-env',
+  'security',
   'aws-ssm',
   'azure-key-vault',
   'custom-provider',
@@ -19,6 +21,9 @@ export const docsRouteKeys = [
   'sdk-dotnet',
   'sdk-python',
   'sdk-nodejs',
+  'troubleshoot-sso-session-expired',
+  'troubleshoot-parameter-not-found',
+  'troubleshoot-ssm-access-denied',
 ] as const;
 
 export type DocsRouteKey = (typeof docsRouteKeys)[number];
@@ -33,7 +38,8 @@ export interface DocsRoute {
     | 'providers'
     | 'cli'
     | 'githubAction'
-    | 'sdks';
+    | 'sdks'
+    | 'troubleshooting';
   legacyHashes: readonly string[];
 }
 
@@ -84,6 +90,18 @@ export const docsRouteManifest = [
     key: 'guide-localstack-integration-tests',
     path: '/docs/guides/localstack-integration-tests/',
     navGroup: 'guides',
+    legacyHashes: [],
+  },
+  {
+    key: 'guide-ai-coding-agents-env',
+    path: '/docs/guides/ai-coding-agents-env/',
+    navGroup: 'guides',
+    legacyHashes: [],
+  },
+  {
+    key: 'security',
+    path: '/docs/security/',
+    navGroup: 'gettingStarted',
     legacyHashes: [],
   },
   {
@@ -158,6 +176,24 @@ export const docsRouteManifest = [
     navGroup: 'sdks',
     legacyHashes: ['sdk-nodejs'],
   },
+  {
+    key: 'troubleshoot-sso-session-expired',
+    path: '/docs/troubleshooting/sso-session-expired/',
+    navGroup: 'troubleshooting',
+    legacyHashes: [],
+  },
+  {
+    key: 'troubleshoot-parameter-not-found',
+    path: '/docs/troubleshooting/parameter-not-found/',
+    navGroup: 'troubleshooting',
+    legacyHashes: [],
+  },
+  {
+    key: 'troubleshoot-ssm-access-denied',
+    path: '/docs/troubleshooting/ssm-access-denied/',
+    navGroup: 'troubleshooting',
+    legacyHashes: [],
+  },
 ] as const satisfies readonly DocsRoute[];
 
 /** Docs navigation sections, in display order, shared by the sidebar and the navbar. */
@@ -168,6 +204,7 @@ export const docsNavGroups = [
   { key: 'cli', labelKey: 'sidebarCli' },
   { key: 'githubAction', labelKey: 'sidebarGha' },
   { key: 'sdks', labelKey: 'sidebarSdks' },
+  { key: 'troubleshooting', labelKey: 'navTroubleshooting' },
 ] as const satisfies readonly {
   key: DocsRoute['navGroup'];
   labelKey: string;
