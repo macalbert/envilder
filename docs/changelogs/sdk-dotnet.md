@@ -2,9 +2,11 @@
 
 ### Changed
 
-* **Dependencies**: `Microsoft.Extensions.*`, `Microsoft.Bcl.AsyncInterfaces`
-  and `System.Text.Json` move to 11.0.1, and the AWS SDK packages to their
-  latest 4.1 patch releases. The public API is unchanged
+* **Dependencies**: patch updates for `Microsoft.Extensions.Configuration`
+  and `System.Text.Json` (10.0.16), `Microsoft.Bcl.AsyncInterfaces` and
+  `Microsoft.Extensions.DependencyInjection.Abstractions` (11.0.1), and the
+  AWS SDK packages (latest 4.1 patch releases). No minimum moves to a new
+  major or minor version, and the public API is unchanged
 
 ---
 
