@@ -1118,6 +1118,8 @@ export interface TroubleshootNotFoundTranslations {
   fixCompareDesc: string;
   fixRegionDesc: string;
   findRegionComment: string;
+  verifySameRegionComment: string;
+  verifyOtherRegionComment: string;
   fixCreateDesc: string;
   fixCreateNote: string;
   fixMapDesc: string;

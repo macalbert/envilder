@@ -28,8 +28,8 @@
     "dateModified": "2026-11-01"
   },
   "/docs/guides/ai-coding-agents-env/": {
-    "hash": "8287d6bca3da918b30848e1bb037b248c1dddf111fe47ee693eadf2fb6ee5735",
-    "dateModified": "2026-12-05"
+    "hash": "a962663f2074b89acb0adf983aecced6669f7279000091ef2281db11c91e1dfc",
+    "dateModified": "2026-12-21"
   },
   "/docs/guides/azure-key-vault-to-env/": {
     "hash": "1ec2c2ecfdead17cd9a7c869681560c0bb159d4f1876904f4cae7e523b641838",
@@ -84,8 +84,8 @@
     "dateModified": "2026-12-05"
   },
   "/docs/troubleshooting/parameter-not-found/": {
-    "hash": "67cb36bfa02e1aa4b5b017a2a57a5218fe247d87091ead6801f7b014c7c8cbf8",
-    "dateModified": "2026-12-05"
+    "hash": "8967575604805b7878540f4226339183deb00449b270163f9de58df0fdbd660b",
+    "dateModified": "2026-12-21"
   },
   "/docs/troubleshooting/ssm-access-denied/": {
     "hash": "48d2150663f72de7a5254101d674769cc8a0ec33c27a9e515e9f041f5bc3c1de",

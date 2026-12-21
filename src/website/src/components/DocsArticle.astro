@@ -1666,7 +1666,11 @@ const tsNfMap = `{
   "STRIPE_KEY": "/my-app/dev/stripe-key"
 }`;
 
-const tsNfValidate = `AWS_REGION=eu-west-1 envilder validate --map=envilder.json --profile=dev`;
+const tsNfValidate = `# ${tsNf.verifySameRegionComment}
+AWS_REGION=eu-west-1 envilder validate --map=envilder.json --profile=dev
+
+# ${tsNf.verifyOtherRegionComment}
+AWS_REGION=us-east-1 envilder validate --map=envilder.json --profile=dev`;
 
 const tsDnOutput = `💥 GAME OVER — some secrets could not be fetched
 ${tsRule}
@@ -1752,8 +1756,8 @@ const aiRemove = `rm .env`;
 const aiClaude = `{
   "permissions": {
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)"
+      "Read(**/.env)",
+      "Read(**/.env.*)"
     ]
   }
 }`;
@@ -1762,7 +1766,8 @@ const aiGemini = `.env
 .env.*`;
 
 const aiCopilot = `"*":
-  - "**/.env"`;
+  - "**/.env"
+  - "**/.env.*"`;
 
 const aiErrors = [
   {

@@ -2454,6 +2454,8 @@ export const ca: Translations = {
         ],
         fixCompareDesc:
           'Llegeix el compte i la regió de la primera línia que mostra Envilder, i demana a SSM el mateix nom amb el mateix perfil i la mateixa regió:',
+        verifySameRegionComment: 'Si has creat el paràmetre a eu-west-1',
+        verifyOtherRegionComment: "Si has passat l'execució a us-east-1",
         findRegionComment: 'Busca el mateix nom en una altra regió',
         fixRegionDesc:
           "Si el paràmetre apareix en una altra regió, defineix la regió per a l'execució (o al perfil) i torna a executar Envilder:",

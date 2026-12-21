@@ -564,7 +564,7 @@ describe('Static website SEO', () => {
     // Assert
     expect(firstParagraph).toContain('.env');
     expect(firstParagraph).toContain('envilder exec');
-    expect(html).toContain('Read(./.env)');
+    expect(html).toContain('Read(**/.env)');
   });
 
   // The sidebar links to every page, so only the article sections count.

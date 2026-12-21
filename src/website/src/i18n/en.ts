@@ -2427,6 +2427,8 @@ export const en: Translations = {
         ],
         fixCompareDesc:
           'Read the account and region from the first line Envilder prints, then ask SSM for the same name with the same profile and region:',
+        verifySameRegionComment: 'If you created the parameter in eu-west-1',
+        verifyOtherRegionComment: 'If you moved the run to us-east-1',
         findRegionComment: 'Look for the same name in another region',
         fixRegionDesc:
           'If the parameter shows up in another region, set the region for the run (or in the profile) and run Envilder again:',
