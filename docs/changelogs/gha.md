@@ -1,3 +1,13 @@
+## [0.22.1] - 2026-12-21
+
+### Security
+
+* **Released with CLI 0.22.1**: the bundled `cross-spawn` is updated to
+  7.1.2, which fixes command and argument injection on Windows. The
+  Action's behavior is unchanged
+
+---
+
 ## [0.22.0] - 2026-11-17
 
 ### Changed
