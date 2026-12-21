@@ -56,6 +56,14 @@ Examples:
 - Azure Key Vault Secrets: if only `SecretClient.getSecret()` is used, pin to
   `^4.9.0`
 
+**Exception (2026-12-21, .NET SDK 1.3.0)**: the Microsoft packages
+(`Microsoft.Extensions.*`, `Microsoft.Bcl.AsyncInterfaces` and
+`System.Text.Json`) use 11.0 as their floor, although the SDK calls no
+11.0-only API. This keeps them on one major version. The SDK still targets
+`netstandard2.0`. Accepted cost: .NET 8 and .NET 9 consumers, both out of
+support since 2026-11-10, get a build warning, and consumers that pin 10.0.x
+must raise the pin.
+
 ### Rule 3: devDependencies are unconstrained
 
 `devDependencies` (test frameworks, type definitions, build tools) can be

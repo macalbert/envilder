@@ -5,6 +5,22 @@ For SDK-specific changes, see `sdk-dotnet.md`, `sdk-python.md`, or `sdk-nodejs.m
 
 ---
 
+## [0.22.1] - 2026-12-21
+
+### Security
+
+* Update `cross-spawn` to 7.1.2, used by `envilder exec` to start the child
+  command, which fixes command and argument injection on Windows (batch
+  files, commands that are not a plain program name, and backslashes before
+  a double quote)
+  ([GHSA-ghv9-86vm-4v8m](https://github.com/advisories/GHSA-ghv9-86vm-4v8m),
+  [GHSA-m6qr-m48x-3xhh](https://github.com/advisories/GHSA-m6qr-m48x-3xhh),
+  [GHSA-w3gc-668g-rf8f](https://github.com/advisories/GHSA-w3gc-668g-rf8f))
+* Update `semver` to 7.8.6, a transitive dependency of `@azure/identity`,
+  which fixes a regular expression denial of service in range parsing
+
+---
+
 ## [0.22.0] - 2026-11-17
 
 ### Changed

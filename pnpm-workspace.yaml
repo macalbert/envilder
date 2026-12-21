@@ -28,6 +28,8 @@ catalog:
 overrides:
   "archiver-utils>glob": "^14.0.2"
   "@grpc/grpc-js@1": "^1.14.5"
+  "css-select@6": "^7.0.0"
+  "css-what": "^8.1.0"
   "brace-expansion@2": "^2.1.7"
   "brace-expansion@5": "^5.0.12"
   defu: ">=6.1.5"
