@@ -24,7 +24,7 @@ jobs:
   # No `paths:` filter here on purpose: a required check gated by a
   # workflow-level `paths:` filter never posts a status when skipped and
   # blocks merging forever. A job-level `if:` skip reports "success"
-  # instead, so the path check moves here and gates test-python-sdk below.
+  # instead, so the path check moves here and gates the test matrix below.
   changes:
     runs-on: ubuntu-latest
     permissions:
@@ -46,7 +46,7 @@ jobs:
               - 'src/sdks/python/**'
               - 'tests/sdks/python/**'
 
-  test-python-sdk:
+  test-python-sdk-matrix:
     needs: changes
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'workflow_dispatch' || (needs.changes.outputs.python == 'true' && !github.event.pull_request.draft) }}
@@ -104,12 +104,30 @@ jobs:
             tests/sdks/python/test-results-${{ matrix.python-version }}.xml
           retention-days: 1
 
+  # Matrix jobs report as "<job> (3.11)", so the required check
+  # `test-python-sdk` needs a job with that exact name. It passes when the
+  # matrix passed, or was skipped because nothing relevant changed.
+  test-python-sdk:
+    needs: [changes, test-python-sdk-matrix]
+    runs-on: ubuntu-latest
+    if: ${{ always() }}
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: 🏁 Check matrix result
+        env:
+          CHANGES: ${{ needs.changes.result }}
+          MATRIX: ${{ needs.test-python-sdk-matrix.result }}
+        run: |
+          echo "changes: $CHANGES, matrix: $MATRIX"
+          [[ "$CHANGES" == "success" && ( "$MATRIX" == "success" || "$MATRIX" == "skipped" ) ]]
+
   test-python-sdk-report:
     permissions:
       checks: write
       contents: read
     runs-on: ubuntu-latest
-    needs: [test-python-sdk]
+    needs: [test-python-sdk-matrix]
 
     if: ${{ success() || failure() }}
 
