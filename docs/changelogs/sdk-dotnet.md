@@ -1,3 +1,21 @@
+## [1.3.0] - 2026-12-21
+
+### Changed
+
+* **Microsoft dependencies move to 11.0.1**:
+  `Microsoft.Extensions.Configuration`,
+  `Microsoft.Extensions.DependencyInjection.Abstractions`,
+  `Microsoft.Bcl.AsyncInterfaces` and `System.Text.Json`. The SDK still
+  targets .NET Standard 2.0 and its public API is unchanged. Projects on
+  .NET 8 or .NET 9, both out of support, get a build warning that these
+  packages are not tested there: set `SuppressTfmSupportBuildWarnings` to
+  `true` to hide it. Projects that pin 10.0.x of these packages need to
+  raise the pin
+* **Cloud provider dependencies**: the AWS SDK packages move from 4.0 to 4.1
+  and `Azure.Security.KeyVault.Secrets` from 4.11 to 4.12
+
+---
+
 ## [1.2.0] - 2026-11-08
 
 ### Added
