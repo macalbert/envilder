@@ -56,7 +56,7 @@ Examples:
 - Azure Key Vault Secrets: if only `SecretClient.getSecret()` is used, pin to
   `^4.9.0`
 
-**Exception (2026-12-21, .NET SDK 1.2.1)**: the Microsoft packages
+**Exception (2026-12-21, .NET SDK 1.3.0)**: the Microsoft packages
 (`Microsoft.Extensions.*`, `Microsoft.Bcl.AsyncInterfaces` and
 `System.Text.Json`) use 11.0 as their floor, although the SDK calls no
 11.0-only API. This keeps them on one major version. The SDK still targets
