@@ -28,6 +28,7 @@ jobs:
       pull-requests: read
     outputs:
       website: ${{ steps.filter.outputs.website }}
+      adoption-stats: ${{ steps.filter.outputs.adoption-stats }}
     steps:
       - name: 🧱 Checkout
         uses: actions/checkout@v7
@@ -44,6 +45,37 @@ jobs:
               - "package.json"
               - "pnpm-lock.yaml"
               - "pnpm-workspace.yaml"
+            adoption-stats:
+              - ".github/workflows/tests-website.yml"
+              - "src/lambdas/adoption-stats/**"
+              - "tests/lambdas/adoption-stats/**"
+              - "global.json"
+
+  adoption-stats-ci:
+    needs: changes
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || (needs.changes.outputs.adoption-stats == 'true' && !github.event.pull_request.draft) }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+
+    steps:
+      - name: 🧱 Enter the Pipe (Checkout)
+        uses: actions/checkout@v7
+
+      - name: 🛠️ Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "11.x"
+
+      - name: 🌟 Shine Sprite (Run formatting checker)
+        run: dotnet format src/lambdas/adoption-stats/AdoptionStats.slnx --verify-no-changes
+
+      - name: 🏎️ Race Through the Track (Run Lambda tests)
+        run: dotnet test --solution src/lambdas/adoption-stats/AdoptionStats.slnx --configuration Release
+
+      - name: 🏗️ Build the Castle (Publish Lambda)
+        run: dotnet publish src/lambdas/adoption-stats/AdoptionStats.csproj --runtime linux-arm64 --self-contained --output src/lambdas/adoption-stats/publish
 
   website-ci:
     needs: changes

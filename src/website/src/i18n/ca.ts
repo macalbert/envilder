@@ -93,7 +93,7 @@ export const ca: Translations = {
     stars: 'estrelles a GitHub',
     npmMonthly: "descàrregues d'npm l'últim mes",
     pypiMonthly: "descàrregues de PyPI l'últim mes",
-    nugetTotal: 'descàrregues de NuGet',
+    nugetMonthly: "descàrregues de NuGet l'últim mes",
     openssfBadge: 'Insígnia d’OpenSSF Best Practices',
     openssfLevel: 'passing',
     openssfLabel: 'OpenSSF Best Practices',

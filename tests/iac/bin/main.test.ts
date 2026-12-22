@@ -259,6 +259,10 @@ describe("main", () => {
 				expect.anything(),
 				expect.objectContaining({
 					distFolderPath: path.join(repositoryRoot, "src/website/dist"),
+					adoptionStatsFolderPath: path.join(
+						repositoryRoot,
+						"src/lambdas/adoption-stats/publish",
+					),
 				}),
 			);
 		});

@@ -47,6 +47,51 @@ cdk diff
 cdk deploy
 ```
 
+## Daily Adoption Numbers
+
+The home page shows GitHub stars and last-month downloads. A private Lambda
+(no function URL; only its daily EventBridge schedule invokes it) reads the
+public registry APIs and writes `data/adoption.json` to the website bucket.
+The website build reads that file from the live site, and the page replaces
+the build-time numbers, the header's star count included, with the current file. The site deployment excludes the
+file, so a deploy never deletes it. Until the first run writes it, the page
+shows no numbers.
+
+If some sources fail, their numbers are left out and the page hides them until
+the next run. If the page cannot read the file, it keeps the build-time ones. If all fail, the Lambda throws and the previous file stays.
+
+The Lambda is a .NET 11 project in `src/lambdas/adoption-stats`:
+
+| Folder | Holds |
+| ------ | ----- |
+| `Domain` | What a month of downloads is, which figures get published, and the ports |
+| `Application` | The use case: read every source, build the report, store it |
+| `Infrastructure` | One adapter per registry, and the S3 store |
+
+Lambda has no managed runtime for .NET 11, so the package brings its own and
+runs on `provided.al2023` (ARM64). AWS patches the operating system but not
+the bundled .NET: each website deploy publishes it again with the latest
+11.x patch. Publish it before running any `cdk` command:
+
+```bash
+dotnet publish src/lambdas/adoption-stats/AdoptionStats.csproj --runtime linux-arm64 --self-contained --output src/lambdas/adoption-stats/publish
+```
+
+Deploy the website stack from the workflow, or from Linux or macOS: Windows
+does not mark `bootstrap` as executable, so Lambda could not start it.
+
+NuGet only publishes all-time totals, so its number comes from the weekly
+averages of NuGet Trends: the last complete week minus the one four weeks
+earlier.
+
+The website deploy role gets its EventBridge permissions from
+`GitHubOidcRolesStack`, so the order of the deploys matters:
+
+- To add the schedule, deploy the roles stack first, then the website stack.
+- To remove it, deploy the website stack first, then the roles stack. In the
+  reverse order the website deploy cannot delete the schedule, and a maintainer
+  has to restore the permissions to finish the cleanup.
+
 ## GitHub Actions Roles
 
 `GitHubOidcRolesStack` (`macalbert-envilder-githuboidcroles-production-stack`)
@@ -75,7 +120,8 @@ own, with the `envweb` qualifier. Its CloudFormation execution role gets the
 `AdministratorAccess`, so a website deploy can only change:
 
 - the website buckets, CloudFront resources and the hosted zone records;
-- Lambda functions and roles whose names start with the website stack names.
+- Lambda functions and roles whose names start with the website stack names;
+- the `<stack>-AdoptionStats` EventBridge schedule.
 
 CloudFront distributions, origin access identities and controls, and response
 headers policies support no tag conditions, so the policy names the deployed

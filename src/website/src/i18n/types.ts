@@ -74,7 +74,7 @@ export interface ProofTranslations {
   stars: string;
   npmMonthly: string;
   pypiMonthly: string;
-  nugetTotal: string;
+  nugetMonthly: string;
   openssfBadge: string;
   openssfLevel: string;
   openssfLabel: string;

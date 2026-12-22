@@ -41,6 +41,7 @@ src/envilder/core/application/ Command/Handler use cases
 src/envilder/core/infrastructure/ Provider adapters (AWS, Azure)
 src/sdks/{dotnet,python,nodejs}/ Independent runtime SDKs
 src/website/                 Astro documentation website
+src/lambdas/adoption-stats/  Private .NET Lambda behind the home page numbers
 skills/envilder/             Public Agent Skill for Envilder users (not for contributors)
 tests/                       Mirrors src/ structure
 e2e/                         End-to-end tests (TestContainers)

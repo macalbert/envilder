@@ -1,6 +1,6 @@
 ---
 import { useTranslations } from '../i18n/utils';
-import { formatCount, getAdoptionStats } from '../utils/adoption';
+import { displayCount, getAdoptionStats } from '../utils/adoption';
 
 interface Props {
   lang?: string;
@@ -10,32 +10,34 @@ const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
 const stats = await getAdoptionStats();
 
-// Only numbers the registries actually returned at build time
+// Numbers from build time; the script below replaces them with the daily
+// ones. A number that is still unknown stays hidden.
 const proof = [
   {
+    key: 'githubStars',
     value: stats.githubStars,
     label: t.proof.stars,
     href: 'https://github.com/macalbert/envilder',
   },
   {
+    key: 'npmLastMonth',
     value: stats.npmLastMonth,
     label: t.proof.npmMonthly,
     href: 'https://www.npmjs.com/package/envilder',
   },
   {
+    key: 'pypiLastMonth',
     value: stats.pypiLastMonth,
     label: t.proof.pypiMonthly,
     href: 'https://pypi.org/project/envilder/',
   },
   {
-    value: stats.nugetTotal,
-    label: t.proof.nugetTotal,
+    key: 'nugetLastMonth',
+    value: stats.nugetLastMonth,
+    label: t.proof.nugetMonthly,
     href: 'https://www.nuget.org/packages/Envilder',
   },
-].filter(
-  (item): item is { value: number; label: string; href: string } =>
-    item.value !== null && item.value > 0,
-);
+];
 ---
 
 <section class="trust section-alt">
@@ -85,10 +87,10 @@ const proof = [
     </div>
 
     <ul class="proof-list" aria-label={t.proof.ariaLabel}>
-      {proof.map((item) => (
-        <li>
+      {proof.map((item) => ({ ...item, count: displayCount(item.value, lang) })).map((item) => (
+        <li data-stat={item.key} hidden={!item.count}>
           <a href={item.href} target="_blank" rel="noopener noreferrer" class="proof-item">
-            <strong class="proof-value">{formatCount(item.value, lang)}</strong>
+            <strong class="proof-value">{item.count}</strong>
             <span class="proof-label">{item.label}</span>
           </a>
         </li>
@@ -116,6 +118,32 @@ const proof = [
     </ul>
   </div>
 </section>
+
+<script>
+  import { type AdoptionStats, displayCount, getCurrentStats } from '../utils/adoption';
+
+  async function refreshStats(): Promise<void> {
+    const stats = await getCurrentStats();
+    // The build-time numbers stay when the file cannot be read
+    if (!stats) {
+      return;
+    }
+
+    for (const item of document.querySelectorAll<HTMLElement>('[data-stat]')) {
+      const target = item.querySelector('.proof-value');
+      if (target) {
+        const count = displayCount(
+          stats[item.dataset.stat as keyof AdoptionStats],
+          document.documentElement.lang,
+        );
+        target.textContent = count;
+        item.hidden = count === '';
+      }
+    }
+  }
+
+  refreshStats();
+</script>
 
 <style>
   .trust {
