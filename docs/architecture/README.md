@@ -162,7 +162,7 @@ src/sdks/python/envilder/
 <summary>Steps in text: pull with AWS SSM</summary>
 
 1. The user runs `envilder --map=map.json --envfile=.env`.
-2. The CLI, or the GitHub Action when `env-file` is set, calls `handleCommand(command)` on `DispatchActionCommandHandler`.
+2. The CLI, or the GitHub Action when `env-file` is set and `command` is not, calls `handleCommand(command)` on `DispatchActionCommandHandler`.
 3. The dispatcher calls `handle(PullSecretsToEnvCommand)` on `PullSecretsToEnvCommandHandler`.
 4. The handler calls `getMapping(map.json)` on `FileVariableStore` and receives `{"DB_URL": "/app/db-url"}`.
 5. The handler calls `getEnvironment(.env)` on `FileVariableStore` and receives the existing variables.
@@ -183,7 +183,7 @@ src/sdks/python/envilder/
 <summary>Steps in text: pull with Azure Key Vault</summary>
 
 1. The user runs `envilder --map=map.json --envfile=.env`.
-2. The CLI, or the GitHub Action when `env-file` is set, calls `handleCommand(command)` on `DispatchActionCommandHandler`.
+2. The CLI, or the GitHub Action when `env-file` is set and `command` is not, calls `handleCommand(command)` on `DispatchActionCommandHandler`.
 3. The dispatcher calls `handle(PullSecretsToEnvCommand)` on `PullSecretsToEnvCommandHandler`.
 4. The handler calls `getMapping(map.json)` on `FileVariableStore` and receives `{"DB_URL": "app-db-url"}`.
 5. The handler calls `getEnvironment(.env)` on `FileVariableStore` and receives the existing variables.
