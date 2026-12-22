@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How file-based push works",
+    "locale": "en",
+    "output": "push-mode.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "viewBox": [840, 350]
+  },
+  "components": [
+    {
+      "id": "env",
+      "type": "database",
+      "label": ".env File",
+      "icon": "doc",
+      "pos": [40, 40],
+      "size": [190, 70]
+    },
+    {
+      "id": "map",
+      "type": "external",
+      "label": "Mapping File",
+      "icon": "doc",
+      "pos": [40, 140],
+      "size": [190, 70]
+    },
+    {
+      "id": "cred",
+      "type": "security",
+      "label": "Cloud Credentials",
+      "icon": "key",
+      "pos": [40, 240],
+      "size": [190, 70]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "Envilder",
+      "pos": [385, 125],
+      "size": [140, 100]
+    },
+    {
+      "id": "vault",
+      "type": "cloud",
+      "label": "AWS SSM / Azure Key Vault",
+      "pos": [590, 137],
+      "size": [235, 76]
+    }
+  ],
+  "connections": [
+    {
+      "id": "env-core",
+      "from": "env",
+      "to": "core",
+      "label": "Variables & Values",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "top",
+      "labelAt": [345, 79]
+    },
+    {
+      "id": "map-core",
+      "from": "map",
+      "to": "core",
+      "label": "Secret Paths",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cred-core",
+      "from": "cred",
+      "to": "core",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "id": "core-vault",
+      "from": "core",
+      "to": "vault",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ]
+}

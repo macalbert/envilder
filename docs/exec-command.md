@@ -23,16 +23,10 @@ exec mode:  provider -> memory -> child process environment
 There is no `.env` file to gitignore, keep in sync or clean up, and nothing in
 the working tree for editors, indexers, build tools or install scripts to read.
 
-```mermaid
-graph LR
-    A[Mapping File] --> |Secret Paths| B[Envilder]:::core
-    D[Cloud Credentials]:::cloud --> B
-    B --> E[AWS SSM / Azure Key Vault]:::cloud
-    B --> |Environment| F[Your command]
-
-    classDef cloud fill:#ffcc66,color:#000000,stroke:#333,stroke-width:1.5px;
-    classDef core fill:#1f3b57,color:#fff,stroke:#ccc,stroke-width:2px;
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./diagrams/exec-mode-dark.svg">
+  <img src="./diagrams/exec-mode-light.svg" alt="The mapping file provides secret paths and the cloud credentials give access. Envilder reads AWS SSM or Azure Key Vault and passes the values as environment to your command.">
+</picture>
 
 ## Usage
 

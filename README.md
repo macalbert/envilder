@@ -534,18 +534,10 @@ a tool needs a file.
 
 ## 🛠️ How it works
 
-```mermaid
-graph LR
-    A["Mapping Contract<br/>(envilder.json)"] --> B[Envilder]:::core
-    B --> C["CLI → .env file"]
-    B --> X["CLI exec → process env"]
-    B --> D["GitHub Action → CI/CD"]
-    B --> E["SDK → app memory"]
-    F["AWS SSM / Azure Key Vault"]:::cloud --> B
-
-    classDef cloud fill:#ffcc66,color:#000000,stroke:#333,stroke-width:1.5px;
-    classDef core fill:#1f3b57,color:#fff,stroke:#ccc,stroke-width:2px;
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/macalbert/envilder/main/docs/diagrams/how-it-works-dark.svg">
+  <img src="https://raw.githubusercontent.com/macalbert/envilder/main/docs/diagrams/how-it-works-light.svg" alt="The mapping contract (envilder.json) and AWS SSM or Azure Key Vault feed Envilder, which delivers secrets through the CLI to a .env file, through CLI exec to the process environment, through the GitHub Action to CI/CD, and through the SDKs to app memory.">
+</picture>
 
 1. **Define**: create an `envilder.json` mapping env var names to cloud secret paths
 2. **Resolve**: Envilder fetches each secret from your cloud vault

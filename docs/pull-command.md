@@ -13,16 +13,10 @@ Download secrets from your cloud provider and generate a local `.env` file using
 
 ### How Pull Mode Works
 
-```mermaid
-graph LR
-    A[Mapping File] --> |Secret Paths| B[Envilder]:::core
-    D[Cloud Credentials]:::cloud --> B
-    B --> E[AWS SSM / Azure Key Vault]:::cloud
-    B --> F[.env File]
-
-    classDef cloud fill:#ffcc66,color:#000000,stroke:#333,stroke-width:1.5px;
-    classDef core fill:#1f3b57,color:#fff,stroke:#ccc,stroke-width:2px;
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./diagrams/pull-mode-dark.svg">
+  <img src="./diagrams/pull-mode-light.svg" alt="The mapping file provides secret paths and the cloud credentials give access. Envilder reads AWS SSM or Azure Key Vault and writes the .env file.">
+</picture>
 
 **Example:**
 If your `envilder.json` file contains:

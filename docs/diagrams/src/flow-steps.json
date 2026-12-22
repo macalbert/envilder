@@ -1,0 +1,25 @@
+{
+  "architecture": [
+    ["cli-di", "gha-di", "di-dis"],
+    ["dis-pull", "dis-push", "dis-one"],
+    [
+      "pull-ports",
+      "push-ports",
+      "one-ports",
+      "pull-ent",
+      "push-ent",
+      "one-ent"
+    ],
+    ["ports-core", "ent-core", "err-core"],
+    ["aws-ports", "az-ports", "file-ports", "log-ports"]
+  ],
+  "exec-mode": [["map-core", "cred-core"], ["core-vault", "core-cmd"]],
+  "how-it-works": [
+    ["map-core", "vault-core"],
+    ["core-cli", "core-exec", "core-gha", "core-sdk"]
+  ],
+  "pull-mode": [["map-core", "cred-core"], ["core-vault", "core-env"]],
+  "push-mode": [["env-core", "map-core", "cred-core"], ["core-vault"]],
+  "push-single": [["args-core", "cred-core"], ["core-vault"]],
+  "testing-strategy": [["u1-it", "u2-it", "u3-it"], ["it-e1", "it-e2"]]
+}

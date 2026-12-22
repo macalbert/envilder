@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How exec mode works",
+    "locale": "en",
+    "output": "exec-mode.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "viewBox": [830, 330]
+  },
+  "components": [
+    {
+      "id": "map",
+      "type": "external",
+      "label": "Mapping File",
+      "icon": "doc",
+      "pos": [40, 50],
+      "size": [190, 76]
+    },
+    {
+      "id": "cred",
+      "type": "security",
+      "label": "Cloud Credentials",
+      "icon": "key",
+      "pos": [40, 206],
+      "size": [190, 76]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "Envilder",
+      "pos": [350, 122],
+      "size": [140, 88]
+    },
+    {
+      "id": "vault",
+      "type": "cloud",
+      "label": "AWS SSM / Azure Key Vault",
+      "pos": [570, 50],
+      "size": [240, 76]
+    },
+    {
+      "id": "cmd",
+      "type": "frontend",
+      "label": "Your command",
+      "icon": "terminal",
+      "pos": [570, 206],
+      "size": [240, 76]
+    }
+  ],
+  "connections": [
+    {
+      "id": "map-core",
+      "from": "map",
+      "to": "core",
+      "label": "Secret Paths",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "cred-core",
+      "from": "cred",
+      "to": "core",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "core-vault",
+      "from": "core",
+      "to": "vault",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "core-cmd",
+      "from": "core",
+      "to": "cmd",
+      "label": "Environment",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ]
+}
