@@ -24,8 +24,8 @@ There is no `.env` file to gitignore, keep in sync or clean up, and nothing in
 the working tree for editors, indexers, build tools or install scripts to read.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./diagrams/exec-mode-dark.svg">
-  <img src="./diagrams/exec-mode-light.svg" alt="The mapping file provides secret paths and the cloud credentials give access. Envilder reads AWS SSM or Azure Key Vault and passes the values as environment to your command.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/macalbert/envilder/main/docs/diagrams/exec-mode-dark.svg">
+  <img src="https://raw.githubusercontent.com/macalbert/envilder/main/docs/diagrams/exec-mode-light.svg" alt="The mapping file provides secret paths and the cloud credentials give access. Envilder reads AWS SSM or Azure Key Vault and passes the values as environment to your command.">
 </picture>
 
 ## Usage
