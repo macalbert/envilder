@@ -39,6 +39,15 @@ function pickNumber(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
+interface NugetSnapshot {
+  week: string;
+  count: unknown;
+}
+
+function isSnapshot(entry: unknown): entry is NugetSnapshot {
+  return typeof (entry as NugetSnapshot | null)?.week === 'string';
+}
+
 /**
  * NuGet only publishes all-time totals. NuGet Trends keeps a weekly snapshot
  * of that total, so the last month is the latest one minus the one taken
@@ -50,8 +59,10 @@ export async function fetchNugetLastMonth(
   const history = (await getJson(
     'https://nugettrends.com/api/package/history/Envilder?months=2',
     fetcher,
-  )) as { downloads?: { week: string; count: unknown }[] } | null;
-  const snapshots = history?.downloads ?? [];
+  )) as { downloads?: unknown } | null;
+  const snapshots = Array.isArray(history?.downloads)
+    ? history.downloads.filter(isSnapshot)
+    : [];
   const latest = snapshots.at(-1);
   if (!latest) {
     return null;

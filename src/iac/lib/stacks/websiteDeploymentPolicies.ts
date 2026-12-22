@@ -88,6 +88,9 @@ export class WebsiteDeploymentPolicies extends Construct {
 		const stackRoleArns = config.stackNames.map(
 			(name) => `arn:aws:iam::${account}:role/${name}-*`,
 		);
+		const stackFunctionArns = config.stackNames.map(
+			(name) => `arn:aws:lambda:${region}:${account}:function:${name}-*`,
+		);
 
 		this.lambdaBoundary = new ManagedPolicy(this, "LambdaBoundary", {
 			managedPolicyName: config.lambdaBoundaryName,
@@ -143,15 +146,6 @@ export class WebsiteDeploymentPolicies extends Construct {
 				effect: Effect.ALLOW,
 				actions: ["s3:*"],
 				resources: bucketArns,
-			}),
-			new PolicyStatement({
-				sid: "ReadDeploymentAssets",
-				effect: Effect.ALLOW,
-				actions: ["s3:GetBucketLocation", "s3:GetObject", "s3:ListBucket"],
-				resources: [
-					`arn:aws:s3:::${assetsBucket}`,
-					`arn:aws:s3:::${assetsBucket}/*`,
-				],
 			}),
 			// CloudFormation resolves the BootstrapVersion SSM parameter with the
 			// execution role.
@@ -243,17 +237,29 @@ export class WebsiteDeploymentPolicies extends Construct {
 				sid: "ManageStackFunctions",
 				effect: Effect.ALLOW,
 				actions: ["lambda:*"],
-				resources: config.stackNames.map(
-					(name) => `arn:aws:lambda:${region}:${account}:function:${name}-*`,
-				),
+				resources: stackFunctionArns,
 			}),
 			new PolicyStatement({
 				sid: "ManageStackSchedules",
 				effect: Effect.ALLOW,
-				actions: ["events:*"],
+				actions: [
+					"events:DeleteRule",
+					"events:DescribeRule",
+					"events:ListTagsForResource",
+					"events:ListTargetsByRule",
+					"events:PutRule",
+					"events:PutTargets",
+					"events:RemoveTargets",
+					"events:TagResource",
+					"events:UntagResource",
+				],
 				resources: config.stackNames.map(
 					(name) => `arn:aws:events:${region}:${account}:rule/${name}-*`,
 				),
+				// Only PutTargets sends this key; ForAllValues passes without it.
+				conditions: {
+					"ForAllValues:ArnLike": { "events:TargetArn": stackFunctionArns },
+				},
 			}),
 			new PolicyStatement({
 				sid: "ManageDeploymentLayers",
@@ -308,7 +314,19 @@ export class WebsiteDeploymentPolicies extends Construct {
 		this.executionPolicy = new ManagedPolicy(this, "ExecutionPolicy", {
 			managedPolicyName: config.executionPolicyName,
 			description: `CloudFormation execution policy of the ${config.qualifier} CDK bootstrap: website resources only`,
-			statements: executionStatements(),
+			statements: [
+				...executionStatements(),
+				// The bootstrap boundary covers this one with UseStagingBucket.
+				new PolicyStatement({
+					sid: "ReadDeploymentAssets",
+					effect: Effect.ALLOW,
+					actions: ["s3:GetBucketLocation", "s3:GetObject", "s3:ListBucket"],
+					resources: [
+						`arn:aws:s3:::${assetsBucket}`,
+						`arn:aws:s3:::${assetsBucket}/*`,
+					],
+				}),
+			],
 		});
 
 		this.bootstrapBoundary = new ManagedPolicy(this, "BootstrapBoundary", {

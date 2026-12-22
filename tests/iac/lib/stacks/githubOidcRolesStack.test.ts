@@ -190,8 +190,25 @@ describe("GitHub OIDC roles Stack", () => {
 				}),
 				expect.objectContaining({
 					Sid: "ManageStackSchedules",
-					Action: "events:*",
+					Action: [
+						"events:DeleteRule",
+						"events:DescribeRule",
+						"events:ListTagsForResource",
+						"events:ListTargetsByRule",
+						"events:PutRule",
+						"events:PutTargets",
+						"events:RemoveTargets",
+						"events:TagResource",
+						"events:UntagResource",
+					],
 					Resource: `arn:aws:events:${REGION}:${ACCOUNT}:rule/envilder-Website-*`,
+					Condition: {
+						"ForAllValues:ArnLike": {
+							"events:TargetArn": [
+								`arn:aws:lambda:${REGION}:${ACCOUNT}:function:envilder-Website-*`,
+							],
+						},
+					},
 				}),
 			]),
 		);
@@ -399,17 +416,51 @@ describe("GitHub OIDC roles Stack", () => {
 		);
 
 		// Assert
+		const { Resource: assetsBucket } = managedPolicyStatements(
+			sut,
+			"envilder-website-cfn-execution",
+		).find(({ Sid }) => Sid === "ReadDeploymentAssets") as PolicyStatementJson;
+		expect(actual).toContainEqual({
+			Sid: "UseStagingBucket",
+			Effect: "Allow",
+			Action: "s3:*",
+			Resource: assetsBucket,
+		});
 		for (const statement of managedPolicyStatements(
 			sut,
 			"envilder-website-cfn-execution",
-		)) {
+		).filter(({ Sid }) => Sid !== "ReadDeploymentAssets")) {
 			expect(actual).toContainEqual(statement);
 		}
 	});
 
 	test("Should_StayUnderIamSizeLimit_When_ManagedPoliciesAreCreated", () => {
 		// Arrange
-		const sut = createGitHubOidcRolesStack();
+		const uuid = "00000000-0000-0000-0000-000000000000";
+		// As many names and IDs, and as long, as the production config has.
+		const sut = createGitHubOidcRolesStack({
+			websiteDeployment: {
+				qualifier: "envweb",
+				executionPolicyName: "envilder-website-cfn-execution",
+				lambdaBoundaryName: "envilder-website-lambda-boundary",
+				bootstrapBoundaryName: "envilder-website-bootstrap-boundary",
+				stackNames: ["envilder-Website", "envilder-Files"],
+				bucketNames: [
+					"envilder.com",
+					"envilder.com-logs",
+					"files.envilder.com",
+				],
+				hostedZoneId: "Z00000000000000000000",
+				recordNames: ["envilder.com", "files.envilder.com"],
+				certificateIds: [uuid, uuid.replace("0", "1")],
+				cloudFront: {
+					distributionIds: ["E0000000000000", "E0000000000001"],
+					originAccessIdentityIds: ["E0000000000002"],
+					originAccessControlIds: ["E0000000000003"],
+					responseHeadersPolicyIds: [uuid, uuid.replace("0", "1")],
+				},
+			},
+		});
 		const iamManagedPolicyMaxChars = 6144;
 
 		// Act

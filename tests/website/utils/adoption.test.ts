@@ -35,6 +35,9 @@ describe('fetchNugetLastMonth', () => {
   it.each([
     ['HistoryIsEmpty', { downloads: [] }],
     ['PayloadIsUnexpected', { error: 'nope' }],
+    ['HistoryIsNotAList', { downloads: {} }],
+    ['HistoryHasNullEntries', { downloads: [null, week('2026-12-21', 14255)] }],
+    ['LatestEntryIsNull', { downloads: [week('2026-11-23', 9453), null] }],
     [
       'BaselineWeekIsMissing',
       { downloads: [week('2026-11-16', 7475), week('2026-12-21', 14255)] },

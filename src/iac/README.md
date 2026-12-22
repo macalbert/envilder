@@ -58,6 +58,14 @@ site deployment excludes the file, so a deploy never deletes it.
 If some sources fail, their numbers are left out and the page keeps the
 build-time ones. If all fail, the Lambda throws and the previous file stays.
 
+The website deploy role gets its EventBridge permissions from
+`GitHubOidcRolesStack`, so the order of the deploys matters:
+
+- To add the schedule, deploy the roles stack first, then the website stack.
+- To remove it, deploy the website stack first, then the roles stack. In the
+  reverse order the website deploy cannot delete the rule, and a maintainer
+  has to restore the permissions to finish the cleanup.
+
 ## GitHub Actions Roles
 
 `GitHubOidcRolesStack` (`macalbert-envilder-githuboidcroles-production-stack`)

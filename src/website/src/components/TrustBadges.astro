@@ -132,9 +132,9 @@ const proof = [
     for (const item of document.querySelectorAll<HTMLElement>('[data-stat]')) {
       const value = stats[item.dataset.stat ?? ''];
       const target = item.querySelector('.proof-value');
-      if (target && typeof value === 'number' && value > 0) {
+      if (target && typeof value === 'number' && value >= 0) {
         target.textContent = formatCount(value, document.documentElement.lang);
-        item.hidden = false;
+        item.hidden = value === 0;
       }
     }
   }
