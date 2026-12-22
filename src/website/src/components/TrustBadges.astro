@@ -120,20 +120,20 @@ const proof = [
 </section>
 
 <script>
-  import { ADOPTION_STATS_PATH, displayCount } from '../utils/adoption';
+  import { type AdoptionStats, displayCount, getCurrentStats } from '../utils/adoption';
 
   async function refreshStats(): Promise<void> {
-    const response = await fetch(ADOPTION_STATS_PATH);
-    if (!response.ok) {
+    const stats = await getCurrentStats();
+    // The build-time numbers stay when the file cannot be read
+    if (!stats) {
       return;
     }
-    const stats = (await response.json()) as Record<string, unknown>;
 
     for (const item of document.querySelectorAll<HTMLElement>('[data-stat]')) {
       const target = item.querySelector('.proof-value');
       if (target) {
         const count = displayCount(
-          stats[item.dataset.stat ?? ''],
+          stats[item.dataset.stat as keyof AdoptionStats],
           document.documentElement.lang,
         );
         target.textContent = count;
@@ -142,8 +142,7 @@ const proof = [
     }
   }
 
-  // The build-time numbers stay when the file cannot be read
-  refreshStats().catch(() => {});
+  refreshStats();
 </script>
 
 <style>

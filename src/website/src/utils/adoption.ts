@@ -43,6 +43,28 @@ export function getAdoptionStats(): Promise<AdoptionStats> {
   return cached;
 }
 
+let current: Promise<AdoptionStats | undefined> | undefined;
+
+/**
+ * Browser side: the numbers of today, or undefined when the file cannot be
+ * read. Shared by the header and the home page, so a page reads it once.
+ */
+export function getCurrentStats(): Promise<AdoptionStats | undefined> {
+  current ??= fetchCurrentStats();
+  return current;
+}
+
+export async function fetchCurrentStats(
+  fetcher: Fetcher = fetch,
+): Promise<AdoptionStats | undefined> {
+  try {
+    const response = await fetcher(ADOPTION_STATS_PATH);
+    return response.ok ? ((await response.json()) ?? undefined) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * What the page shows for one number. Empty for a missing, zero or invalid
  * one, which stays hidden.

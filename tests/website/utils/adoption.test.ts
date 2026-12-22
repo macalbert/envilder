@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   displayCount,
+  fetchCurrentStats,
   fetchPublishedStats,
 } from '../../../src/website/src/utils/adoption';
 
@@ -40,6 +41,40 @@ describe('fetchPublishedStats', () => {
 
     // Assert
     expect(actual).toEqual({});
+  });
+});
+
+describe('fetchCurrentStats', () => {
+  it('Should_ReadFileOfThisSite_When_FileExists', async () => {
+    // Arrange
+    const stats = { githubStars: 140 };
+    const fetcher = vi.fn(async (_url: string, _init?: RequestInit) =>
+      jsonResponse(stats),
+    );
+
+    // Act
+    const actual = await fetchCurrentStats(fetcher);
+
+    // Assert
+    expect(actual).toEqual(stats);
+    expect(fetcher.mock.calls[0][0]).toBe('/data/adoption.json');
+  });
+
+  it.each([
+    ['FileIsMissing', async () => jsonResponse('Not found', false)],
+    ['FileIsNull', async () => jsonResponse(null)],
+    [
+      'RequestFails',
+      async () => {
+        throw new Error('offline');
+      },
+    ],
+  ])('Should_ReturnUndefined_When_%s', async (_case, fetcher) => {
+    // Act
+    const actual = await fetchCurrentStats(fetcher);
+
+    // Assert
+    expect(actual).toBeUndefined();
   });
 });
 

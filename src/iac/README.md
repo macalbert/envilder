@@ -53,7 +53,7 @@ The home page shows GitHub stars and last-month downloads. A private Lambda
 (no function URL; only its daily EventBridge schedule invokes it) reads the
 public registry APIs and writes `data/adoption.json` to the website bucket.
 The website build reads that file from the live site, and the page replaces
-the build-time numbers with the current file. The site deployment excludes the
+the build-time numbers, the header's star count included, with the current file. The site deployment excludes the
 file, so a deploy never deletes it. Until the first run writes it, the page
 shows no numbers.
 
