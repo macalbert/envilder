@@ -80,16 +80,10 @@ Sync your local `.env` variables to your cloud provider using a mapping file and
 
 ### How File-Based Push Works
 
-```mermaid
-graph LR
-  A[.env File] --> |Variables & Values| B[Envilder]:::core
-  C[Mapping File] --> |Secret Paths| B
-  D[Cloud Credentials]:::cloud --> B
-  B --> E[AWS SSM / Azure Key Vault]:::cloud
-
-  classDef cloud fill:#ffcc66,color:#000000,stroke:#333,stroke-width:1.5px;
-  classDef core fill:#1f3b57,color:#fff,stroke:#ccc,stroke-width:2px;
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./diagrams/push-mode-dark.svg">
+  <img src="./diagrams/push-mode-light.svg" alt="The .env file provides variables and values, the mapping file provides secret paths and the cloud credentials give access. Envilder writes to AWS SSM or Azure Key Vault.">
+</picture>
 
 **Example:**
 If your `.env` file contains:
@@ -141,15 +135,10 @@ Push a single environment variable directly to your cloud provider without using
 > Use `--no-map-update` to push without reading or writing any map file. See
 > [Map file update](#map-file-update) below.
 
-```mermaid
-graph LR
-  A[Command Line Arguments] --> B[Envilder]:::core
-  C[Cloud Credentials]:::cloud --> B
-  B --> D[AWS SSM / Azure Key Vault]:::cloud
-
-  classDef cloud fill:#ffcc66,color:#000000,stroke:#333,stroke-width:1.5px;
-  classDef core fill:#1f3b57,color:#fff,stroke:#ccc,stroke-width:2px;  
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./diagrams/push-single-dark.svg">
+  <img src="./diagrams/push-single-light.svg" alt="Command line arguments and cloud credentials feed Envilder, which writes the secret to AWS SSM or Azure Key Vault.">
+</picture>
 
 **Example:**
 

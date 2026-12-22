@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Push operation with AWS SSM",
+    "locale": "en",
+    "output": "push-aws.html",
+    "quality_profile": "showcase",
+    "feedback_links": false
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User",
+      "icon": "person"
+    },
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "CLI/GHA"
+    },
+    {
+      "id": "dis",
+      "type": "backend",
+      "label": "DispatchAction",
+      "sublabel": "CommandHandler"
+    },
+    {
+      "id": "h",
+      "type": "backend",
+      "label": "PushEnvToSecrets",
+      "sublabel": "CommandHandler"
+    },
+    {
+      "id": "fs",
+      "type": "database",
+      "label": "FileVariableStore"
+    },
+    {
+      "id": "p",
+      "type": "security",
+      "label": "AwsSsm",
+      "sublabel": "SecretProvider"
+    },
+    {
+      "id": "c",
+      "type": "cloud",
+      "label": "AWS SSM"
+    }
+  ],
+  "segments": [
+    {
+      "from": 420,
+      "to": 610,
+      "label": "Loop: for each mapping"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "user",
+      "to": "cli",
+      "y": 182,
+      "label": "envilder --push",
+      "variant": "emphasis",
+      "note": "--map=map.json --envfile=.env"
+    },
+    {
+      "id": "m2",
+      "from": "cli",
+      "to": "dis",
+      "y": 242,
+      "label": "handleCommand(command)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m3",
+      "from": "dis",
+      "to": "h",
+      "y": 274,
+      "label": "handle(PushEnvToSecretsCommand)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m4",
+      "from": "h",
+      "to": "fs",
+      "y": 306,
+      "label": "getMapping(map.json)",
+      "variant": "default"
+    },
+    {
+      "id": "m5",
+      "from": "fs",
+      "to": "h",
+      "y": 338,
+      "label": "{\"DB_URL\": \"/app/db-url\"}",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "h",
+      "to": "fs",
+      "y": 370,
+      "label": "getEnvironment(.env)",
+      "variant": "default"
+    },
+    {
+      "id": "m7",
+      "from": "fs",
+      "to": "h",
+      "y": 402,
+      "label": "{\"DB_URL\": \"postgresql://...\"}",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "h",
+      "to": "p",
+      "y": 458,
+      "label": "setSecret(\"/app/db-url\", \"postgresql://...\")",
+      "variant": "default"
+    },
+    {
+      "id": "m9",
+      "from": "p",
+      "to": "c",
+      "y": 490,
+      "label": "PutParameter",
+      "variant": "security",
+      "note": "Name=\"/app/db-url\", Value=\"...\", Type=\"SecureString\""
+    },
+    {
+      "id": "m10",
+      "from": "c",
+      "to": "p",
+      "y": 562,
+      "label": "Parameter updated",
+      "variant": "return"
+    },
+    {
+      "id": "m11",
+      "from": "p",
+      "to": "h",
+      "y": 594,
+      "label": "Success",
+      "variant": "return"
+    },
+    {
+      "id": "m12",
+      "from": "h",
+      "to": "dis",
+      "y": 642,
+      "label": "Success",
+      "variant": "return"
+    },
+    {
+      "id": "m13",
+      "from": "dis",
+      "to": "cli",
+      "y": 674,
+      "label": "Success",
+      "variant": "return"
+    },
+    {
+      "id": "m14",
+      "from": "cli",
+      "to": "user",
+      "y": 706,
+      "label": "Secrets pushed successfully",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    {
+      "participant": "cli",
+      "from": 182,
+      "to": 706
+    },
+    {
+      "participant": "dis",
+      "from": 242,
+      "to": 674
+    },
+    {
+      "participant": "h",
+      "from": 274,
+      "to": 642
+    },
+    {
+      "participant": "p",
+      "from": 458,
+      "to": 594
+    }
+  ]
+}

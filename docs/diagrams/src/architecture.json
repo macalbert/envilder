@@ -1,0 +1,309 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Envilder hexagonal architecture",
+    "locale": "en",
+    "output": "architecture.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "viewBox": [940, 960]
+  },
+  "components": [
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "CLI Application",
+      "sublabel": "apps/cli/entry/Cli.ts",
+      "icon": "terminal",
+      "pos": [60, 70],
+      "size": [240, 70]
+    },
+    {
+      "id": "gha",
+      "type": "frontend",
+      "label": "GitHub Action",
+      "sublabel": "apps/gha/entry/Gha.ts",
+      "icon": "sync",
+      "pos": [640, 70],
+      "size": [240, 70]
+    },
+    {
+      "id": "di",
+      "type": "frontend",
+      "label": "InversifyJS Container",
+      "sublabel": "Shared ContainerConfiguration",
+      "pos": [350, 70],
+      "size": [240, 70]
+    },
+    {
+      "id": "dis",
+      "type": "backend",
+      "label": "DispatchActionCommandHandler",
+      "pos": [350, 220],
+      "size": [240, 60]
+    },
+    {
+      "id": "pull",
+      "type": "backend",
+      "label": "PullSecretsToEnv",
+      "icon": "download",
+      "pos": [60, 320],
+      "size": [240, 60]
+    },
+    {
+      "id": "push",
+      "type": "backend",
+      "label": "PushEnvToSecrets",
+      "icon": "upload",
+      "pos": [350, 320],
+      "size": [240, 60]
+    },
+    {
+      "id": "one",
+      "type": "backend",
+      "label": "PushSingle",
+      "icon": "upload",
+      "pos": [640, 320],
+      "size": [240, 60]
+    },
+    {
+      "id": "ports",
+      "type": "security",
+      "label": "Ports",
+      "sublabel": "ILogger / ISecretProvider / IVariableStore",
+      "icon": "gateway",
+      "pos": [60, 510],
+      "size": [400, 80]
+    },
+    {
+      "id": "ent",
+      "type": "security",
+      "label": "Entities",
+      "sublabel": "EnvironmentVariable",
+      "icon": "doc",
+      "pos": [480, 510],
+      "size": [400, 80]
+    },
+    {
+      "id": "err",
+      "type": "security",
+      "label": "Domain Errors",
+      "icon": "failure",
+      "pos": [640, 640],
+      "size": [240, 70]
+    },
+    {
+      "id": "core",
+      "type": "security",
+      "label": "Core Domain",
+      "sublabel": "Business Rules, Value Objects",
+      "icon": "star",
+      "pos": [350, 640],
+      "size": [240, 70]
+    },
+    {
+      "id": "aws",
+      "type": "cloud",
+      "label": "AwsSsmSecretProvider",
+      "pos": [50, 870],
+      "size": [200, 60]
+    },
+    {
+      "id": "az",
+      "type": "cloud",
+      "label": "AzureKeyVaultSecretProvider",
+      "pos": [262, 870],
+      "size": [212, 60]
+    },
+    {
+      "id": "file",
+      "type": "database",
+      "label": "FileVariableStore",
+      "pos": [486, 870],
+      "size": [200, 60]
+    },
+    {
+      "id": "log",
+      "type": "external",
+      "label": "ConsoleLogger",
+      "pos": [698, 870],
+      "size": [192, 60]
+    }
+  ],
+  "connections": [
+    {
+      "id": "cli-di",
+      "from": "cli",
+      "to": "di",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "gha-di",
+      "from": "gha",
+      "to": "di",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "di-dis",
+      "from": "di",
+      "to": "dis",
+      "variant": "emphasis",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "dis-pull",
+      "from": "dis",
+      "to": "pull",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "dis-push",
+      "from": "dis",
+      "to": "push",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "dis-one",
+      "from": "dis",
+      "to": "one",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "pull-ports",
+      "from": "pull",
+      "to": "ports",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "push-ports",
+      "from": "push",
+      "to": "ports",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "one-ports",
+      "from": "one",
+      "to": "ports",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "pull-ent",
+      "from": "pull",
+      "to": "ent",
+      "via": [[180, 424], [680, 424]],
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "push-ent",
+      "from": "push",
+      "to": "ent",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "one-ent",
+      "from": "one",
+      "to": "ent",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ports-core",
+      "from": "ports",
+      "to": "core",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "ent-core",
+      "from": "ent",
+      "to": "core",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "err-core",
+      "from": "err",
+      "to": "core",
+      "fromSide": "left",
+      "toSide": "right"
+    },
+    {
+      "id": "aws-ports",
+      "from": "aws",
+      "to": "ports",
+      "label": "implements",
+      "variant": "dashed",
+      "labelAt": [150, 808],
+      "via": [[150, 765], [260, 765]],
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "az-ports",
+      "from": "az",
+      "to": "ports",
+      "label": "implements",
+      "variant": "dashed",
+      "labelAt": [368, 808],
+      "via": [[368, 765], [260, 765]],
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "file-ports",
+      "from": "file",
+      "to": "ports",
+      "label": "implements",
+      "variant": "dashed",
+      "labelAt": [586, 808],
+      "via": [[586, 765], [260, 765]],
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "log-ports",
+      "from": "log",
+      "to": "ports",
+      "label": "implements",
+      "variant": "dashed",
+      "labelAt": [794, 808],
+      "via": [[794, 765], [260, 765]],
+      "fromSide": "top",
+      "toSide": "bottom"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Presenters",
+      "wraps": ["cli", "gha", "di"]
+    },
+    {
+      "kind": "region",
+      "label": "Application Layer",
+      "wraps": ["dis", "pull", "push", "one"]
+    },
+    {
+      "kind": "region",
+      "label": "Domain Layer",
+      "wraps": ["ports", "ent", "err", "core"]
+    },
+    {
+      "kind": "region",
+      "label": "Infrastructure Layer",
+      "wraps": ["aws", "az", "file", "log"]
+    }
+  ]
+}

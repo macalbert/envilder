@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "How Envilder works",
+    "locale": "en",
+    "output": "how-it-works.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "viewBox": [830, 420]
+  },
+  "components": [
+    {
+      "id": "map",
+      "type": "external",
+      "label": "Mapping Contract",
+      "sublabel": "envilder.json",
+      "icon": "doc",
+      "pos": [30, 90],
+      "size": [240, 76]
+    },
+    {
+      "id": "vault",
+      "type": "cloud",
+      "label": "AWS SSM / Azure Key Vault",
+      "pos": [30, 246],
+      "size": [240, 76]
+    },
+    {
+      "id": "core",
+      "type": "backend",
+      "label": "Envilder",
+      "pos": [350, 150],
+      "size": [160, 112]
+    },
+    {
+      "id": "cli",
+      "type": "frontend",
+      "label": "CLI",
+      "sublabel": ".env file",
+      "icon": "terminal",
+      "pos": [600, 40],
+      "size": [190, 68]
+    },
+    {
+      "id": "exec",
+      "type": "frontend",
+      "label": "CLI exec",
+      "sublabel": "process env",
+      "icon": "terminal",
+      "pos": [600, 130],
+      "size": [190, 68]
+    },
+    {
+      "id": "gha",
+      "type": "frontend",
+      "label": "GitHub Action",
+      "sublabel": "CI/CD",
+      "icon": "sync",
+      "pos": [600, 220],
+      "size": [190, 68]
+    },
+    {
+      "id": "sdk",
+      "type": "frontend",
+      "label": "SDK",
+      "sublabel": "app memory",
+      "pos": [600, 310],
+      "size": [190, 68]
+    }
+  ],
+  "connections": [
+    {
+      "id": "map-core",
+      "from": "map",
+      "to": "core",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "vault-core",
+      "from": "vault",
+      "to": "core",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "core-cli",
+      "from": "core",
+      "to": "cli",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "core-exec",
+      "from": "core",
+      "to": "exec",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "core-gha",
+      "from": "core",
+      "to": "gha",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "core-sdk",
+      "from": "core",
+      "to": "sdk",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ]
+}

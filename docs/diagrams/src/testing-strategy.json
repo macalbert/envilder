@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Testing strategy",
+    "locale": "en",
+    "output": "testing-strategy.html",
+    "quality_profile": "showcase",
+    "feedback_links": false,
+    "viewBox": [880, 380]
+  },
+  "components": [
+    {
+      "id": "u1",
+      "type": "backend",
+      "label": "Command Handlers",
+      "pos": [40, 70],
+      "size": [180, 64]
+    },
+    {
+      "id": "u2",
+      "type": "backend",
+      "label": "Domain Entities",
+      "pos": [40, 164],
+      "size": [180, 64]
+    },
+    {
+      "id": "u3",
+      "type": "backend",
+      "label": "Infrastructure",
+      "pos": [40, 258],
+      "size": [180, 64]
+    },
+    {
+      "id": "it",
+      "type": "database",
+      "label": "AWS SSM + FileSystem",
+      "pos": [305, 158],
+      "size": [210, 76]
+    },
+    {
+      "id": "e1",
+      "type": "frontend",
+      "label": "CLI with LocalStack",
+      "icon": "terminal",
+      "pos": [590, 104],
+      "size": [250, 70]
+    },
+    {
+      "id": "e2",
+      "type": "frontend",
+      "label": "GitHub Action with LocalStack",
+      "icon": "sync",
+      "pos": [590, 218],
+      "size": [250, 70]
+    }
+  ],
+  "connections": [
+    {
+      "id": "u1-it",
+      "from": "u1",
+      "to": "it",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "u2-it",
+      "from": "u2",
+      "to": "it",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "u3-it",
+      "from": "u3",
+      "to": "it",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "it-e1",
+      "from": "it",
+      "to": "e1",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "id": "it-e2",
+      "from": "it",
+      "to": "e2",
+      "fromSide": "right",
+      "toSide": "left"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Unit Tests",
+      "wraps": ["u1", "u2", "u3"]
+    },
+    {
+      "kind": "region",
+      "label": "Integration Tests",
+      "wraps": ["it"]
+    },
+    {
+      "kind": "region",
+      "label": "E2E Tests",
+      "wraps": ["e1", "e2"]
+    }
+  ]
+}
