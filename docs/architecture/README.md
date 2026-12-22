@@ -182,7 +182,7 @@ src/sdks/python/envilder/
 <details>
 <summary>Steps in text: pull with Azure Key Vault</summary>
 
-1. The user runs `envilder --map=map.json --envfile=.env`.
+1. The user runs `envilder --map=map.json --envfile=.env`, where `$config` in `map.json` sets `provider` to `azure` and `vaultUrl` to the vault URL. Without `provider`, envilder uses AWS SSM.
 2. The CLI, or the GitHub Action when `env-file` is set and `command` is not, calls `handleCommand(command)` on `DispatchActionCommandHandler`.
 3. The dispatcher calls `handle(PullSecretsToEnvCommand)` on `PullSecretsToEnvCommandHandler`.
 4. The handler calls `getMapping(map.json)` on `FileVariableStore` and receives `{"DB_URL": "app-db-url"}`.
@@ -212,8 +212,8 @@ src/sdks/python/envilder/
 3. The dispatcher calls `handle(PushEnvToSecretsCommand)` on `PushEnvToSecretsCommandHandler`.
 4. The handler calls `getMapping(map.json)` on `FileVariableStore` and receives `{"DB_URL": "/app/db-url"}`.
 5. The handler calls `getEnvironment(.env)` on `FileVariableStore` and receives `{"DB_URL": "postgresql://..."}`.
-6. The handler skips mappings whose variable is not in `.env`, and stops with an error if two mappings give different values to the same secret.
-7. For each remaining unique secret, the handler calls `setSecret("/app/db-url", "postgresql://...")` on `AwsSsmSecretProvider`, which sends `PutParameter(Name="/app/db-url", Value="...", Type="SecureString", Overwrite=true)` to AWS SSM.
+6. The handler skips mappings whose variable is not in `.env`, and stops with an error before any write if two mappings use the same path with different values.
+7. For each remaining unique path, the handler calls `setSecret("/app/db-url", "postgresql://...")` on `AwsSsmSecretProvider`, which sends `PutParameter(Name="/app/db-url", Value="...", Type="SecureString", Overwrite=true)` to AWS SSM.
 8. Success returns through the dispatcher and the CLI, and the user sees that the secrets were pushed.
 
 </details>
@@ -228,13 +228,13 @@ src/sdks/python/envilder/
 <details>
 <summary>Steps in text: push with Azure Key Vault</summary>
 
-1. The user runs `envilder --push --map=map.json --envfile=.env`.
+1. The user runs `envilder --push --map=map.json --envfile=.env`, where `$config` in `map.json` sets `provider` to `azure` and `vaultUrl` to the vault URL. Without `provider`, envilder uses AWS SSM.
 2. The CLI calls `handleCommand(command)` on `DispatchActionCommandHandler`.
 3. The dispatcher calls `handle(PushEnvToSecretsCommand)` on `PushEnvToSecretsCommandHandler`.
 4. The handler calls `getMapping(map.json)` on `FileVariableStore` and receives `{"DB_URL": "app-db-url"}`.
 5. The handler calls `getEnvironment(.env)` on `FileVariableStore` and receives `{"DB_URL": "postgresql://..."}`.
-6. The handler skips mappings whose variable is not in `.env`, and stops with an error if two mappings give different values to the same secret.
-7. For each remaining unique secret, the handler calls `setSecret("app-db-url", "postgresql://...")` on `AzureKeyVaultSecretProvider`, which sends `SecretClient.setSecret("app-db-url", "postgresql://...")` to Azure Key Vault.
+6. The handler skips mappings whose variable is not in `.env`, and stops with an error before any write if two mappings use the same path with different values. Different paths that resolve to the same Key Vault name, such as `/app/db` and `app-db`, pass this check and fail in step 7, when other secrets may already be written.
+7. For each remaining unique path, the handler calls `setSecret("app-db-url", "postgresql://...")` on `AzureKeyVaultSecretProvider`, which sends `SecretClient.setSecret("app-db-url", "postgresql://...")` to Azure Key Vault.
 8. Success returns through the dispatcher and the CLI, and the user sees that the secrets were pushed.
 
 </details>
