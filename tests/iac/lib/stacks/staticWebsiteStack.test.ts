@@ -207,6 +207,9 @@ describe("Static website Stack", () => {
 			actual.findResources("AWS::Lambda::Function")[functionId.asString()],
 		).toMatchObject({
 			Properties: {
+				Architectures: ["arm64"],
+				Handler: "bootstrap",
+				Runtime: "provided.al2023",
 				Environment: {
 					Variables: { STATS_OBJECT_KEY: "data/adoption.json" },
 				},
@@ -287,6 +290,7 @@ describe("Static website Stack", () => {
 			name: "websitetest",
 			domains: domains,
 			distFolderPath: tmpDir,
+			adoptionStatsFolderPath: tmpDir,
 			envName: AppEnvironment.Development,
 			githubRepo: "test-website",
 			stackName: "test-web-app",

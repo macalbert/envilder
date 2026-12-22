@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Envilder.AdoptionStats</RootNamespace>
+    <!-- Lambda's OS-only runtime starts the executable with this name -->
+    <AssemblyName>bootstrap</AssemblyName>
+    <!-- Lambda has no managed .NET 11 runtime, so publishing bundles it -->
+    <RuntimeIdentifiers>linux-arm64</RuntimeIdentifiers>
+    <!-- The OS-only runtime has no ICU libraries -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Amazon.Lambda.Core" />
+    <PackageReference Include="Amazon.Lambda.RuntimeSupport" />
+    <PackageReference Include="AWSSDK.S3" />
+  </ItemGroup>
+
+</Project>

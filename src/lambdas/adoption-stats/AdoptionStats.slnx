@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="AdoptionStats.csproj" />
+  <Project Path="../../../tests/lambdas/adoption-stats/AdoptionStats.Tests.csproj" />
+</Solution>

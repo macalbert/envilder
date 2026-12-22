@@ -20,8 +20,13 @@ import {
 import { S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
 import { Rule, Schedule } from "aws-cdk-lib/aws-events";
 import { LambdaFunction as LambdaTarget } from "aws-cdk-lib/aws-events-targets";
-import { Architecture, Runtime } from "aws-cdk-lib/aws-lambda";
-import { NodejsFunction } from "aws-cdk-lib/aws-lambda-nodejs";
+import {
+	Architecture,
+	Code,
+	Function as BackendFunction,
+	LoggingFormat,
+	Runtime,
+} from "aws-cdk-lib/aws-lambda";
 import { ARecord, HostedZone, RecordTarget } from "aws-cdk-lib/aws-route53";
 import { CloudFrontTarget } from "aws-cdk-lib/aws-route53-targets";
 import {
@@ -45,6 +50,8 @@ const ADOPTION_STATS_KEY = "data/adoption.json";
 export interface StaticWebsiteStackProps extends CustomStackProps {
 	domains: DomainConfig[];
 	distFolderPath: string;
+	/** Published .NET Lambda that refreshes the adoption numbers. */
+	adoptionStatsFolderPath: string;
 }
 
 export class StaticWebsiteStack extends CustomStack {
@@ -262,7 +269,7 @@ export class StaticWebsiteStack extends CustomStack {
 			exclude: [ADOPTION_STATS_KEY],
 		});
 
-		this.addDailyAdoptionStats(bucketWebsite);
+		this.addDailyAdoptionStats(bucketWebsite, props.adoptionStatsFolderPath);
 
 		const aliasRecords: ARecord[] = [];
 		for (const [index, domainConfig] of props.domains.entries()) {
@@ -313,17 +320,17 @@ export class StaticWebsiteStack extends CustomStack {
 	}
 
 	/** Private Lambda (no URL): only its daily schedule can invoke it. */
-	private addDailyAdoptionStats(bucket: Bucket): void {
-		const websitePath = join(__dirname, "../../../website");
-		const adoptionStats = new NodejsFunction(this, "AdoptionStats", {
+	private addDailyAdoptionStats(bucket: Bucket, codePath: string): void {
+		const adoptionStats = new BackendFunction(this, "AdoptionStats", {
 			description: "Refreshes the adoption numbers shown on the home page",
-			entry: join(websitePath, "src/lambda/adoption-stats-handler.ts"),
-			projectRoot: join(websitePath, "../.."),
-			depsLockFilePath: join(websitePath, "../../pnpm-lock.yaml"),
-			runtime: Runtime.NODEJS_24_X,
+			code: Code.fromAsset(codePath),
+			handler: "bootstrap",
+			// Lambda has no managed .NET 11 runtime: the code brings its own
+			runtime: Runtime.PROVIDED_AL2023,
 			architecture: Architecture.ARM_64,
 			memorySize: 256,
 			timeout: Duration.seconds(30),
+			loggingFormat: LoggingFormat.JSON,
 			environment: {
 				STATS_BUCKET_NAME: bucket.bucketName,
 				STATS_OBJECT_KEY: ADOPTION_STATS_KEY,

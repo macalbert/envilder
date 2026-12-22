@@ -52,11 +52,33 @@ cdk deploy
 The home page shows GitHub stars and last-month downloads. A private Lambda
 (no function URL; only its daily EventBridge rule can invoke it) reads the
 public registry APIs and writes `data/adoption.json` to the website bucket.
-The page renders the build-time numbers and replaces them with that file. The
-site deployment excludes the file, so a deploy never deletes it.
+The website build reads that file from the live site, and the page replaces
+the build-time numbers with the current file. The site deployment excludes the
+file, so a deploy never deletes it. Until the first run writes it, the page
+shows no numbers.
 
 If some sources fail, their numbers are left out and the page keeps the
 build-time ones. If all fail, the Lambda throws and the previous file stays.
+
+The Lambda is a .NET 11 project in `src/lambdas/adoption-stats`:
+
+| Folder | Holds |
+| ------ | ----- |
+| `Domain` | What a month of downloads is, which figures get published, and the ports |
+| `Application` | The use case: read every source, build the report, store it |
+| `Infrastructure` | One adapter per registry, and the S3 store |
+
+Lambda has no managed runtime for .NET 11, so the package brings its own and
+runs on `provided.al2023` (ARM64). AWS patches the operating system but not
+the bundled .NET: each website deploy publishes it again with the latest
+11.x patch. Publish it before running any `cdk` command:
+
+```bash
+dotnet publish src/lambdas/adoption-stats/AdoptionStats.csproj --runtime linux-arm64 --self-contained --output src/lambdas/adoption-stats/publish
+```
+
+Deploy the website stack from the workflow, or from Linux or macOS: Windows
+does not mark `bootstrap` as executable, so Lambda could not start it.
 
 The website deploy role gets its EventBridge permissions from
 `GitHubOidcRolesStack`, so the order of the deploys matters:
