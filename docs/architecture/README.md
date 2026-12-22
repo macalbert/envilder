@@ -187,7 +187,7 @@ src/sdks/python/envilder/
 3. The dispatcher calls `handle(PullSecretsToEnvCommand)` on `PullSecretsToEnvCommandHandler`.
 4. The handler calls `getMapping(map.json)` on `FileVariableStore` and receives `{"DB_URL": "app-db-url"}`.
 5. The handler calls `getEnvironment(.env)` on `FileVariableStore` and receives the existing variables.
-6. For each mapping, the handler calls `getSecret("app-db-url")` on `AzureKeyVaultSecretProvider`, which sends `SecretClient.getSecret("app-db-url")` to Azure Key Vault and returns the secret value.
+6. For each mapping, the handler calls `getSecret("app-db-url")` on `AzureKeyVaultSecretProvider`, which sends `SecretClient.getSecret("app-db-url")` to Azure Key Vault and returns the secret value. If different paths resolve to the same Key Vault name, the pull fails with `SecretsFetchError` and does not write `.env`.
 7. The handler builds the updated variables and calls `saveEnvironment(.env, vars)` on `FileVariableStore`.
 8. Success returns through the dispatcher and the CLI, and the user sees that the secrets were pulled.
 
