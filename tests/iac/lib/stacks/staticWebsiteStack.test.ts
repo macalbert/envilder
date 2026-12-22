@@ -196,12 +196,13 @@ describe("Static website Stack", () => {
 		const actual = Template.fromStack(sut);
 
 		// Assert
-		actual.hasResourceProperties("AWS::Events::Rule", {
+		actual.hasResourceProperties("AWS::Scheduler::Schedule", {
+			Name: `${sut.stackName}-AdoptionStats`,
 			ScheduleExpression: "rate(1 day)",
 			State: "ENABLED",
-			Targets: [
-				Match.objectLike({ Arn: { "Fn::GetAtt": [functionId, "Arn"] } }),
-			],
+			Target: Match.objectLike({
+				Arn: { "Fn::GetAtt": [functionId, "Arn"] },
+			}),
 		});
 		expect(
 			actual.findResources("AWS::Lambda::Function")[functionId.asString()],
@@ -229,12 +230,8 @@ describe("Static website Stack", () => {
 
 		// Assert
 		actual.resourceCountIs("AWS::Lambda::Url", 0);
-		actual.resourceCountIs("AWS::Lambda::Permission", 1);
-		actual.hasResourceProperties("AWS::Lambda::Permission", {
-			Action: "lambda:InvokeFunction",
-			Principal: "events.amazonaws.com",
-			SourceArn: Match.anyValue(),
-		});
+		actual.resourceCountIs("AWS::Lambda::Permission", 0);
+		actual.resourceCountIs("AWS::Events::Rule", 0);
 	}, 30_000);
 
 	test("Should_KeepPublishedStats_When_WebsiteIsRedeployed", () => {

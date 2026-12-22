@@ -10,7 +10,7 @@ http.DefaultRequestHeaders.UserAgent.ParseAdd("envilder-adoption-stats");
 using var s3 = new AmazonS3Client();
 
 var handler = new PublishAdoptionReportHandler(
-    AdoptionSources.CreateAll(http),
+    AdoptionSources.CreateAll(http, TimeProvider.System),
     new S3AdoptionReportStore(
         s3,
         RequiredVariable("STATS_BUCKET_NAME"),

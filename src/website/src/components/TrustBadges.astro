@@ -1,6 +1,6 @@
 ---
 import { useTranslations } from '../i18n/utils';
-import { formatCount, getAdoptionStats } from '../utils/adoption';
+import { displayCount, getAdoptionStats } from '../utils/adoption';
 
 interface Props {
   lang?: string;
@@ -87,10 +87,10 @@ const proof = [
     </div>
 
     <ul class="proof-list" aria-label={t.proof.ariaLabel}>
-      {proof.map((item) => (
-        <li data-stat={item.key} hidden={!item.value}>
+      {proof.map((item) => ({ ...item, count: displayCount(item.value, lang) })).map((item) => (
+        <li data-stat={item.key} hidden={!item.count}>
           <a href={item.href} target="_blank" rel="noopener noreferrer" class="proof-item">
-            <strong class="proof-value">{item.value ? formatCount(item.value, lang) : ''}</strong>
+            <strong class="proof-value">{item.count}</strong>
             <span class="proof-label">{item.label}</span>
           </a>
         </li>
@@ -120,7 +120,7 @@ const proof = [
 </section>
 
 <script>
-  import { ADOPTION_STATS_PATH, formatCount } from '../utils/adoption';
+  import { ADOPTION_STATS_PATH, displayCount } from '../utils/adoption';
 
   async function refreshStats(): Promise<void> {
     const response = await fetch(ADOPTION_STATS_PATH);
@@ -130,16 +130,19 @@ const proof = [
     const stats = (await response.json()) as Record<string, unknown>;
 
     for (const item of document.querySelectorAll<HTMLElement>('[data-stat]')) {
-      const value = stats[item.dataset.stat ?? ''];
       const target = item.querySelector('.proof-value');
-      if (target && typeof value === 'number' && value >= 0) {
-        target.textContent = formatCount(value, document.documentElement.lang);
-        item.hidden = value === 0;
+      if (target) {
+        const count = displayCount(
+          stats[item.dataset.stat ?? ''],
+          document.documentElement.lang,
+        );
+        target.textContent = count;
+        item.hidden = count === '';
       }
     }
   }
 
-  // The build-time numbers stay on any failure
+  // The build-time numbers stay when the file cannot be read
   refreshStats().catch(() => {});
 </script>
 

@@ -43,7 +43,14 @@ export function getAdoptionStats(): Promise<AdoptionStats> {
   return cached;
 }
 
-export function formatCount(value: number, lang: string): string {
+/**
+ * What the page shows for one number. Empty for a missing, zero or invalid
+ * one, which stays hidden.
+ */
+export function displayCount(value: unknown, lang: string): string {
+  if (typeof value !== 'number' || !(value > 0)) {
+    return '';
+  }
   return new Intl.NumberFormat(lang, {
     notation: 'compact',
     maximumFractionDigits: 1,

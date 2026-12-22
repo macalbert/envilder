@@ -50,15 +50,15 @@ cdk deploy
 ## Daily Adoption Numbers
 
 The home page shows GitHub stars and last-month downloads. A private Lambda
-(no function URL; only its daily EventBridge rule can invoke it) reads the
+(no function URL; only its daily EventBridge schedule invokes it) reads the
 public registry APIs and writes `data/adoption.json` to the website bucket.
 The website build reads that file from the live site, and the page replaces
 the build-time numbers with the current file. The site deployment excludes the
 file, so a deploy never deletes it. Until the first run writes it, the page
 shows no numbers.
 
-If some sources fail, their numbers are left out and the page keeps the
-build-time ones. If all fail, the Lambda throws and the previous file stays.
+If some sources fail, their numbers are left out and the page hides them until
+the next run. If the page cannot read the file, it keeps the build-time ones. If all fail, the Lambda throws and the previous file stays.
 
 The Lambda is a .NET 11 project in `src/lambdas/adoption-stats`:
 
@@ -80,12 +80,16 @@ dotnet publish src/lambdas/adoption-stats/AdoptionStats.csproj --runtime linux-a
 Deploy the website stack from the workflow, or from Linux or macOS: Windows
 does not mark `bootstrap` as executable, so Lambda could not start it.
 
+NuGet only publishes all-time totals, so its number comes from the weekly
+averages of NuGet Trends: the last complete week minus the one four weeks
+earlier.
+
 The website deploy role gets its EventBridge permissions from
 `GitHubOidcRolesStack`, so the order of the deploys matters:
 
 - To add the schedule, deploy the roles stack first, then the website stack.
 - To remove it, deploy the website stack first, then the roles stack. In the
-  reverse order the website deploy cannot delete the rule, and a maintainer
+  reverse order the website deploy cannot delete the schedule, and a maintainer
   has to restore the permissions to finish the cleanup.
 
 ## GitHub Actions Roles
@@ -116,7 +120,7 @@ own, with the `envweb` qualifier. Its CloudFormation execution role gets the
 `AdministratorAccess`, so a website deploy can only change:
 
 - the website buckets, CloudFront resources and the hosted zone records;
-- Lambda functions, EventBridge rules and roles whose names start with the
+- Lambda functions, EventBridge schedules and roles whose names start with the
   website stack names.
 
 CloudFront distributions, origin access identities and controls, and response

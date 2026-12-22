@@ -4,11 +4,11 @@ namespace Envilder.AdoptionStats.Infrastructure.Sources;
 
 public static class AdoptionSources
 {
-    public static IReadOnlyCollection<IAdoptionSource> CreateAll(HttpClient http) =>
+    public static IReadOnlyCollection<IAdoptionSource> CreateAll(HttpClient http, TimeProvider clock) =>
     [
         new GitHubStarsSource(http),
         new NpmDownloadsSource(http),
         new PyPiDownloadsSource(http),
-        new NuGetTrendsSource(http),
+        new NuGetTrendsSource(http, clock),
     ];
 }

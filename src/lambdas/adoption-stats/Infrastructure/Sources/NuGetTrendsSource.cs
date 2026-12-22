@@ -4,10 +4,10 @@ using Envilder.AdoptionStats.Domain.Ports;
 namespace Envilder.AdoptionStats.Infrastructure.Sources;
 
 /// <summary>
-/// NuGet only publishes all-time totals. NuGet Trends keeps a weekly snapshot
-/// of them.
+/// NuGet only publishes all-time totals. NuGet Trends keeps the
+/// weekly average of them.
 /// </summary>
-internal sealed class NuGetTrendsSource(HttpClient http) : IAdoptionSource
+internal sealed class NuGetTrendsSource(HttpClient http, TimeProvider clock) : IAdoptionSource
 {
     public AdoptionMetric Metric => AdoptionMetric.NuGetLastMonth;
 
@@ -23,7 +23,8 @@ internal sealed class NuGetTrendsSource(HttpClient http) : IAdoptionSource
                 week.Count!.Value))
             .ToList();
 
-        return new DownloadHistory(snapshots).DownloadsInLastMonth();
+        return new DownloadHistory(snapshots).DownloadsInLastMonth(
+            DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime));
     }
 
     private sealed record History

@@ -126,6 +126,12 @@ export class WebsiteDeploymentPolicies extends Construct {
 					resources: distributionArns,
 				}),
 				new PolicyStatement({
+					sid: "InvokeStackFunctions",
+					effect: Effect.ALLOW,
+					actions: ["lambda:InvokeFunction"],
+					resources: stackFunctionArns,
+				}),
+				new PolicyStatement({
 					sid: "WriteFunctionLogs",
 					effect: Effect.ALLOW,
 					actions: [
@@ -239,27 +245,19 @@ export class WebsiteDeploymentPolicies extends Construct {
 				actions: ["lambda:*"],
 				resources: stackFunctionArns,
 			}),
+			// Schedules, unlike EventBridge rules, cannot subscribe to events.
 			new PolicyStatement({
 				sid: "ManageStackSchedules",
 				effect: Effect.ALLOW,
 				actions: [
-					"events:DeleteRule",
-					"events:DescribeRule",
-					"events:ListTagsForResource",
-					"events:ListTargetsByRule",
-					"events:PutRule",
-					"events:PutTargets",
-					"events:RemoveTargets",
-					"events:TagResource",
-					"events:UntagResource",
+					"scheduler:CreateSchedule",
+					"scheduler:DeleteSchedule",
+					"scheduler:GetSchedule",
+					"scheduler:UpdateSchedule",
 				],
 				resources: config.stackNames.map(
-					(name) => `arn:aws:events:${region}:${account}:rule/${name}-*`,
+					(name) => `arn:aws:scheduler:${region}:${account}:schedule/default/${name}-*`,
 				),
-				// Only PutTargets sends this key; ForAllValues passes without it.
-				conditions: {
-					"ForAllValues:ArnLike": { "events:TargetArn": stackFunctionArns },
-				},
 			}),
 			new PolicyStatement({
 				sid: "ManageDeploymentLayers",
@@ -301,12 +299,17 @@ export class WebsiteDeploymentPolicies extends Construct {
 				resources: stackRoleArns,
 			}),
 			new PolicyStatement({
-				sid: "PassStackRolesToLambda",
+				sid: "PassStackRoles",
 				effect: Effect.ALLOW,
 				actions: ["iam:PassRole"],
 				resources: stackRoleArns,
 				conditions: {
-					StringEquals: { "iam:PassedToService": "lambda.amazonaws.com" },
+					StringEquals: {
+						"iam:PassedToService": [
+							"lambda.amazonaws.com",
+							"scheduler.amazonaws.com",
+						],
+					},
 				},
 			}),
 		];

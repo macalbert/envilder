@@ -191,24 +191,12 @@ describe("GitHub OIDC roles Stack", () => {
 				expect.objectContaining({
 					Sid: "ManageStackSchedules",
 					Action: [
-						"events:DeleteRule",
-						"events:DescribeRule",
-						"events:ListTagsForResource",
-						"events:ListTargetsByRule",
-						"events:PutRule",
-						"events:PutTargets",
-						"events:RemoveTargets",
-						"events:TagResource",
-						"events:UntagResource",
+						"scheduler:CreateSchedule",
+						"scheduler:DeleteSchedule",
+						"scheduler:GetSchedule",
+						"scheduler:UpdateSchedule",
 					],
-					Resource: `arn:aws:events:${REGION}:${ACCOUNT}:rule/envilder-Website-*`,
-					Condition: {
-						"ForAllValues:ArnLike": {
-							"events:TargetArn": [
-								`arn:aws:lambda:${REGION}:${ACCOUNT}:function:envilder-Website-*`,
-							],
-						},
-					},
+					Resource: `arn:aws:scheduler:${REGION}:${ACCOUNT}:schedule/default/envilder-Website-*`,
 				}),
 			]),
 		);
@@ -313,10 +301,15 @@ describe("GitHub OIDC roles Stack", () => {
 		);
 		expect(actual).toContainEqual(
 			expect.objectContaining({
-				Sid: "PassStackRolesToLambda",
+				Sid: "PassStackRoles",
 				Action: "iam:PassRole",
 				Condition: {
-					StringEquals: { "iam:PassedToService": "lambda.amazonaws.com" },
+					StringEquals: {
+						"iam:PassedToService": [
+							"lambda.amazonaws.com",
+							"scheduler.amazonaws.com",
+						],
+					},
 				},
 			}),
 		);
@@ -377,6 +370,25 @@ describe("GitHub OIDC roles Stack", () => {
 		for (const action of actual) {
 			expect(action).not.toMatch(/^(iam|sts|organizations):|^\*$/);
 		}
+	});
+
+	test("Should_OnlyInvokeStackFunctions_When_LambdaBoundaryIsCreated", () => {
+		// Arrange
+		const sut = createGitHubOidcRolesStack();
+
+		// Act
+		const actual = managedPolicyStatements(
+			sut,
+			"envilder-website-lambda-boundary",
+		);
+
+		// Assert
+		expect(actual).toContainEqual({
+			Sid: "InvokeStackFunctions",
+			Effect: "Allow",
+			Action: "lambda:InvokeFunction",
+			Resource: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:envilder-Website-*`,
+		});
 	});
 
 	test("Should_OnlyWriteWebsiteStacks_When_BootstrapBoundaryIsCreated", () => {

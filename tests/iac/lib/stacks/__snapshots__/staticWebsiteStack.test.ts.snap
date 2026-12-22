@@ -97,57 +97,33 @@ exports[`Static website Stack > Should_CreateWebsite_When_StackIsCalled > static
     "AdoptionStatsSchedule9DFDB1CE": {
       "Properties": {
         "Description": "Refreshes the home page adoption numbers once a day",
+        "FlexibleTimeWindow": {
+          "Mode": "OFF",
+        },
+        "Name": "test-web-app-AdoptionStats",
         "ScheduleExpression": "rate(1 day)",
+        "ScheduleExpressionTimezone": "Etc/UTC",
         "State": "ENABLED",
-        "Tags": [
-          {
-            "Key": "Environment",
-            "Value": "Development",
+        "Target": {
+          "Arn": {
+            "Fn::GetAtt": [
+              "AdoptionStats1623D317",
+              "Arn",
+            ],
           },
-          {
-            "Key": "Project",
-            "Value": "test-website",
+          "RetryPolicy": {
+            "MaximumEventAgeInSeconds": 86400,
+            "MaximumRetryAttempts": 2,
           },
-          {
-            "Key": "StackId",
-            "Value": "macalbert-test-website-websitetest-development-stack",
+          "RoleArn": {
+            "Fn::GetAtt": [
+              "SchedulerRoleForTarget5e199aC64153C1",
+              "Arn",
+            ],
           },
-        ],
-        "Targets": [
-          {
-            "Arn": {
-              "Fn::GetAtt": [
-                "AdoptionStats1623D317",
-                "Arn",
-              ],
-            },
-            "Id": "Target0",
-            "RetryPolicy": {
-              "MaximumRetryAttempts": 2,
-            },
-          },
-        ],
-      },
-      "Type": "AWS::Events::Rule",
-    },
-    "AdoptionStatsScheduleAllowEventRulestaticWebsiteStackTestmacalberttestwebsitewebsitetestdevelopmentstackAdoptionStats3F981832098F3704": {
-      "Properties": {
-        "Action": "lambda:InvokeFunction",
-        "FunctionName": {
-          "Fn::GetAtt": [
-            "AdoptionStats1623D317",
-            "Arn",
-          ],
-        },
-        "Principal": "events.amazonaws.com",
-        "SourceArn": {
-          "Fn::GetAtt": [
-            "AdoptionStatsSchedule9DFDB1CE",
-            "Arn",
-          ],
         },
       },
-      "Type": "AWS::Lambda::Permission",
+      "Type": "AWS::Scheduler::Schedule",
     },
     "AdoptionStatsServiceRoleB4E7F4F6": {
       "Properties": {
@@ -478,6 +454,96 @@ exports[`Static website Stack > Should_CreateWebsite_When_StackIsCalled > static
         ],
       },
       "Type": "AWS::IAM::Role",
+    },
+    "SchedulerRoleForTarget5e199aC64153C1": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Condition": {
+                "StringEquals": {
+                  "aws:SourceAccount": "account",
+                  "aws:SourceArn": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition",
+                        },
+                        ":scheduler:eu-west-1:account:schedule-group/default",
+                      ],
+                    ],
+                  },
+                },
+              },
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "scheduler.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "Tags": [
+          {
+            "Key": "Environment",
+            "Value": "Development",
+          },
+          {
+            "Key": "Project",
+            "Value": "test-website",
+          },
+          {
+            "Key": "StackId",
+            "Value": "macalbert-test-website-websitetest-development-stack",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "SchedulerRoleForTarget5e199aDefaultPolicy03E54181": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "lambda:InvokeFunction",
+              "Effect": "Allow",
+              "Resource": [
+                {
+                  "Fn::GetAtt": [
+                    "AdoptionStats1623D317",
+                    "Arn",
+                  ],
+                },
+                {
+                  "Fn::Join": [
+                    "",
+                    [
+                      {
+                        "Fn::GetAtt": [
+                          "AdoptionStats1623D317",
+                          "Arn",
+                        ],
+                      },
+                      ":*",
+                    ],
+                  ],
+                },
+              ],
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "SchedulerRoleForTarget5e199aDefaultPolicy03E54181",
+        "Roles": [
+          {
+            "Ref": "SchedulerRoleForTarget5e199aC64153C1",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
     },
     "assetresponseheaderspolicyAF0CDE79": {
       "Properties": {

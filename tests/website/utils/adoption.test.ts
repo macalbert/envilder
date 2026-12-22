@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fetchPublishedStats } from '../../../src/website/src/utils/adoption';
+import {
+  displayCount,
+  fetchPublishedStats,
+} from '../../../src/website/src/utils/adoption';
 
 const jsonResponse = (body: unknown, ok = true) =>
   ({ ok, json: async () => body }) as Response;
@@ -37,5 +40,29 @@ describe('fetchPublishedStats', () => {
 
     // Assert
     expect(actual).toEqual({});
+  });
+});
+
+describe('displayCount', () => {
+  it('Should_ShowCompactNumber_When_CountIsKnown', () => {
+    // Act
+    const actual = displayCount(4802, 'en');
+
+    // Assert
+    expect(actual).toBe('4.8K');
+  });
+
+  it.each([
+    ['Missing', undefined],
+    ['Null', null],
+    ['Zero', 0],
+    ['Negative', -1],
+    ['Text', '139'],
+  ])('Should_ShowNothing_When_CountIs%s', (_case, value) => {
+    // Act
+    const actual = displayCount(value, 'en');
+
+    // Assert
+    expect(actual).toBe('');
   });
 });

@@ -18,8 +18,6 @@ import {
 	ViewerProtocolPolicy,
 } from "aws-cdk-lib/aws-cloudfront";
 import { S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
-import { Rule, Schedule } from "aws-cdk-lib/aws-events";
-import { LambdaFunction as LambdaTarget } from "aws-cdk-lib/aws-events-targets";
 import {
 	Architecture,
 	Code,
@@ -37,6 +35,8 @@ import {
 	HttpMethods,
 } from "aws-cdk-lib/aws-s3";
 import { BucketDeployment, Source } from "aws-cdk-lib/aws-s3-deployment";
+import { Schedule, ScheduleExpression } from "aws-cdk-lib/aws-scheduler";
+import { LambdaInvoke } from "aws-cdk-lib/aws-scheduler-targets";
 import type { Construct } from "constructs";
 import {
 	CustomStack,
@@ -338,10 +338,12 @@ export class StaticWebsiteStack extends CustomStack {
 		});
 		bucket.grantPut(adoptionStats, ADOPTION_STATS_KEY);
 
-		new Rule(this, "AdoptionStatsSchedule", {
+		new Schedule(this, "AdoptionStatsSchedule", {
+			// The deploy role may only manage schedules that start with the stack name
+			scheduleName: `${this.stackName}-AdoptionStats`,
 			description: "Refreshes the home page adoption numbers once a day",
-			schedule: Schedule.rate(Duration.days(1)),
-			targets: [new LambdaTarget(adoptionStats, { retryAttempts: 2 })],
+			schedule: ScheduleExpression.rate(Duration.days(1)),
+			target: new LambdaInvoke(adoptionStats, { retryAttempts: 2 }),
 		});
 	}
 }
