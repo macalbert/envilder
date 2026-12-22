@@ -47,6 +47,10 @@ import {
 /** The website reads it as /data/adoption.json. */
 const ADOPTION_STATS_KEY = "data/adoption.json";
 
+/** Fixed name of the function and its schedule: the deploy policies allow only it. */
+export const adoptionStatsName = (stackName: string): string =>
+	`${stackName}-AdoptionStats`;
+
 export interface StaticWebsiteStackProps extends CustomStackProps {
 	domains: DomainConfig[];
 	distFolderPath: string;
@@ -322,6 +326,7 @@ export class StaticWebsiteStack extends CustomStack {
 	/** Private Lambda (no URL): only its daily schedule can invoke it. */
 	private addDailyAdoptionStats(bucket: Bucket, codePath: string): void {
 		const adoptionStats = new BackendFunction(this, "AdoptionStats", {
+			functionName: adoptionStatsName(this.stackName),
 			description: "Refreshes the adoption numbers shown on the home page",
 			code: Code.fromAsset(codePath),
 			handler: "bootstrap",
@@ -339,8 +344,7 @@ export class StaticWebsiteStack extends CustomStack {
 		bucket.grantPut(adoptionStats, ADOPTION_STATS_KEY);
 
 		new Schedule(this, "AdoptionStatsSchedule", {
-			// The deploy role may only manage schedules that start with the stack name
-			scheduleName: `${this.stackName}-AdoptionStats`,
+			scheduleName: adoptionStatsName(this.stackName),
 			description: "Refreshes the home page adoption numbers once a day",
 			schedule: ScheduleExpression.rate(Duration.days(1)),
 			target: new LambdaInvoke(adoptionStats, { retryAttempts: 2 }),

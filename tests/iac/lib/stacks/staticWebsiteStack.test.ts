@@ -209,6 +209,7 @@ describe("Static website Stack", () => {
 		).toMatchObject({
 			Properties: {
 				Architectures: ["arm64"],
+				FunctionName: `${sut.stackName}-AdoptionStats`,
 				Handler: "bootstrap",
 				Runtime: "provided.al2023",
 				Environment: {

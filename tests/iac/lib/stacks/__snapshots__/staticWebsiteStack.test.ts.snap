@@ -64,6 +64,7 @@ exports[`Static website Stack > Should_CreateWebsite_When_StackIsCalled > static
             "STATS_OBJECT_KEY": "data/adoption.json",
           },
         },
+        "FunctionName": "test-web-app-AdoptionStats",
         "Handler": "bootstrap",
         "LoggingConfig": {
           "LogFormat": "JSON",

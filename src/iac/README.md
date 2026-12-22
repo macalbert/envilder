@@ -120,8 +120,8 @@ own, with the `envweb` qualifier. Its CloudFormation execution role gets the
 `AdministratorAccess`, so a website deploy can only change:
 
 - the website buckets, CloudFront resources and the hosted zone records;
-- Lambda functions, EventBridge schedules and roles whose names start with the
-  website stack names.
+- Lambda functions and roles whose names start with the website stack names;
+- the `<stack>-AdoptionStats` EventBridge schedule.
 
 CloudFront distributions, origin access identities and controls, and response
 headers policies support no tag conditions, so the policy names the deployed

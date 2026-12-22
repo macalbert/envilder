@@ -82,7 +82,7 @@ const docsDropdown = docsNavGroups.map((group) => ({
           data-analytics-event="click_github"
           data-analytics-placement="navigation-star"
         >
-          <span aria-hidden="true">★</span> <span data-star-count>{starText}</span>
+          <span aria-hidden="true">★</span> <span data-star-fallback={t.nav.starFallback}>{starText}</span>
         </a>
         <a
           href="https://github.com/sponsors/macalbert"
@@ -386,18 +386,18 @@ const docsDropdown = docsNavGroups.map((group) => ({
 <script>
   import { displayCount, getCurrentStats } from '../utils/adoption';
 
-  // The build-time count stays when today's is unknown
   async function refreshStarCount(): Promise<void> {
-    const stars = displayCount(
-      (await getCurrentStats())?.githubStars,
-      document.documentElement.lang,
-    );
+    const stats = await getCurrentStats();
     const link = document.querySelector<HTMLAnchorElement>('.nav-star');
-    const count = link?.querySelector('[data-star-count]');
-    if (link && count && stars) {
-      count.textContent = stars;
-      link.setAttribute('aria-label', `${link.title} (${stars})`);
+    const count = link?.querySelector<HTMLElement>('[data-star-fallback]');
+    // The build-time count stays when the file cannot be read
+    if (!stats || !link || !count) {
+      return;
     }
+
+    const stars = displayCount(stats.githubStars, document.documentElement.lang);
+    count.textContent = stars || (count.dataset.starFallback ?? '');
+    link.setAttribute('aria-label', stars ? `${link.title} (${stars})` : link.title);
   }
 
   refreshStarCount();

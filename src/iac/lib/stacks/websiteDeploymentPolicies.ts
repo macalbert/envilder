@@ -1,6 +1,7 @@
 import { Stack } from "aws-cdk-lib";
 import { Effect, ManagedPolicy, PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
+import { adoptionStatsName } from "./staticWebsiteStack";
 
 export interface WebsiteDeploymentConfig {
 	/** CDK bootstrap qualifier reserved for the website stacks. */
@@ -126,10 +127,13 @@ export class WebsiteDeploymentPolicies extends Construct {
 					resources: distributionArns,
 				}),
 				new PolicyStatement({
-					sid: "InvokeStackFunctions",
+					sid: "InvokeAdoptionStats",
 					effect: Effect.ALLOW,
 					actions: ["lambda:InvokeFunction"],
-					resources: stackFunctionArns,
+					resources: config.stackNames.map(
+						(name) =>
+							`arn:aws:lambda:${region}:${account}:function:${adoptionStatsName(name)}`,
+					),
 				}),
 				new PolicyStatement({
 					sid: "WriteFunctionLogs",
@@ -247,7 +251,7 @@ export class WebsiteDeploymentPolicies extends Construct {
 			}),
 			// Schedules, unlike EventBridge rules, cannot subscribe to events.
 			new PolicyStatement({
-				sid: "ManageStackSchedules",
+				sid: "ManageAdoptionStatsSchedule",
 				effect: Effect.ALLOW,
 				actions: [
 					"scheduler:CreateSchedule",
@@ -256,7 +260,8 @@ export class WebsiteDeploymentPolicies extends Construct {
 					"scheduler:UpdateSchedule",
 				],
 				resources: config.stackNames.map(
-					(name) => `arn:aws:scheduler:${region}:${account}:schedule/default/${name}-*`,
+					(name) =>
+						`arn:aws:scheduler:${region}:${account}:schedule/default/${adoptionStatsName(name)}`,
 				),
 			}),
 			new PolicyStatement({

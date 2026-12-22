@@ -189,14 +189,14 @@ describe("GitHub OIDC roles Stack", () => {
 					Resource: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:envilder-Website-*`,
 				}),
 				expect.objectContaining({
-					Sid: "ManageStackSchedules",
+					Sid: "ManageAdoptionStatsSchedule",
 					Action: [
 						"scheduler:CreateSchedule",
 						"scheduler:DeleteSchedule",
 						"scheduler:GetSchedule",
 						"scheduler:UpdateSchedule",
 					],
-					Resource: `arn:aws:scheduler:${REGION}:${ACCOUNT}:schedule/default/envilder-Website-*`,
+					Resource: `arn:aws:scheduler:${REGION}:${ACCOUNT}:schedule/default/envilder-Website-AdoptionStats`,
 				}),
 			]),
 		);
@@ -372,7 +372,7 @@ describe("GitHub OIDC roles Stack", () => {
 		}
 	});
 
-	test("Should_OnlyInvokeStackFunctions_When_LambdaBoundaryIsCreated", () => {
+	test("Should_OnlyInvokeAdoptionStats_When_LambdaBoundaryIsCreated", () => {
 		// Arrange
 		const sut = createGitHubOidcRolesStack();
 
@@ -384,10 +384,10 @@ describe("GitHub OIDC roles Stack", () => {
 
 		// Assert
 		expect(actual).toContainEqual({
-			Sid: "InvokeStackFunctions",
+			Sid: "InvokeAdoptionStats",
 			Effect: "Allow",
 			Action: "lambda:InvokeFunction",
-			Resource: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:envilder-Website-*`,
+			Resource: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:envilder-Website-AdoptionStats`,
 		});
 	});
 
