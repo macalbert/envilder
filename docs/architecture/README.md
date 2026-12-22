@@ -162,7 +162,7 @@ src/sdks/python/envilder/
 <summary>Steps in text: pull with AWS SSM</summary>
 
 1. The user runs `envilder --map=map.json --envfile=.env`.
-2. The CLI or GitHub Action calls `handleCommand(command)` on `DispatchActionCommandHandler`.
+2. The CLI, or the GitHub Action when `env-file` is set, calls `handleCommand(command)` on `DispatchActionCommandHandler`.
 3. The dispatcher calls `handle(PullSecretsToEnvCommand)` on `PullSecretsToEnvCommandHandler`.
 4. The handler calls `getMapping(map.json)` on `FileVariableStore` and receives `{"DB_URL": "/app/db-url"}`.
 5. The handler calls `getEnvironment(.env)` on `FileVariableStore` and receives the existing variables.
@@ -183,7 +183,7 @@ src/sdks/python/envilder/
 <summary>Steps in text: pull with Azure Key Vault</summary>
 
 1. The user runs `envilder --map=map.json --envfile=.env`.
-2. The CLI or GitHub Action calls `handleCommand(command)` on `DispatchActionCommandHandler`.
+2. The CLI, or the GitHub Action when `env-file` is set, calls `handleCommand(command)` on `DispatchActionCommandHandler`.
 3. The dispatcher calls `handle(PullSecretsToEnvCommand)` on `PullSecretsToEnvCommandHandler`.
 4. The handler calls `getMapping(map.json)` on `FileVariableStore` and receives `{"DB_URL": "app-db-url"}`.
 5. The handler calls `getEnvironment(.env)` on `FileVariableStore` and receives the existing variables.
@@ -201,19 +201,20 @@ src/sdks/python/envilder/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagrams/push-aws-dark.svg">
-  <img src="../diagrams/push-aws-light.svg" alt="The user runs envilder --push. The CLI or GitHub Action dispatches to PushEnvToSecretsCommandHandler, which reads the mapping and the .env, writes each mapped secret to AWS SSM and reports success.">
+  <img src="../diagrams/push-aws-light.svg" alt="The user runs envilder --push. The CLI dispatches to PushEnvToSecretsCommandHandler, which reads the mapping and the .env, writes each unique secret to AWS SSM and reports success.">
 </picture>
 
 <details>
 <summary>Steps in text: push with AWS SSM</summary>
 
 1. The user runs `envilder --push --map=map.json --envfile=.env`.
-2. The CLI or GitHub Action calls `handleCommand(command)` on `DispatchActionCommandHandler`.
+2. The CLI calls `handleCommand(command)` on `DispatchActionCommandHandler`.
 3. The dispatcher calls `handle(PushEnvToSecretsCommand)` on `PushEnvToSecretsCommandHandler`.
 4. The handler calls `getMapping(map.json)` on `FileVariableStore` and receives `{"DB_URL": "/app/db-url"}`.
 5. The handler calls `getEnvironment(.env)` on `FileVariableStore` and receives `{"DB_URL": "postgresql://..."}`.
-6. For each mapping, the handler calls `setSecret("/app/db-url", "postgresql://...")` on `AwsSsmSecretProvider`, which sends `PutParameter(Name="/app/db-url", Value="...", Type="SecureString")` to AWS SSM.
-7. Success returns through the dispatcher and the CLI, and the user sees that the secrets were pushed.
+6. The handler skips mappings whose variable is not in `.env`, and stops with an error if two mappings give different values to the same secret.
+7. For each remaining unique secret, the handler calls `setSecret("/app/db-url", "postgresql://...")` on `AwsSsmSecretProvider`, which sends `PutParameter(Name="/app/db-url", Value="...", Type="SecureString", Overwrite=true)` to AWS SSM.
+8. Success returns through the dispatcher and the CLI, and the user sees that the secrets were pushed.
 
 </details>
 
@@ -221,19 +222,20 @@ src/sdks/python/envilder/
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../diagrams/push-azure-dark.svg">
-  <img src="../diagrams/push-azure-light.svg" alt="The user runs envilder --push. The CLI or GitHub Action dispatches to PushEnvToSecretsCommandHandler, which reads the mapping and the .env, writes each mapped secret to Azure Key Vault and reports success.">
+  <img src="../diagrams/push-azure-light.svg" alt="The user runs envilder --push. The CLI dispatches to PushEnvToSecretsCommandHandler, which reads the mapping and the .env, writes each unique secret to Azure Key Vault and reports success.">
 </picture>
 
 <details>
 <summary>Steps in text: push with Azure Key Vault</summary>
 
 1. The user runs `envilder --push --map=map.json --envfile=.env`.
-2. The CLI or GitHub Action calls `handleCommand(command)` on `DispatchActionCommandHandler`.
+2. The CLI calls `handleCommand(command)` on `DispatchActionCommandHandler`.
 3. The dispatcher calls `handle(PushEnvToSecretsCommand)` on `PushEnvToSecretsCommandHandler`.
 4. The handler calls `getMapping(map.json)` on `FileVariableStore` and receives `{"DB_URL": "app-db-url"}`.
 5. The handler calls `getEnvironment(.env)` on `FileVariableStore` and receives `{"DB_URL": "postgresql://..."}`.
-6. For each mapping, the handler calls `setSecret("app-db-url", "postgresql://...")` on `AzureKeyVaultSecretProvider`, which sends `SecretClient.setSecret("app-db-url", "postgresql://...")` to Azure Key Vault.
-7. Success returns through the dispatcher and the CLI, and the user sees that the secrets were pushed.
+6. The handler skips mappings whose variable is not in `.env`, and stops with an error if two mappings give different values to the same secret.
+7. For each remaining unique secret, the handler calls `setSecret("app-db-url", "postgresql://...")` on `AzureKeyVaultSecretProvider`, which sends `SecretClient.setSecret("app-db-url", "postgresql://...")` to Azure Key Vault.
+8. Success returns through the dispatcher and the CLI, and the user sees that the secrets were pushed.
 
 </details>
 

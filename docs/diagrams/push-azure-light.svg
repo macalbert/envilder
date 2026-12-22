@@ -553,8 +553,8 @@ svg .flow{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:4 16;
 
         <!-- Segment Labels -->
         <g data-graph-role="segment-label" data-segment-id="0">
-          <rect x="56" y="398" width="128.4" height="18" rx="3" class="c-mask"/>
-          <text x="62" y="411" class="t-muted" font-size="9" font-weight="600">Loop: for each mapping</text>
+          <rect x="56" y="398" width="159.6" height="18" rx="3" class="c-mask"/>
+          <text x="62" y="411" class="t-muted" font-size="9" font-weight="600">Loop: for each unique secret</text>
         </g>
 
         <!-- Participants -->
@@ -568,8 +568,8 @@ svg .flow{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:4 16;
           <text data-node-label="" x="117.5" y="106" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">User</text>
         </g>
 
-        <g id="node-cli" data-node-id="cli" data-node-label="CLI/GHA" tabindex="0" role="button" aria-label="Focus CLI/GHA, Sequence participant" aria-pressed="false" data-node-kind="frontend" data-node-context="Sequence participant" data-node-card="">
-          <title>CLI/GHA · Sequence participant</title>
+        <g id="node-cli" data-node-id="cli" data-node-label="CLI" tabindex="0" role="button" aria-label="Focus CLI, Sequence participant" aria-pressed="false" data-node-kind="frontend" data-node-context="Sequence participant" data-node-card="">
+          <title>CLI · Sequence participant</title>
           <rect x="204.33333333333337" y="72" width="111" height="60" rx="8" class="c-mask"/>
           <rect x="204.33333333333337" y="72" width="111" height="60" rx="8" class="c-frontend" data-animate="node" style="--step:1" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="frontend" class="semantic-sigil s-frontend" transform="translate(211.33 79) scale(0.5)"><rect class="sigil-badge" x="-4" y="-4" width="24" height="24" rx="6.5"/>
@@ -578,7 +578,7 @@ svg .flow{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:4 16;
             <circle cx="4.1" cy="4.8" r=".7" class="sigil-fill"/>
             <circle cx="6.3" cy="4.8" r=".7" class="sigil-fill"/>
           </g>
-          <text data-node-label="" x="259.83333333333337" y="106" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CLI/GHA</text>
+          <text data-node-label="" x="259.83333333333337" y="106" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">CLI</text>
         </g>
 
         <g id="node-dis" data-node-id="dis" data-node-label="DispatchAction" tabindex="0" role="button" aria-label="Focus DispatchAction, CommandHandler, Sequence participant" aria-pressed="false" data-node-kind="backend" data-node-sublabel="CommandHandler" data-node-context="Sequence participant" data-node-card="">
