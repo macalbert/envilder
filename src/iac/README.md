@@ -47,6 +47,17 @@ cdk diff
 cdk deploy
 ```
 
+## Daily Adoption Numbers
+
+The home page shows GitHub stars and last-month downloads. A private Lambda
+(no function URL; only its daily EventBridge rule can invoke it) reads the
+public registry APIs and writes `data/adoption.json` to the website bucket.
+The page renders the build-time numbers and replaces them with that file. The
+site deployment excludes the file, so a deploy never deletes it.
+
+If some sources fail, their numbers are left out and the page keeps the
+build-time ones. If all fail, the Lambda throws and the previous file stays.
+
 ## GitHub Actions Roles
 
 `GitHubOidcRolesStack` (`macalbert-envilder-githuboidcroles-production-stack`)
@@ -75,7 +86,8 @@ own, with the `envweb` qualifier. Its CloudFormation execution role gets the
 `AdministratorAccess`, so a website deploy can only change:
 
 - the website buckets, CloudFront resources and the hosted zone records;
-- Lambda functions and roles whose names start with the website stack names.
+- Lambda functions, EventBridge rules and roles whose names start with the
+  website stack names.
 
 CloudFront distributions, origin access identities and controls, and response
 headers policies support no tag conditions, so the policy names the deployed

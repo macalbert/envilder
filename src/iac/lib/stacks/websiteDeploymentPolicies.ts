@@ -248,6 +248,14 @@ export class WebsiteDeploymentPolicies extends Construct {
 				),
 			}),
 			new PolicyStatement({
+				sid: "ManageStackSchedules",
+				effect: Effect.ALLOW,
+				actions: ["events:*"],
+				resources: config.stackNames.map(
+					(name) => `arn:aws:events:${region}:${account}:rule/${name}-*`,
+				),
+			}),
+			new PolicyStatement({
 				sid: "ManageDeploymentLayers",
 				effect: Effect.ALLOW,
 				actions: ["lambda:*"],

@@ -92,7 +92,7 @@ export const en: Translations = {
     stars: 'GitHub stars',
     npmMonthly: 'npm downloads last month',
     pypiMonthly: 'PyPI downloads last month',
-    nugetTotal: 'NuGet downloads',
+    nugetMonthly: 'NuGet downloads last month',
     openssfBadge: 'OpenSSF Best Practices badge',
     openssfLevel: 'passing',
     openssfLabel: 'OpenSSF Best Practices',

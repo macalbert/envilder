@@ -10,32 +10,34 @@ const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
 const stats = await getAdoptionStats();
 
-// Only numbers the registries actually returned at build time
+// Numbers from build time; the script below replaces them with the daily
+// ones. A number that is still unknown stays hidden.
 const proof = [
   {
+    key: 'githubStars',
     value: stats.githubStars,
     label: t.proof.stars,
     href: 'https://github.com/macalbert/envilder',
   },
   {
+    key: 'npmLastMonth',
     value: stats.npmLastMonth,
     label: t.proof.npmMonthly,
     href: 'https://www.npmjs.com/package/envilder',
   },
   {
+    key: 'pypiLastMonth',
     value: stats.pypiLastMonth,
     label: t.proof.pypiMonthly,
     href: 'https://pypi.org/project/envilder/',
   },
   {
-    value: stats.nugetTotal,
-    label: t.proof.nugetTotal,
+    key: 'nugetLastMonth',
+    value: stats.nugetLastMonth,
+    label: t.proof.nugetMonthly,
     href: 'https://www.nuget.org/packages/Envilder',
   },
-].filter(
-  (item): item is { value: number; label: string; href: string } =>
-    item.value !== null && item.value > 0,
-);
+];
 ---
 
 <section class="trust section-alt">
@@ -86,9 +88,9 @@ const proof = [
 
     <ul class="proof-list" aria-label={t.proof.ariaLabel}>
       {proof.map((item) => (
-        <li>
+        <li data-stat={item.key} hidden={!item.value}>
           <a href={item.href} target="_blank" rel="noopener noreferrer" class="proof-item">
-            <strong class="proof-value">{formatCount(item.value, lang)}</strong>
+            <strong class="proof-value">{item.value ? formatCount(item.value, lang) : ''}</strong>
             <span class="proof-label">{item.label}</span>
           </a>
         </li>
@@ -116,6 +118,30 @@ const proof = [
     </ul>
   </div>
 </section>
+
+<script>
+  import { ADOPTION_STATS_PATH, formatCount } from '../utils/adoption';
+
+  async function refreshStats(): Promise<void> {
+    const response = await fetch(ADOPTION_STATS_PATH);
+    if (!response.ok) {
+      return;
+    }
+    const stats = (await response.json()) as Record<string, unknown>;
+
+    for (const item of document.querySelectorAll<HTMLElement>('[data-stat]')) {
+      const value = stats[item.dataset.stat ?? ''];
+      const target = item.querySelector('.proof-value');
+      if (target && typeof value === 'number' && value > 0) {
+        target.textContent = formatCount(value, document.documentElement.lang);
+        item.hidden = false;
+      }
+    }
+  }
+
+  // The build-time numbers stay on any failure
+  refreshStats().catch(() => {});
+</script>
 
 <style>
   .trust {

@@ -188,6 +188,11 @@ describe("GitHub OIDC roles Stack", () => {
 					Action: "lambda:*",
 					Resource: `arn:aws:lambda:${REGION}:${ACCOUNT}:function:envilder-Website-*`,
 				}),
+				expect.objectContaining({
+					Sid: "ManageStackSchedules",
+					Action: "events:*",
+					Resource: `arn:aws:events:${REGION}:${ACCOUNT}:rule/envilder-Website-*`,
+				}),
 			]),
 		);
 	});

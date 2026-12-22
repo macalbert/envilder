@@ -184,6 +184,72 @@ describe("Static website Stack", () => {
 		});
 	});
 
+	test("Should_RefreshAdoptionStatsDaily_When_WebsiteIsCreated", () => {
+		// Arrange
+		const sut = new StaticWebsiteStack(
+			new App(),
+			createStaticWebsiteStackProps(),
+		);
+		const functionId = new Capture();
+
+		// Act
+		const actual = Template.fromStack(sut);
+
+		// Assert
+		actual.hasResourceProperties("AWS::Events::Rule", {
+			ScheduleExpression: "rate(1 day)",
+			State: "ENABLED",
+			Targets: [
+				Match.objectLike({ Arn: { "Fn::GetAtt": [functionId, "Arn"] } }),
+			],
+		});
+		expect(
+			actual.findResources("AWS::Lambda::Function")[functionId.asString()],
+		).toMatchObject({
+			Properties: {
+				Environment: {
+					Variables: { STATS_OBJECT_KEY: "data/adoption.json" },
+				},
+			},
+		});
+	}, 30_000);
+
+	test("Should_KeepStatsLambdaPrivate_When_WebsiteIsCreated", () => {
+		// Arrange
+		const sut = new StaticWebsiteStack(
+			new App(),
+			createStaticWebsiteStackProps(),
+		);
+
+		// Act
+		const actual = Template.fromStack(sut);
+
+		// Assert
+		actual.resourceCountIs("AWS::Lambda::Url", 0);
+		actual.resourceCountIs("AWS::Lambda::Permission", 1);
+		actual.hasResourceProperties("AWS::Lambda::Permission", {
+			Action: "lambda:InvokeFunction",
+			Principal: "events.amazonaws.com",
+			SourceArn: Match.anyValue(),
+		});
+	}, 30_000);
+
+	test("Should_KeepPublishedStats_When_WebsiteIsRedeployed", () => {
+		// Arrange
+		const sut = new StaticWebsiteStack(
+			new App(),
+			createStaticWebsiteStackProps(),
+		);
+
+		// Act
+		const actual = Template.fromStack(sut);
+
+		// Assert
+		actual.hasResourceProperties("Custom::CDKBucketDeployment", {
+			Exclude: ["data/adoption.json"],
+		});
+	}, 30_000);
+
 	// biome-ignore lint/suspicious/noExplicitAny: CDK template is untyped
 	function normalizeStaticWebsiteTemplate(template: Record<string, any>): void {
 		for (const key in template.Resources) {

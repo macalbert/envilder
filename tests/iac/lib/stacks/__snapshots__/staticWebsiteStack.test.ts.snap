@@ -43,6 +43,195 @@ exports[`Static website Stack > Should_CreateWebsite_When_StackIsCalled > static
     },
   },
   "Resources": {
+    "AdoptionStats1623D317": {
+      "DependsOn": [
+        "AdoptionStatsServiceRoleDefaultPolicyAA110062",
+        "AdoptionStatsServiceRoleB4E7F4F6",
+      ],
+      "Properties": {
+        "Architectures": [
+          "arm64",
+        ],
+        "Code": {
+          "S3Bucket": "cdk-hnb659fds-assets-account-eu-west-1",
+        },
+        "Description": "Refreshes the adoption numbers shown on the home page",
+        "Environment": {
+          "Variables": {
+            "STATS_BUCKET_NAME": {
+              "Ref": "staticwebsitebucket7EF1E06C",
+            },
+            "STATS_OBJECT_KEY": "data/adoption.json",
+          },
+        },
+        "Handler": "index.handler",
+        "MemorySize": 256,
+        "Role": {
+          "Fn::GetAtt": [
+            "AdoptionStatsServiceRoleB4E7F4F6",
+            "Arn",
+          ],
+        },
+        "Runtime": "nodejs24.x",
+        "Tags": [
+          {
+            "Key": "Environment",
+            "Value": "Development",
+          },
+          {
+            "Key": "Project",
+            "Value": "test-website",
+          },
+          {
+            "Key": "StackId",
+            "Value": "macalbert-test-website-websitetest-development-stack",
+          },
+        ],
+        "Timeout": 30,
+      },
+      "Type": "AWS::Lambda::Function",
+    },
+    "AdoptionStatsSchedule9DFDB1CE": {
+      "Properties": {
+        "Description": "Refreshes the home page adoption numbers once a day",
+        "ScheduleExpression": "rate(1 day)",
+        "State": "ENABLED",
+        "Tags": [
+          {
+            "Key": "Environment",
+            "Value": "Development",
+          },
+          {
+            "Key": "Project",
+            "Value": "test-website",
+          },
+          {
+            "Key": "StackId",
+            "Value": "macalbert-test-website-websitetest-development-stack",
+          },
+        ],
+        "Targets": [
+          {
+            "Arn": {
+              "Fn::GetAtt": [
+                "AdoptionStats1623D317",
+                "Arn",
+              ],
+            },
+            "Id": "Target0",
+            "RetryPolicy": {
+              "MaximumRetryAttempts": 2,
+            },
+          },
+        ],
+      },
+      "Type": "AWS::Events::Rule",
+    },
+    "AdoptionStatsScheduleAllowEventRulestaticWebsiteStackTestmacalberttestwebsitewebsitetestdevelopmentstackAdoptionStats3F981832098F3704": {
+      "Properties": {
+        "Action": "lambda:InvokeFunction",
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "AdoptionStats1623D317",
+            "Arn",
+          ],
+        },
+        "Principal": "events.amazonaws.com",
+        "SourceArn": {
+          "Fn::GetAtt": [
+            "AdoptionStatsSchedule9DFDB1CE",
+            "Arn",
+          ],
+        },
+      },
+      "Type": "AWS::Lambda::Permission",
+    },
+    "AdoptionStatsServiceRoleB4E7F4F6": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "lambda.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "ManagedPolicyArns": [
+          {
+            "Fn::Join": [
+              "",
+              [
+                "arn:",
+                {
+                  "Ref": "AWS::Partition",
+                },
+                ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+            ],
+          },
+        ],
+        "Tags": [
+          {
+            "Key": "Environment",
+            "Value": "Development",
+          },
+          {
+            "Key": "Project",
+            "Value": "test-website",
+          },
+          {
+            "Key": "StackId",
+            "Value": "macalbert-test-website-websitetest-development-stack",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "AdoptionStatsServiceRoleDefaultPolicyAA110062": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": [
+                "s3:PutObject",
+                "s3:PutObjectLegalHold",
+                "s3:PutObjectRetention",
+                "s3:PutObjectTagging",
+                "s3:PutObjectVersionTagging",
+                "s3:Abort*",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::Join": [
+                  "",
+                  [
+                    {
+                      "Fn::GetAtt": [
+                        "staticwebsitebucket7EF1E06C",
+                        "Arn",
+                      ],
+                    },
+                    "/data/adoption.json",
+                  ],
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "AdoptionStatsServiceRoleDefaultPolicyAA110062",
+        "Roles": [
+          {
+            "Ref": "AdoptionStatsServiceRoleB4E7F4F6",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
     "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C81C01536": {
       "DependsOn": [
         "CustomCDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756CServiceRoleDefaultPolicy88902FDF",
@@ -377,6 +566,9 @@ exports[`Static website Stack > Should_CreateWebsite_When_StackIsCalled > static
         },
         "DistributionPaths": [
           "/*",
+        ],
+        "Exclude": [
+          "data/adoption.json",
         ],
         "OutputObjectKeys": true,
         "Prune": true,
