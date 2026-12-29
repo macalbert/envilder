@@ -18,7 +18,7 @@
     {
       "id": "cli",
       "type": "frontend",
-      "label": "CLI/GHA"
+      "label": "CLI"
     },
     {
       "id": "dis",
@@ -53,7 +53,7 @@
     {
       "from": 420,
       "to": 610,
-      "label": "Loop: for each mapping"
+      "label": "Loop: for each unique secret"
     }
   ],
   "messages": [
