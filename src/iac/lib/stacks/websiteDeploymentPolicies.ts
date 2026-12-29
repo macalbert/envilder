@@ -1,6 +1,7 @@
 import { Stack } from "aws-cdk-lib";
 import { Effect, ManagedPolicy, PolicyStatement } from "aws-cdk-lib/aws-iam";
 import { Construct } from "constructs";
+import { adoptionStatsName } from "./staticWebsiteStack";
 
 export interface WebsiteDeploymentConfig {
 	/** CDK bootstrap qualifier reserved for the website stacks. */
@@ -88,6 +89,9 @@ export class WebsiteDeploymentPolicies extends Construct {
 		const stackRoleArns = config.stackNames.map(
 			(name) => `arn:aws:iam::${account}:role/${name}-*`,
 		);
+		const stackFunctionArns = config.stackNames.map(
+			(name) => `arn:aws:lambda:${region}:${account}:function:${name}-*`,
+		);
 
 		this.lambdaBoundary = new ManagedPolicy(this, "LambdaBoundary", {
 			managedPolicyName: config.lambdaBoundaryName,
@@ -123,6 +127,15 @@ export class WebsiteDeploymentPolicies extends Construct {
 					resources: distributionArns,
 				}),
 				new PolicyStatement({
+					sid: "InvokeAdoptionStats",
+					effect: Effect.ALLOW,
+					actions: ["lambda:InvokeFunction"],
+					resources: config.stackNames.map(
+						(name) =>
+							`arn:aws:lambda:${region}:${account}:function:${adoptionStatsName(name)}`,
+					),
+				}),
+				new PolicyStatement({
 					sid: "WriteFunctionLogs",
 					effect: Effect.ALLOW,
 					actions: [
@@ -143,15 +156,6 @@ export class WebsiteDeploymentPolicies extends Construct {
 				effect: Effect.ALLOW,
 				actions: ["s3:*"],
 				resources: bucketArns,
-			}),
-			new PolicyStatement({
-				sid: "ReadDeploymentAssets",
-				effect: Effect.ALLOW,
-				actions: ["s3:GetBucketLocation", "s3:GetObject", "s3:ListBucket"],
-				resources: [
-					`arn:aws:s3:::${assetsBucket}`,
-					`arn:aws:s3:::${assetsBucket}/*`,
-				],
 			}),
 			// CloudFormation resolves the BootstrapVersion SSM parameter with the
 			// execution role.
@@ -243,8 +247,21 @@ export class WebsiteDeploymentPolicies extends Construct {
 				sid: "ManageStackFunctions",
 				effect: Effect.ALLOW,
 				actions: ["lambda:*"],
+				resources: stackFunctionArns,
+			}),
+			// Schedules, unlike EventBridge rules, cannot subscribe to events.
+			new PolicyStatement({
+				sid: "ManageAdoptionStatsSchedule",
+				effect: Effect.ALLOW,
+				actions: [
+					"scheduler:CreateSchedule",
+					"scheduler:DeleteSchedule",
+					"scheduler:GetSchedule",
+					"scheduler:UpdateSchedule",
+				],
 				resources: config.stackNames.map(
-					(name) => `arn:aws:lambda:${region}:${account}:function:${name}-*`,
+					(name) =>
+						`arn:aws:scheduler:${region}:${account}:schedule/default/${adoptionStatsName(name)}`,
 				),
 			}),
 			new PolicyStatement({
@@ -287,12 +304,17 @@ export class WebsiteDeploymentPolicies extends Construct {
 				resources: stackRoleArns,
 			}),
 			new PolicyStatement({
-				sid: "PassStackRolesToLambda",
+				sid: "PassStackRoles",
 				effect: Effect.ALLOW,
 				actions: ["iam:PassRole"],
 				resources: stackRoleArns,
 				conditions: {
-					StringEquals: { "iam:PassedToService": "lambda.amazonaws.com" },
+					StringEquals: {
+						"iam:PassedToService": [
+							"lambda.amazonaws.com",
+							"scheduler.amazonaws.com",
+						],
+					},
 				},
 			}),
 		];
@@ -300,7 +322,19 @@ export class WebsiteDeploymentPolicies extends Construct {
 		this.executionPolicy = new ManagedPolicy(this, "ExecutionPolicy", {
 			managedPolicyName: config.executionPolicyName,
 			description: `CloudFormation execution policy of the ${config.qualifier} CDK bootstrap: website resources only`,
-			statements: executionStatements(),
+			statements: [
+				...executionStatements(),
+				// The bootstrap boundary covers this one with UseStagingBucket.
+				new PolicyStatement({
+					sid: "ReadDeploymentAssets",
+					effect: Effect.ALLOW,
+					actions: ["s3:GetBucketLocation", "s3:GetObject", "s3:ListBucket"],
+					resources: [
+						`arn:aws:s3:::${assetsBucket}`,
+						`arn:aws:s3:::${assetsBucket}/*`,
+					],
+				}),
+			],
 		});
 
 		this.bootstrapBoundary = new ManagedPolicy(this, "BootstrapBoundary", {
