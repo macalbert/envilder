@@ -135,6 +135,9 @@ const config: DeploymentConfig = {
 // Utils
 // ============================================================================
 
+/** Output of publishing the Lambda in src/lambdas/adoption-stats. */
+const ADOPTION_STATS_PUBLISH_PATH = "src/lambdas/adoption-stats/publish";
+
 function getRootPath(rootPath?: string): string {
 	return rootPath ?? path.resolve(__dirname, "../../..");
 }
@@ -337,6 +340,10 @@ export function deploy(configOverride?: DeploymentConfig): Stack[] {
 					},
 				],
 				distFolderPath,
+				adoptionStatsFolderPath: resolveFullPath(
+					rootPath,
+					ADOPTION_STATS_PUBLISH_PATH,
+				),
 				envName: effectiveConfig.environment,
 				githubRepo: effectiveConfig.repoName,
 				stackName: `${effectiveConfig.repoName}-${websiteConfig.name}`,

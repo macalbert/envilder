@@ -64,6 +64,7 @@ workflows:
         - 'pypa/gh-action-pypi-publish@release/v1'
     '.github/workflows/publish-website.yml':
         - 'actions/checkout@v7'
+        - 'actions/setup-dotnet@v6'
         - 'actions/setup-node@v7'
         - 'aws-actions/configure-aws-credentials@v6.3.2'
         - 'pnpm/action-setup@v6'
@@ -104,6 +105,7 @@ workflows:
         - 'dorny/test-reporter@v3'
     '.github/workflows/tests-website.yml':
         - 'actions/checkout@v7'
+        - 'actions/setup-dotnet@v6'
         - 'actions/setup-node@v7'
         - 'dorny/paths-filter@v4'
         - 'pnpm/action-setup@v6'

@@ -1,0 +1,3 @@
+<Project>
+  <Import Project="..\..\..\src\lambdas\adoption-stats\Directory.Build.props" />
+</Project>

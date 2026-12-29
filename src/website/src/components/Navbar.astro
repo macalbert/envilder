@@ -1,7 +1,7 @@
 ---
 import { docsArticleRoutes, docsNavGroups } from '../i18n/docs-routes';
 import { localizedPath, useTranslations } from '../i18n/utils';
-import { formatStarCount, getStarCount } from '../utils/github-stars';
+import { displayCount, getAdoptionStats } from '../utils/adoption';
 
 interface Props {
   lang?: string;
@@ -10,11 +10,12 @@ interface Props {
 const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
 
-// Null when the GitHub API is unreachable: the link then renders without a count.
-const stars = await getStarCount();
-const starText = stars === null ? t.nav.starFallback : formatStarCount(stars);
-const starLabel =
-  stars === null ? t.nav.starOnGithub : `${t.nav.starOnGithub} (${stars})`;
+// Empty when the count is unknown: the link then renders without one.
+const starCount = displayCount((await getAdoptionStats()).githubStars, lang);
+const starText = starCount || t.nav.starFallback;
+const starLabel = starCount
+  ? `${t.nav.starOnGithub} (${starCount})`
+  : t.nav.starOnGithub;
 
 const navLinks = [
   { label: t.nav.howItWorks, href: localizedPath(lang, '/#how-it-works') },
@@ -81,7 +82,7 @@ const docsDropdown = docsNavGroups.map((group) => ({
           data-analytics-event="click_github"
           data-analytics-placement="navigation-star"
         >
-          <span aria-hidden="true">★</span> {starText}
+          <span aria-hidden="true">★</span> <span data-star-fallback={t.nav.starFallback}>{starText}</span>
         </a>
         <a
           href="https://github.com/sponsors/macalbert"
@@ -383,6 +384,24 @@ const docsDropdown = docsNavGroups.map((group) => ({
 </style>
 
 <script>
+  import { displayCount, getCurrentStats } from '../utils/adoption';
+
+  async function refreshStarCount(): Promise<void> {
+    const stats = await getCurrentStats();
+    const link = document.querySelector<HTMLAnchorElement>('.nav-star');
+    const count = link?.querySelector<HTMLElement>('[data-star-fallback]');
+    // The build-time count stays when the file cannot be read
+    if (!stats || !link || !count) {
+      return;
+    }
+
+    const stars = displayCount(stats.githubStars, document.documentElement.lang);
+    count.textContent = stars || (count.dataset.starFallback ?? '');
+    link.setAttribute('aria-label', stars ? `${link.title} (${stars})` : link.title);
+  }
+
+  refreshStarCount();
+
   const toggle = document.getElementById('navToggle');
   const navbar = document.querySelector('.navbar') as HTMLElement;
   if (toggle && navbar) {

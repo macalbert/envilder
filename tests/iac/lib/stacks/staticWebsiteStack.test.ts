@@ -184,6 +184,73 @@ describe("Static website Stack", () => {
 		});
 	});
 
+	test("Should_RefreshAdoptionStatsDaily_When_WebsiteIsCreated", () => {
+		// Arrange
+		const sut = new StaticWebsiteStack(
+			new App(),
+			createStaticWebsiteStackProps(),
+		);
+		const functionId = new Capture();
+
+		// Act
+		const actual = Template.fromStack(sut);
+
+		// Assert
+		actual.hasResourceProperties("AWS::Scheduler::Schedule", {
+			Name: `${sut.stackName}-AdoptionStats`,
+			ScheduleExpression: "rate(1 day)",
+			State: "ENABLED",
+			Target: Match.objectLike({
+				Arn: { "Fn::GetAtt": [functionId, "Arn"] },
+			}),
+		});
+		expect(
+			actual.findResources("AWS::Lambda::Function")[functionId.asString()],
+		).toMatchObject({
+			Properties: {
+				Architectures: ["arm64"],
+				FunctionName: `${sut.stackName}-AdoptionStats`,
+				Handler: "bootstrap",
+				Runtime: "provided.al2023",
+				Environment: {
+					Variables: { STATS_OBJECT_KEY: "data/adoption.json" },
+				},
+			},
+		});
+	}, 30_000);
+
+	test("Should_KeepStatsLambdaPrivate_When_WebsiteIsCreated", () => {
+		// Arrange
+		const sut = new StaticWebsiteStack(
+			new App(),
+			createStaticWebsiteStackProps(),
+		);
+
+		// Act
+		const actual = Template.fromStack(sut);
+
+		// Assert
+		actual.resourceCountIs("AWS::Lambda::Url", 0);
+		actual.resourceCountIs("AWS::Lambda::Permission", 0);
+		actual.resourceCountIs("AWS::Events::Rule", 0);
+	}, 30_000);
+
+	test("Should_KeepPublishedStats_When_WebsiteIsRedeployed", () => {
+		// Arrange
+		const sut = new StaticWebsiteStack(
+			new App(),
+			createStaticWebsiteStackProps(),
+		);
+
+		// Act
+		const actual = Template.fromStack(sut);
+
+		// Assert
+		actual.hasResourceProperties("Custom::CDKBucketDeployment", {
+			Exclude: ["data/adoption.json"],
+		});
+	}, 30_000);
+
 	// biome-ignore lint/suspicious/noExplicitAny: CDK template is untyped
 	function normalizeStaticWebsiteTemplate(template: Record<string, any>): void {
 		for (const key in template.Resources) {
@@ -221,6 +288,7 @@ describe("Static website Stack", () => {
 			name: "websitetest",
 			domains: domains,
 			distFolderPath: tmpDir,
+			adoptionStatsFolderPath: tmpDir,
 			envName: AppEnvironment.Development,
 			githubRepo: "test-website",
 			stackName: "test-web-app",

@@ -18,6 +18,13 @@ import {
 	ViewerProtocolPolicy,
 } from "aws-cdk-lib/aws-cloudfront";
 import { S3BucketOrigin } from "aws-cdk-lib/aws-cloudfront-origins";
+import {
+	Architecture,
+	Code,
+	Function as BackendFunction,
+	LoggingFormat,
+	Runtime,
+} from "aws-cdk-lib/aws-lambda";
 import { ARecord, HostedZone, RecordTarget } from "aws-cdk-lib/aws-route53";
 import { CloudFrontTarget } from "aws-cdk-lib/aws-route53-targets";
 import {
@@ -28,6 +35,8 @@ import {
 	HttpMethods,
 } from "aws-cdk-lib/aws-s3";
 import { BucketDeployment, Source } from "aws-cdk-lib/aws-s3-deployment";
+import { Schedule, ScheduleExpression } from "aws-cdk-lib/aws-scheduler";
+import { LambdaInvoke } from "aws-cdk-lib/aws-scheduler-targets";
 import type { Construct } from "constructs";
 import {
 	CustomStack,
@@ -35,9 +44,18 @@ import {
 	type DomainConfig,
 } from "./customStack";
 
+/** The website reads it as /data/adoption.json. */
+const ADOPTION_STATS_KEY = "data/adoption.json";
+
+/** Fixed name of the function and its schedule: the deploy policies allow only it. */
+export const adoptionStatsName = (stackName: string): string =>
+	`${stackName}-AdoptionStats`;
+
 export interface StaticWebsiteStackProps extends CustomStackProps {
 	domains: DomainConfig[];
 	distFolderPath: string;
+	/** Published .NET Lambda that refreshes the adoption numbers. */
+	adoptionStatsFolderPath: string;
 }
 
 export class StaticWebsiteStack extends CustomStack {
@@ -251,7 +269,11 @@ export class StaticWebsiteStack extends CustomStack {
 			destinationBucket: bucketWebsite,
 			distribution,
 			distributionPaths: ["/*"],
+			// Written by the Lambda below: a deploy must not prune it
+			exclude: [ADOPTION_STATS_KEY],
 		});
+
+		this.addDailyAdoptionStats(bucketWebsite, props.adoptionStatsFolderPath);
 
 		const aliasRecords: ARecord[] = [];
 		for (const [index, domainConfig] of props.domains.entries()) {
@@ -298,6 +320,34 @@ export class StaticWebsiteStack extends CustomStack {
 			value: aliasRecords[0].domainName || allDomainNames[0],
 			description: "The DNS record name (primary)",
 			exportName: `${this.getCloudFormationRepoName()}-${props.envName}-AliasRecord`,
+		});
+	}
+
+	/** Private Lambda (no URL): only its daily schedule can invoke it. */
+	private addDailyAdoptionStats(bucket: Bucket, codePath: string): void {
+		const adoptionStats = new BackendFunction(this, "AdoptionStats", {
+			functionName: adoptionStatsName(this.stackName),
+			description: "Refreshes the adoption numbers shown on the home page",
+			code: Code.fromAsset(codePath),
+			handler: "bootstrap",
+			// Lambda has no managed .NET 11 runtime: the code brings its own
+			runtime: Runtime.PROVIDED_AL2023,
+			architecture: Architecture.ARM_64,
+			memorySize: 256,
+			timeout: Duration.seconds(30),
+			loggingFormat: LoggingFormat.JSON,
+			environment: {
+				STATS_BUCKET_NAME: bucket.bucketName,
+				STATS_OBJECT_KEY: ADOPTION_STATS_KEY,
+			},
+		});
+		bucket.grantPut(adoptionStats, ADOPTION_STATS_KEY);
+
+		new Schedule(this, "AdoptionStatsSchedule", {
+			scheduleName: adoptionStatsName(this.stackName),
+			description: "Refreshes the home page adoption numbers once a day",
+			schedule: ScheduleExpression.rate(Duration.days(1)),
+			target: new LambdaInvoke(adoptionStats, { retryAttempts: 2 }),
 		});
 	}
 }

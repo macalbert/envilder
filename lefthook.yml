@@ -21,8 +21,12 @@ pre-commit:
         pnpm docs:dates &&
         git add src/website/src/i18n/docs-dates.json
     dotnet-format:
-      glob: "**/*.{cs,csproj}"
+      glob: "{src,tests}/sdks/dotnet/**.{cs,csproj}"
       run: dotnet format src/sdks/dotnet/Envilder.sln --include {staged_files}
+      stage_fixed: true
+    dotnet-format-adoption-stats:
+      glob: "{src,tests}/lambdas/adoption-stats/**.{cs,csproj}"
+      run: dotnet format src/lambdas/adoption-stats/AdoptionStats.slnx --include {staged_files}
       stage_fixed: true
     python-format-src:
       glob: "src/sdks/python/**/*.py"

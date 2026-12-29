@@ -43,6 +43,7 @@ updates:
   directories:
   - "/src/sdks/dotnet"
   - "/tests/sdks/dotnet"
+  - "/src/lambdas/adoption-stats"
   pull-request-branch-name:
     separator: "/"
   schedule:
