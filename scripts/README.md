@@ -31,9 +31,10 @@ You can also run this command directly if you prefer.
 Checks and builds the shared Rust core (`src/envilder-core`) inside the official
 Rust image, pinned by digest and run as `linux/arm64`, because the built module
 depends on the architecture. It needs Docker and nothing else; on x64 Docker
-emulates arm64 (Docker Desktop includes it, Docker on Linux needs QEMU). Downloads and
-build output are kept in the Docker volumes `envilder-core-rustup`,
-`envilder-core-cargo` and `envilder-core-target`.
+emulates arm64 (Docker Desktop includes it, Docker on Linux needs QEMU).
+Downloads are kept in the Docker volumes `envilder-core-rustup` and
+`envilder-core-cargo`; every run compiles from scratch, so checkouts never share
+build output.
 
 ```bash
 pnpm core:check     # rustfmt, clippy and tests

@@ -96,9 +96,14 @@ pnpm dev:run                   # Run CLI via tsx (dev mode)
 
 ### Rust core
 
-The rules shared by every component live in `src/envilder-core`
-([ADR-0015](docs/adr/0015-shared-rust-core.md)). The toolchain runs in the
-official Rust image, so Docker is all you need, and only when you change it.
+The map file validation of the CLI and the GitHub Action lives in
+`src/envilder-core` ([ADR-0015](docs/adr/0015-shared-rust-core.md)). The SDKs
+still have their own copy of these rules until phase 2 of that ADR, so change
+them too when a rule changes.
+
+You need Docker only when you change the core: the toolchain runs in the
+official Rust image as `linux/arm64`. On x64, Docker Desktop emulates it, and
+Docker on Linux needs QEMU set up for arm64.
 
 ```bash
 pnpm core:check               # rustfmt, clippy and tests

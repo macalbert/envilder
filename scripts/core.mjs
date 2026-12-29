@@ -42,10 +42,10 @@ const commands = {
 };
 
 function generateModule() {
-  runInRustImage(
-    'cargo build --locked --release --target wasm32-unknown-unknown',
+  const base64 = runInRustImage(
+    `cargo build --locked --release --target wasm32-unknown-unknown && base64 -w0 ${WASM_FILE}`,
+    'pipe',
   );
-  const base64 = runInRustImage(`base64 -w0 ${WASM_FILE}`, 'pipe');
   return [
     '// Generated from src/envilder-core by `pnpm core:build`. Do not edit.',
     'export const ENVILDER_CORE_WASM_BASE64: string =',
@@ -62,10 +62,10 @@ function runInRustImage(script, stdout = 'inherit') {
       '--rm',
       `--platform=${RUST_PLATFORM}`,
       `--volume=${REPOSITORY}:/repository`,
-      // Downloads and build output stay out of the repository and are reused.
+      // Only downloads are reused. Build output stays in the container: shared
+      // between checkouts, one could read what another one compiled.
       '--volume=envilder-core-rustup:/usr/local/rustup',
       '--volume=envilder-core-cargo:/usr/local/cargo/registry',
-      '--volume=envilder-core-target:/target',
       '--env=CARGO_TARGET_DIR=/target',
       '--workdir=/repository/src/envilder-core',
       RUST_IMAGE,
