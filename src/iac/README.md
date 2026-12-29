@@ -92,6 +92,11 @@ The website deploy role gets its EventBridge permissions from
   reverse order the website deploy cannot delete the schedule, and a maintainer
   has to restore the permissions to finish the cleanup.
 
+Rolling the website back to a version without this Lambda deletes
+`data/adoption.json`, because that version does not exclude it from the deploy.
+Nothing needs restoring: after rolling forward, the next daily run writes it
+again, or invoke `<stack>-AdoptionStats` by hand to have it at once.
+
 ## GitHub Actions Roles
 
 `GitHubOidcRolesStack` (`macalbert-envilder-githuboidcroles-production-stack`)
