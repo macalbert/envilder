@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted
+Accepted. [ADR-0015](./0015-shared-rust-core.md) will end the
+duplicated logic trade-off below: in its phase 2 the SDKs call one shared core.
 
 ## Context
 

@@ -23,6 +23,7 @@ Every component of the Envilder project lives in one Git repository:
 | Component | Path | Build System |
 | --------- | ---- | ------------ |
 | CLI (TypeScript) | `src/envilder/` | pnpm (root) |
+| Shared core (Rust) | `src/envilder-core/` | Cargo, through `scripts/core.mjs` |
 | GitHub Action | `github-action/` | esbuild bundle |
 | Website (Astro) | `src/website/` | pnpm workspace |
 | IaC (CDK) | `src/iac/` | pnpm workspace |

@@ -18,6 +18,8 @@ pnpm lint               # Secretlint + Biome check + tsc --noEmit (read-only)
 pnpm format:check       # Biome format check (read-only)
 pnpm build:gha          # Bundle GitHub Action into github-action/dist/index.js
 pnpm verify:gha         # Fails if GHA bundle is stale
+pnpm core:check         # Rust core: rustfmt, clippy and tests (Docker)
+pnpm core:build         # Regenerates the WebAssembly module of the Rust core (Docker)
 ```
 
 Always run before committing: `pnpm lint && pnpm test && pnpm verify:gha`
@@ -36,6 +38,7 @@ Always run before committing: `pnpm lint && pnpm test && pnpm verify:gha`
 src/envilder/apps/cli/       CLI entry point (commander)
 src/envilder/apps/gha/       GitHub Action entry point
 src/envilder/apps/shared/    Shared DI container configuration
+src/envilder-core/           Shared rules in Rust, embedded in the CLI and GHA (ADR-0015)
 src/envilder/core/domain/    Pure business logic, ports, errors
 src/envilder/core/application/ Command/Handler use cases
 src/envilder/core/infrastructure/ Provider adapters (AWS, Azure)
@@ -51,6 +54,10 @@ e2e/                         End-to-end tests (TestContainers)
 
 - After any code change touching CLI or GHA, run `pnpm build:gha`: CI will
   reject stale bundles via `pnpm verify:gha`.
+- After changing `src/envilder-core/`, run `pnpm core:check`, `pnpm core:build`
+  and then `pnpm build:gha`, and commit the generated files: CI rebuilds the
+  module and rejects a stale one. The Rust toolchain runs in Docker, so nothing
+  else has to be installed.
 - `pnpm format` **writes** files (Biome --write). Use `pnpm format:check` for
   validation only.
 - SDKs are independent: they share the map-file format but have zero code

@@ -26,6 +26,22 @@ pnpm exec tsx scripts/pack-and-install.ts
 
 You can also run this command directly if you prefer.
 
+## `core.mjs`
+
+Checks and builds the shared Rust core (`src/envilder-core`) inside the official
+Rust image, pinned by digest. It needs Docker and nothing else. Downloads and
+build output are kept in the Docker volumes `envilder-core-rustup`,
+`envilder-core-cargo` and `envilder-core-target`.
+
+```bash
+pnpm core:check     # rustfmt, clippy and tests
+pnpm core:format    # format sources and tests
+pnpm core:build     # regenerate envilderCoreWasm.generated.ts
+pnpm core:verify    # fail when the committed module does not match the sources
+```
+
+The `rust-core` job of `tests.yml` runs `core:check` and `core:verify`.
+
 ## `release-notes.mjs`
 
 Builds the title and body of a GitHub release from the version's section in

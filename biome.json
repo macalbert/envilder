@@ -12,7 +12,8 @@
       "!!**/*.lock",
       "!!**/*-lock.*",
       "!!**/*.md",
-      "!!**/*.svg"
+      "!!**/*.svg",
+      "!**/*.generated.ts"
     ],
     "ignoreUnknown": true
   },

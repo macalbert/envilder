@@ -3,6 +3,7 @@ import { ValidateMapFileCommand } from '../../../../../src/envilder/core/applica
 import { ValidateMapFileCommandHandler } from '../../../../../src/envilder/core/application/validateMapFile/ValidateMapFileCommandHandler';
 import { EnvironmentFileError } from '../../../../../src/envilder/core/domain/errors/DomainErrors';
 import type { IVariableStore } from '../../../../../src/envilder/core/domain/ports/IVariableStore';
+import { RustMapFileValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileValidator';
 
 const MAP_PATH = 'config/envilder.json';
 const SECRET_LOOKING_VALUE = 'fake-secret-value-4Kd8Np3Xs6Vb';
@@ -23,7 +24,10 @@ describe('ValidateMapFileCommandHandler', () => {
       writeMapFileContent: vi.fn(),
       restoreMapFile: vi.fn(),
     };
-    sut = new ValidateMapFileCommandHandler(variableStore);
+    sut = new ValidateMapFileCommandHandler(
+      variableStore,
+      new RustMapFileValidator(),
+    );
   });
 
   function givenMapFile(content: string | null): void {

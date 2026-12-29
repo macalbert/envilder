@@ -38,9 +38,9 @@ import {
 } from '../../../core/domain/errors/DomainErrors.js';
 import type { MapFileConfig } from '../../../core/domain/MapFileConfig.js';
 import { resolveMapFileTarget } from '../../../core/domain/MapFileUpdate.js';
-import type { MapFileViolation } from '../../../core/domain/MapFileValidator.js';
 import { OperationMode } from '../../../core/domain/OperationMode.js';
 import type { ILogger } from '../../../core/domain/ports/ILogger.js';
+import type { MapFileViolation } from '../../../core/domain/ports/IMapFileValidator.js';
 import type { ISecretMasker } from '../../../core/domain/ports/ISecretMasker.js';
 import {
   describeSecretExistenceStatus,

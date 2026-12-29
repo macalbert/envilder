@@ -18,6 +18,9 @@ name: ⭐ Dependabot Auto-merge
 # Java SDKs yet, so no required status check would ever gate those PRs and
 # `--auto` would merge them without waiting for any test run.
 #
+# cargo is excluded too: a bump needs `pnpm core:build` and `pnpm build:gha`
+# by hand, because the module built from those crates is committed.
+#
 # Requires "Allow auto-merge" enabled in repo settings and branch protection
 # with required status checks on main, otherwise this would merge without
 # waiting for CI.
@@ -44,7 +47,8 @@ jobs:
     if: |
       github.event.pull_request.user.login == 'dependabot[bot]' &&
       !startsWith(github.event.pull_request.head.ref, 'dependabot/go_modules/') &&
-      !startsWith(github.event.pull_request.head.ref, 'dependabot/maven/')
+      !startsWith(github.event.pull_request.head.ref, 'dependabot/maven/') &&
+      !startsWith(github.event.pull_request.head.ref, 'dependabot/cargo/')
     steps:
       - name: 📋 Fetch Dependabot metadata
         id: meta

@@ -6,6 +6,7 @@ import { ValidateMapFileCommandHandler } from '../../core/application/validateMa
 import { ValidateRemoteKeysCommandHandler } from '../../core/application/validateRemoteKeys/ValidateRemoteKeysCommandHandler.js';
 import type { MapFileConfig } from '../../core/domain/MapFileConfig.js';
 import type { ILogger } from '../../core/domain/ports/ILogger.js';
+import type { IMapFileValidator } from '../../core/domain/ports/IMapFileValidator.js';
 import type { IProcessContext } from '../../core/domain/ports/IProcessContext.js';
 import type { IProcessRunner } from '../../core/domain/ports/IProcessRunner.js';
 import type { ISecretMasker } from '../../core/domain/ports/ISecretMasker.js';
@@ -13,6 +14,7 @@ import type { IVariableStore } from '../../core/domain/ports/IVariableStore.js';
 import { ConsoleLogger } from '../../core/infrastructure/logger/ConsoleLogger.js';
 import { CrossSpawnProcessRunner } from '../../core/infrastructure/process/CrossSpawnProcessRunner.js';
 import { NodeProcessContext } from '../../core/infrastructure/process/NodeProcessContext.js';
+import { RustMapFileValidator } from '../../core/infrastructure/rustCore/RustMapFileValidator.js';
 import { FileVariableStore } from '../../core/infrastructure/variableStore/FileVariableStore.js';
 import { TYPES } from '../../core/types.js';
 import {
@@ -73,6 +75,10 @@ export class Startup {
     this.container
       .bind<IVariableStore>(TYPES.IVariableStore)
       .to(FileVariableStore)
+      .inSingletonScope();
+    this.container
+      .bind<IMapFileValidator>(TYPES.IMapFileValidator)
+      .to(RustMapFileValidator)
       .inSingletonScope();
     this.container
       .bind<ValidateMapFileCommandHandler>(TYPES.ValidateMapFileCommandHandler)

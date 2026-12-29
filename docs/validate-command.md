@@ -54,7 +54,7 @@ or any provider is called.
 ### The map file (always)
 
 1. **The file parses as JSON.** A parse error is reported with the file path
-   and, when the parser gives one, the line and column. The text around the
+   and, unless the file is empty, the line and column. The text around the
    error is never quoted, because it can be a secret pasted into the file.
 2. **The document matches the map file schema**
    ([`map-file.v1.json`](https://envilder.com/schema/map-file.v1.json)):

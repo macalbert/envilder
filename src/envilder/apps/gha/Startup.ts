@@ -5,6 +5,7 @@ import { ValidateMapFileCommandHandler } from '../../core/application/validateMa
 import type { MapFileConfig } from '../../core/domain/MapFileConfig.js';
 import type { IEnvironmentExporter } from '../../core/domain/ports/IEnvironmentExporter.js';
 import type { ILogger } from '../../core/domain/ports/ILogger.js';
+import type { IMapFileValidator } from '../../core/domain/ports/IMapFileValidator.js';
 import type { IProcessContext } from '../../core/domain/ports/IProcessContext.js';
 import type { IProcessRunner } from '../../core/domain/ports/IProcessRunner.js';
 import type { ISecretMasker } from '../../core/domain/ports/ISecretMasker.js';
@@ -14,6 +15,7 @@ import { GitHubEnvFileExporter } from '../../core/infrastructure/github/GitHubEn
 import { ConsoleLogger } from '../../core/infrastructure/logger/ConsoleLogger.js';
 import { CrossSpawnProcessRunner } from '../../core/infrastructure/process/CrossSpawnProcessRunner.js';
 import { NodeProcessContext } from '../../core/infrastructure/process/NodeProcessContext.js';
+import { RustMapFileValidator } from '../../core/infrastructure/rustCore/RustMapFileValidator.js';
 import { TYPES } from '../../core/types.js';
 import {
   configureApplicationServices,
@@ -83,6 +85,12 @@ export class Startup {
       this.container
         .bind<IProcessContext>(TYPES.IProcessContext)
         .to(NodeProcessContext)
+        .inSingletonScope();
+    }
+    if (!this.container.isBound(TYPES.IMapFileValidator)) {
+      this.container
+        .bind<IMapFileValidator>(TYPES.IMapFileValidator)
+        .to(RustMapFileValidator)
         .inSingletonScope();
     }
     configureInfrastructureServices(this.container, config);

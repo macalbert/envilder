@@ -1,0 +1,47 @@
+[package]
+name = "envilder-core"
+version = "0.0.0"
+description = "Shared rules of Envilder: reading and validating the map file."
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+# preserve_order: violations are reported in the order of the document.
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+url = "2.5.9"
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+
+# The module ships inside the npm package and the GitHub Action bundle.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Tests live in the mirrored folder every stack of this repository uses.
+[[test]]
+name = "environment_variable_name"
+path = "../../tests/envilder-core/domain/environment_variable_name_test.rs"
+
+[[test]]
+name = "map_file_validator"
+path = "../../tests/envilder-core/domain/map_file_validator_test.rs"
+
+[[test]]
+name = "validate_map_file_command_handler"
+path = "../../tests/envilder-core/application/validate_map_file/validate_map_file_command_handler_test.rs"
+
+[[test]]
+name = "map_file_validation_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/map_file_validation_endpoint_test.rs"

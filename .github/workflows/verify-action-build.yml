@@ -28,6 +28,8 @@ jobs:
           filters: |
             action:
               - "src/envilder/apps/gha/**"
+              - "src/envilder/apps/shared/**"
+              - "src/envilder/core/**"
               - "github-action/**"
               - "scripts/build-github-action.mjs"
               - ".github/workflows/verify-action-build.yml"
