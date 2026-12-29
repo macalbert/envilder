@@ -11,6 +11,7 @@ on:
       - ready_for_review
     paths:
       - "src/website/**"
+      - "src/lambdas/adoption-stats/**"
       - "src/iac/**"
       - "docs/changelogs/**"
       - "package.json"
@@ -23,6 +24,7 @@ on:
       - main
     paths:
       - "src/website/**"
+      - "src/lambdas/adoption-stats/**"
       - "src/iac/**"
       - "docs/changelogs/**"
       - "package.json"
@@ -103,6 +105,14 @@ jobs:
       - name: 🏗️ Build the Castle (Build website)
         working-directory: src/website
         run: pnpm build
+
+      - name: 🛠️ Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "11.x"
+
+      - name: 🏗️ Build the Castle (Publish adoption numbers Lambda)
+        run: dotnet publish src/lambdas/adoption-stats/AdoptionStats.csproj --runtime linux-arm64 --self-contained --output src/lambdas/adoption-stats/publish
 
       - name: 🔭 Scout the Changes (List changed pages for IndexNow)
         continue-on-error: true
