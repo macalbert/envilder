@@ -103,9 +103,11 @@ jobs:
 
   # The toolchain runs in the pinned Rust image, so this job needs only
   # Docker and the Node.js already on the runner, no secrets or packages.
+  # It runs on arm64 because scripts/core.mjs builds the module there: the
+  # bytes depend on the architecture of the machine that compiles it.
   rust-core:
     needs: changes
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     if: ${{ github.event_name == 'workflow_dispatch' || (needs.changes.outputs.rust_core == 'true' && !github.event.pull_request.draft) }}
     timeout-minutes: 15
     permissions:

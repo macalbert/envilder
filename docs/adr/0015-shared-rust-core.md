@@ -79,7 +79,9 @@ WebAssembly functions.
 
 The toolchain runs in the official Rust image, pinned by digest
 (`scripts/core.mjs`): Docker is the only requirement, and everyone builds with
-the same compiler.
+the same compiler. The image runs as `linux/arm64` everywhere, CI included,
+because the module built on an x64 machine has different bytes
+([rust-lang/cargo#8140](https://github.com/rust-lang/cargo/issues/8140)).
 
 ## Alternatives Considered
 
@@ -105,6 +107,8 @@ the same compiler.
 
 - A new language in the repository. Changing a rule needs Docker and
   `pnpm core:build`, plus `pnpm build:gha`.
+- On an x64 machine the toolchain runs emulated: slower, and Docker on Linux
+  needs QEMU set up for arm64.
 - The generated module adds about 0.5 MB to the npm package before compression
   and to the GitHub Action bundle, and its diff cannot be reviewed: the CI
   rebuild is what proves it matches the sources.

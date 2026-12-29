@@ -16,6 +16,9 @@ import { fileURLToPath } from 'node:url';
 // Keep the version in step with src/envilder-core/rust-toolchain.toml.
 const RUST_IMAGE =
   'rust:1.101.0-slim@sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97';
+// The same sources give different bytes on arm64 and x64 hosts
+// (https://github.com/rust-lang/cargo/issues/8140), so everyone builds on one.
+const RUST_PLATFORM = 'linux/arm64';
 const REPOSITORY = path.resolve(fileURLToPath(import.meta.url), '../..');
 const WASM_FILE = '/target/wasm32-unknown-unknown/release/envilder_core.wasm';
 const GENERATED_FILE = path.join(
@@ -57,6 +60,7 @@ function runInRustImage(script, stdout = 'inherit') {
     [
       'run',
       '--rm',
+      `--platform=${RUST_PLATFORM}`,
       `--volume=${REPOSITORY}:/repository`,
       // Downloads and build output stay out of the repository and are reused.
       '--volume=envilder-core-rustup:/usr/local/rustup',
