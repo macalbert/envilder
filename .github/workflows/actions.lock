@@ -22,7 +22,7 @@ workflows:
         - 'actions/upload-pages-artifact@v5'
         - 'astral-sh/setup-uv@v7'
         - 'aws-actions/configure-aws-credentials@v6.3.2'
-        - 'danielpalme/reportgenerator-github-action@5.6.3'
+        - 'danielpalme/reportgenerator-github-action@v5.6.4'
         - 'pnpm/action-setup@v6'
     '.github/workflows/dependabot-automerge.yml':
         - 'dependabot/fetch-metadata@v3'
@@ -206,9 +206,9 @@ dependencies:
         commit: 'sha1-dc15517bef6b1d2dbba9c6871a971c61ecfbc08e'
         owner_id: 57468012
         repo_id: 220391287
-    'danielpalme/reportgenerator-github-action@5.6.3':
-        ref: '5.6.3'
-        commit: 'sha1-fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4'
+    'danielpalme/reportgenerator-github-action@v5.6.4':
+        ref: 'v5.6.4'
+        commit: 'sha1-9535cb1281eb2ecd399e00e357c7edeaab0403a7'
         owner_id: 859606
         repo_id: 240972573
     'dependabot/fetch-metadata@v3':
