@@ -127,12 +127,29 @@ describe('configureInfrastructureServices', () => {
     },
   );
 
-  it('Should_IgnoreVaultUrlType_When_ProviderIsAws', () => {
+  it.each([5, {}, { toString: null }])(
+    'Should_IgnoreVaultUrlType_When_ProviderIsAwsAndVaultUrlIs_%j',
+    (vaultUrl) => {
+      // Arrange
+      const config = { vaultUrl } as unknown as MapFileConfig;
+
+      // Act
+      configureInfrastructureServices(container, config);
+
+      // Assert
+      expect(container.isBound(TYPES.ISecretProvider)).toBe(true);
+    },
+  );
+
+  it('Should_IgnoreVaultUrl_When_ProviderIsAwsAndVaultUrlIsDeeplyNested', () => {
     // Arrange
-    const config = { vaultUrl: 5 } as unknown as MapFileConfig;
+    const depth = 12_000;
+    const vaultUrl = JSON.parse(
+      `${'{"x":'.repeat(depth)}0${'}'.repeat(depth)}`,
+    );
 
     // Act
-    configureInfrastructureServices(container, config);
+    configureInfrastructureServices(container, { vaultUrl });
 
     // Assert
     expect(container.isBound(TYPES.ISecretProvider)).toBe(true);
