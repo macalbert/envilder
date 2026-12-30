@@ -140,4 +140,18 @@ describe('configureInfrastructureServices', () => {
       expect(container.isBound(TYPES.ISecretProvider)).toBe(true);
     },
   );
+
+  it('Should_IgnoreVaultUrl_When_ProviderIsAwsAndVaultUrlIsDeeplyNested', () => {
+    // Arrange
+    const depth = 12_000;
+    const vaultUrl = JSON.parse(
+      `${'{"x":'.repeat(depth)}0${'}'.repeat(depth)}`,
+    );
+
+    // Act
+    configureInfrastructureServices(container, { vaultUrl });
+
+    // Assert
+    expect(container.isBound(TYPES.ISecretProvider)).toBe(true);
+  });
 });
