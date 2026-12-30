@@ -31,6 +31,22 @@ const PULL: readonly CloudParityCase[] = [
     files: { 'envilder.json': MAP },
   },
   {
+    name: 'PullMeetsANullProvider',
+    args: [],
+    account: { parameters: ONE },
+    files: {
+      'envilder.json': '{"$config":{"provider":null},"API_KEY":"/fake/key-1"}',
+    },
+  },
+  {
+    name: 'PullMeetsAnEmptyProvider',
+    args: [],
+    account: { parameters: ONE },
+    files: {
+      'envilder.json': '{"$config":{"provider":""},"API_KEY":"/fake/key-1"}',
+    },
+  },
+  {
     name: 'PullKeepsTheExistingFile',
     args: ['--map=envilder.json', '--envfile=.env'],
     account: { parameters: BOTH },
