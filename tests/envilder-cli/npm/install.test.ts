@@ -44,6 +44,7 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI npm install${SKIP_REASON}`, () => {
       XDG_CONFIG_HOME: join(home, 'config'),
       npm_config_cache: join(home, 'npm-cache'),
       npm_config_userconfig: join(home, 'npmrc'),
+      npm_config_prefix: join(home, 'npm-prefix'),
     };
   };
 

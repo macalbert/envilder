@@ -8,6 +8,7 @@ import { isatty } from 'node:tty';
 
 const require = createRequire(import.meta.url);
 const SIGNAL_EXIT_BASE = 128;
+const SIGNALS_NODE_HANDLES = ['SIGUSR1', 'SIGPIPE', 'SIGXFSZ'];
 
 main();
 
@@ -105,7 +106,17 @@ function finish(code, signal) {
     return;
   }
   process.exitCode = SIGNAL_EXIT_BASE + constants.signals[signal];
+  if (SIGNALS_NODE_HANDLES.includes(signal)) {
+    restoreDefaultAction(signal);
+  }
   process.kill(process.pid, signal);
+}
+
+/** Removing the last listener also removes the handling Node.js set up itself. */
+function restoreDefaultAction(signal) {
+  const listener = () => {};
+  process.on(signal, listener);
+  process.removeListener(signal, listener);
 }
 
 function fail(problem, steps) {

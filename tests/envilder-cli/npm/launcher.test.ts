@@ -162,6 +162,23 @@ describe('npm launcher of the native CLI', () => {
     },
   );
 
+  it.skipIf(ON_WINDOWS).each(['SIGUSR1', 'SIGPIPE', 'SIGXFSZ'] as const)(
+    'Should_DieOfTheSameSignal_When_NodeHandles_%s',
+    async (signal) => {
+      // Arrange
+      const script = `process.on("${signal}", () => {});
+        process.removeAllListeners("${signal}");
+        process.kill(process.pid, "${signal}");
+        setTimeout(() => {}, 5000);`;
+
+      // Act
+      const actual = await run(installed, ['-e', script]);
+
+      // Assert
+      expect(actual.signal).toBe(signal);
+    },
+  );
+
   it.skipIf(ON_WINDOWS).each(['SIGTERM', 'SIGHUP', 'SIGINT'] as const)(
     'Should_ForwardTheSignal_When_TheLauncherReceives_%s',
     async (signal) => {
