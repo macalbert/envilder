@@ -17,6 +17,7 @@ type RustCoreOperations = {
   readonly resolve_map_file_target: Operation;
   readonly decide_map_file_update: Operation;
   readonly parse_env_file: Operation;
+  readonly update_env_file: Operation;
   readonly compare_env_file_keys: Operation;
   readonly check_env_file_values: Operation;
   readonly summarize_env_file_failures: Operation;

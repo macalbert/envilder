@@ -7,6 +7,7 @@ import { ValidateRemoteKeysCommandHandler } from '../../core/application/validat
 import type { MapFileConfig } from '../../core/domain/MapFileConfig.js';
 import type { IEnvFileComparer } from '../../core/domain/ports/IEnvFileComparer.js';
 import type { IEnvFileParser } from '../../core/domain/ports/IEnvFileParser.js';
+import type { IEnvFileUpdater } from '../../core/domain/ports/IEnvFileUpdater.js';
 import type { IEnvironmentVariableNameValidator } from '../../core/domain/ports/IEnvironmentVariableNameValidator.js';
 import type { ILogger } from '../../core/domain/ports/ILogger.js';
 import type { IMapFileParser } from '../../core/domain/ports/IMapFileParser.js';
@@ -20,6 +21,7 @@ import { CrossSpawnProcessRunner } from '../../core/infrastructure/process/Cross
 import { NodeProcessContext } from '../../core/infrastructure/process/NodeProcessContext.js';
 import { RustEnvFileComparer } from '../../core/infrastructure/rustCore/RustEnvFileComparer.js';
 import { RustEnvFileParser } from '../../core/infrastructure/rustCore/RustEnvFileParser.js';
+import { RustEnvFileUpdater } from '../../core/infrastructure/rustCore/RustEnvFileUpdater.js';
 import { RustEnvironmentVariableNameValidator } from '../../core/infrastructure/rustCore/RustEnvironmentVariableNameValidator.js';
 import { RustMapFileParser } from '../../core/infrastructure/rustCore/RustMapFileParser.js';
 import { RustMapFileValidator } from '../../core/infrastructure/rustCore/RustMapFileValidator.js';
@@ -87,6 +89,10 @@ export class Startup {
     this.container
       .bind<IEnvFileParser>(TYPES.IEnvFileParser)
       .to(RustEnvFileParser)
+      .inSingletonScope();
+    this.container
+      .bind<IEnvFileUpdater>(TYPES.IEnvFileUpdater)
+      .to(RustEnvFileUpdater)
       .inSingletonScope();
     this.container
       .bind<IEnvFileComparer>(TYPES.IEnvFileComparer)

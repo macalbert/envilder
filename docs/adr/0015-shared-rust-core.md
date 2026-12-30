@@ -53,6 +53,8 @@ A change that moves a rule deletes the copy it replaces. In the core so far:
 - the map file update of a single-secret push (the target it declares and the
   new content of the file);
 - reading a `.env` file (the grammar of dotenv, plus `/` in keys);
+- writing a `.env` file (which bytes change, how a value is quoted and the
+  checks that stop a write that would lose or alter another one);
 - comparing a `.env` file with a map file (the keys, the value checks and the
   summaries of what fails).
 
@@ -70,7 +72,7 @@ WebAssembly. Calls to AWS and Azure made by the SDKs stay in each language.
 
 Node.js loads the core as WebAssembly behind ports (`IMapFileValidator`,
 `IEnvironmentVariableNameValidator`, `IMapFileParser`, `IMapFileUpdater`,
-`IEnvFileParser` and `IEnvFileComparer`), so the domain and application layers do not know about
+`IEnvFileParser`, `IEnvFileUpdater` and `IEnvFileComparer`), so the domain and application layers do not know about
 Rust. The provider choice needs no port: only the container
 configuration uses it. One file runs on every platform, with no native binaries
 per operating system and no install script.
@@ -79,7 +81,7 @@ per operating system and no install script.
   (`validate_map_file`, `validate_environment_variable_name`,
   `select_provider`, `read_map_file_config`, `read_map_file_mappings`,
   `resolve_map_file_target`, `decide_map_file_update`, `parse_env_file`,
-  `compare_env_file_keys`, `check_env_file_values`,
+  `update_env_file`, `compare_env_file_keys`, `check_env_file_values`,
   `summarize_env_file_failures` and `summarize_value_failures`), and exchanges
   JSON as UTF-8. It imports nothing, so it cannot reach files, the network or the
   environment.
@@ -118,7 +120,9 @@ holds half a surrogate pair is not altered on the way.
 
 The env file parser is written by hand: dotenv defines the grammar with a
 regular expression that needs backtracking and a backreference, which the
-`regex` crate does not offer.
+`regex` crate does not offer. Writing needs the same grammar over the text as it
+is on disk, with the position of everything around each value
+(`domain/env_file_span.rs`).
 
 `unsafe` is denied in the whole crate except the file that exports the
 WebAssembly functions.

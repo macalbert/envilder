@@ -7,6 +7,7 @@ import { EnvironmentFileError } from '../../../../../src/envilder/core/domain/er
 import type { MapFileUpdateDecision } from '../../../../../src/envilder/core/domain/ports/IMapFileUpdater';
 import { ConsoleLogger } from '../../../../../src/envilder/core/infrastructure/logger/ConsoleLogger';
 import { RustEnvFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileParser';
+import { RustEnvFileUpdater } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileUpdater';
 import { RustEnvironmentVariableNameValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvironmentVariableNameValidator';
 import { RustMapFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileParser';
 import { RustMapFileUpdater } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileUpdater';
@@ -30,6 +31,7 @@ describe('FileVariableStore map file persistence', () => {
       new RustEnvironmentVariableNameValidator(),
       new RustMapFileParser(),
       new RustEnvFileParser(),
+      new RustEnvFileUpdater(),
     );
   });
 

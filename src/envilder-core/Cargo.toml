@@ -99,3 +99,11 @@ path = "../../tests/envilder-core/infrastructure/wasm/env_file_reading_endpoint_
 [[test]]
 name = "env_file_comparison_endpoint"
 path = "../../tests/envilder-core/infrastructure/wasm/env_file_comparison_endpoint_test.rs"
+
+[[test]]
+name = "env_file_update"
+path = "../../tests/envilder-core/domain/env_file_update_test.rs"
+
+[[test]]
+name = "env_file_update_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/env_file_update_endpoint_test.rs"

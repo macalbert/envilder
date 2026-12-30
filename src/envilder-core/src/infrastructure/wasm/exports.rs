@@ -3,9 +3,9 @@
 use std::ptr::slice_from_raw_parts_mut;
 
 use super::{
-    env_file_comparison_endpoint, env_file_reading_endpoint, environment_variable_name_endpoint,
-    map_file_reading_endpoint, map_file_update_endpoint, map_file_validation_endpoint,
-    provider_selection_endpoint,
+    env_file_comparison_endpoint, env_file_reading_endpoint, env_file_update_endpoint,
+    environment_variable_name_endpoint, map_file_reading_endpoint, map_file_update_endpoint,
+    map_file_validation_endpoint, provider_selection_endpoint,
 };
 
 #[unsafe(no_mangle)]
@@ -119,6 +119,15 @@ pub unsafe extern "C" fn decide_map_file_update(pointer: *mut u8, length: usize)
 pub unsafe extern "C" fn parse_env_file(pointer: *mut u8, length: usize) -> u64 {
     // SAFETY: the caller follows the contract of `exchange`.
     unsafe { exchange(pointer, length, env_file_reading_endpoint::respond) }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn update_env_file(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe { exchange(pointer, length, env_file_update_endpoint::respond) }
 }
 
 /// # Safety
