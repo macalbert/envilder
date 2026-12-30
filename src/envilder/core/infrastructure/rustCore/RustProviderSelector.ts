@@ -18,7 +18,14 @@ export function selectProvider(
   return callRustCore<ProviderSelection>('select_provider', {
     provider,
     // A map file can hold any JSON type here, and aws ignores the field.
-    vaultUrl: vaultUrl ? String(vaultUrl) : undefined,
+    vaultUrl: toText(vaultUrl),
     supportedProviders,
   });
+}
+
+function toText(value: unknown): string | undefined {
+  if (!value) {
+    return undefined;
+  }
+  return typeof value === 'string' ? value : JSON.stringify(value);
 }

@@ -127,14 +127,17 @@ describe('configureInfrastructureServices', () => {
     },
   );
 
-  it('Should_IgnoreVaultUrlType_When_ProviderIsAws', () => {
-    // Arrange
-    const config = { vaultUrl: 5 } as unknown as MapFileConfig;
+  it.each([5, {}, { toString: null }])(
+    'Should_IgnoreVaultUrlType_When_ProviderIsAwsAndVaultUrlIs_%j',
+    (vaultUrl) => {
+      // Arrange
+      const config = { vaultUrl } as unknown as MapFileConfig;
 
-    // Act
-    configureInfrastructureServices(container, config);
+      // Act
+      configureInfrastructureServices(container, config);
 
-    // Assert
-    expect(container.isBound(TYPES.ISecretProvider)).toBe(true);
-  });
+      // Assert
+      expect(container.isBound(TYPES.ISecretProvider)).toBe(true);
+    },
+  );
 });
