@@ -132,6 +132,17 @@ impl FakeVault {
     }
 }
 
+impl FakeVault {
+    /// A request without a token is challenged, as Key Vault does.
+    fn respond(&self, request: &Request, headers: &mut Headers) -> (u16, String) {
+        if request.headers().get_optional_str(&AUTHORIZATION).is_some() {
+            return self.answer(request);
+        }
+        headers.insert(WWW_AUTHENTICATE, CHALLENGE);
+        (401, String::new())
+    }
+}
+
 fn error_body(code: &str, message: &str) -> String {
     format!(r#"{{"error":{{"code":"{code}","message":"{message}"}}}}"#)
 }
@@ -140,11 +151,7 @@ fn error_body(code: &str, message: &str) -> String {
 impl HttpClient for FakeVault {
     async fn execute_request(&self, request: &Request) -> azure_core::Result<AsyncRawResponse> {
         let mut headers = Headers::new();
-        let authorized = request.headers().get_optional_str(&AUTHORIZATION).is_some();
-        let (status, body) = authorized.then(|| self.answer(request)).unwrap_or_else(|| {
-            headers.insert(WWW_AUTHENTICATE, CHALLENGE);
-            (401, String::new())
-        });
+        let (status, body) = self.respond(request, &mut headers);
         Ok(AsyncRawResponse::from_bytes(
             StatusCode::from(status),
             headers,
