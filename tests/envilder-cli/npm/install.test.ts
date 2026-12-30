@@ -8,7 +8,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
 import spawn from 'cross-spawn';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PLATFORMS } from '../../../scripts/npm-packages.mjs';
@@ -81,7 +80,8 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI npm install${SKIP_REASON}`, () => {
   const consumerOfTarballs = (name: string): string => {
     const directory = emptyDirectory(name);
     const [launcher, ...platforms] = [...packed].reverse();
-    const fileOf = (it: PackedPackage) => pathToFileURL(it.tarball).href;
+    const fileOf = (it: PackedPackage) =>
+      `file:${it.tarball.replaceAll('\\', '/')}`;
     const nameOf = (it: PackedPackage) =>
       JSON.parse(readFileSync(join(it.directory, 'package.json'), 'utf-8'))
         .name;
@@ -97,6 +97,20 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI npm install${SKIP_REASON}`, () => {
       }),
     );
     return directory;
+  };
+
+  const install = async (
+    consumer: string,
+    options: readonly string[] = [],
+  ): Promise<void> => {
+    const installation = await run(
+      'npm',
+      ['install', '--offline', '--no-audit', '--no-fund', ...options],
+      consumer,
+    );
+    if (installation.status !== 0) {
+      throw new Error(`npm install failed: ${installation.output}`);
+    }
   };
 
   beforeAll(async () => {
@@ -136,11 +150,7 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI npm install${SKIP_REASON}`, () => {
       const consumer = consumerOfTarballs('tarball-consumer');
 
       // Act
-      const installation = await run(
-        'npm',
-        ['install', '--offline', '--no-audit', '--no-fund'],
-        consumer,
-      );
+      await install(consumer);
       const actual = await run(
         installedCommand(consumer),
         ['--version'],
@@ -148,7 +158,6 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI npm install${SKIP_REASON}`, () => {
       );
 
       // Assert
-      expect(installation.status, installation.output).toBe(0);
       expect(readdirSync(join(consumer, 'node_modules', '@envilder'))).toEqual([
         `cli-${HOST_PLATFORM}`,
       ]);
@@ -164,11 +173,7 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI npm install${SKIP_REASON}`, () => {
       const consumer = consumerOfTarballs('omitting-consumer');
 
       // Act
-      await run(
-        'npm',
-        ['install', '--offline', '--omit=optional', '--no-audit', '--no-fund'],
-        consumer,
-      );
+      await install(consumer, ['--omit=optional']);
       const actual = await run(
         installedCommand(consumer),
         ['--version'],
