@@ -3,12 +3,12 @@ import type {
   EnvValueCheck,
   EnvValueStatus,
 } from '../../../core/domain/EnvFileComparison.js';
+import { describeError } from '../../../core/domain/errors/describeError.js';
 import type { MapFileViolation } from '../../../core/domain/ports/IMapFileValidator.js';
 import type {
   RemoteKeyCheck,
   SecretExistenceStatus,
 } from '../../../core/domain/SecretExistence.js';
-import { describeError } from '../../../core/infrastructure/describeError.js';
 import { callRustCoreWithExactText } from '../../../core/infrastructure/rustCore/RustCore.js';
 
 /**
