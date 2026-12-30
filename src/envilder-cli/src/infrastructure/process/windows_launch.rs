@@ -105,12 +105,13 @@ impl Search<'_> {
     fn absolute(&self, path: &str) -> String {
         let path = path.replace('/', r"\");
         let has_drive = path.as_bytes().get(1) == Some(&b':');
-        if has_drive || path.starts_with(r"\\") {
+        if has_drive || split_share(&path).is_some() {
             return normalize(&path);
         }
         if path.starts_with('\\') {
-            let drive = self.current_directory.get(..2).unwrap_or_default();
-            return normalize(&format!("{drive}{path}"));
+            let current_directory = self.current_directory.replace('/', r"\");
+            let (root, _) = split_root(&current_directory);
+            return normalize(&join(&root, &path));
         }
         normalize(&join(self.current_directory, &path))
     }
@@ -157,14 +158,7 @@ fn join(folder: &str, name: &str) -> String {
 
 fn normalize(path: &str) -> String {
     let path = path.replace('/', r"\");
-    let root_length = match path.as_bytes() {
-        [b'\\', b'\\', ..] => 2,
-        [_, b':', b'\\', ..] => 3,
-        [_, b':', ..] => 2,
-        [b'\\', ..] => 1,
-        _ => 0,
-    };
-    let (root, rest) = path.split_at(root_length);
+    let (root, rest) = split_root(&path);
     let mut segments: Vec<&str> = Vec::new();
     for segment in rest.split('\\') {
         let can_go_up = segments.last().is_some_and(|it| *it != "..");
@@ -173,7 +167,7 @@ fn normalize(path: &str) -> String {
             ".." if can_go_up => {
                 segments.pop();
             }
-            ".." if !root.is_empty() => {}
+            ".." if root.ends_with('\\') => {}
             _ => segments.push(segment),
         }
     }
@@ -185,6 +179,28 @@ fn normalize(path: &str) -> String {
         normalized.push('\\');
     }
     normalized
+}
+
+fn split_root(path: &str) -> (String, &str) {
+    if let Some(split) = split_share(path) {
+        return split;
+    }
+    let length = match path.as_bytes() {
+        [_, b':', b'\\', ..] => 3,
+        [_, b':', ..] => 2,
+        [b'\\', ..] => 1,
+        _ => 0,
+    };
+    let (root, rest) = path.split_at(length);
+    (root.to_owned(), rest)
+}
+
+fn split_share(path: &str) -> Option<(String, &str)> {
+    let (server, rest) = path.strip_prefix(r"\\")?.split_once('\\')?;
+    let rest = rest.trim_start_matches('\\');
+    let (share, rest) = rest.split_at(rest.find('\\').unwrap_or(rest.len()));
+    let is_share = !server.is_empty() && !share.is_empty();
+    is_share.then(|| (format!(r"\\{server}\{share}\"), rest))
 }
 
 fn shell_command_line(
