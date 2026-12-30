@@ -35,7 +35,7 @@ fn respond(request: &[u8], read: fn(&JsonValue) -> Result<JsonValue, MapFileProb
             .ok_or(MapFileProblem::InvalidJson)
             .and_then(|document| read(&document))
             .unwrap_or_else(describe)
-            .to_compact_string()
+            .to_lossless_string()
     })
 }
 

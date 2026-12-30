@@ -10,7 +10,9 @@ import { callRustCore } from './RustCore.js';
 type InvalidConfig = { kind: 'invalidConfig'; message: string };
 
 export class RustMapFileUpdater implements IMapFileUpdater {
-  resolveTarget({ provider, vaultUrl }: MapFileConfig): MapFileTarget {
+  resolveTarget(config: MapFileConfig): MapFileTarget {
+    const provider = withoutContents(config.provider);
+    const vaultUrl = withoutContents(config.vaultUrl);
     const result = callRustCore<
       { target: MapFileTarget } | { problem: string }
     >('resolve_map_file_target', { provider, vaultUrl });
@@ -42,4 +44,18 @@ export class RustMapFileUpdater implements IMapFileUpdater {
     }
     return decision;
   }
+}
+
+// The core only needs the type of a value that is not text, and JSON cannot carry every value.
+function withoutContents(value: unknown): unknown {
+  if (Array.isArray(value)) {
+    return [];
+  }
+  if (typeof value === 'object' && value !== null) {
+    return {};
+  }
+  if (typeof value === 'number') {
+    return Number(value !== 0);
+  }
+  return value;
 }
