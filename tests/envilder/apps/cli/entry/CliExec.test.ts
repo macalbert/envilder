@@ -1191,6 +1191,27 @@ describe('Cli exec', () => {
       });
     });
 
+    it.each([
+      { code: 0, expected: true },
+      { code: 4, expected: false },
+    ])(
+      'Should_TellRecoveryWhetherItSucceeded_When_TheChildExitsWith$code',
+      async ({ code, expected }) => {
+        // Arrange
+        const { executeWithSsoRecovery } = await import(
+          '../../../../../src/envilder/apps/cli/recovery/SsoLoginRecovery'
+        );
+        runSpy.mockResolvedValue({ code, signal: null });
+
+        // Act
+        await runCli(['exec', '--', 'node', 'app.js']);
+
+        // Assert
+        const deps = vi.mocked(executeWithSsoRecovery).mock.calls[0][1];
+        expect(deps?.succeeded?.()).toBe(expected);
+      },
+    );
+
     it('Should_ResolveOnlyOnce_When_SsoRecoveryRetries', async () => {
       // Act
       await runCli(['exec', '--', 'node', 'app.js']);

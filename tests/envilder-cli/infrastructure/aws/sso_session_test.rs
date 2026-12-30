@@ -1,9 +1,11 @@
 #![allow(non_snake_case)]
 
-//! Nothing reaches a network: credentials fail before any request.
+//! Nothing leaves this machine: credentials fail before any request to AWS.
 
 use std::fs;
-use std::path::PathBuf;
+use std::io::{BufRead, BufReader, Write};
+use std::net::TcpListener;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 /// Named as the SDK does: the SHA-1 of the start URL and of the session name.
@@ -32,7 +34,7 @@ region = us-east-1
 const EXPIRED_TOKEN: &str = r#"{"startUrl": "https://fake.invalid/start", "region": "us-east-1",
     "accessToken": "fake-token", "expiresAt": "2000-01-01T00:00:00Z"}"#;
 
-fn pull(name: &str, profile: &str, token_file: Option<&str>) -> Output {
+fn fake_home(name: &str, token_file: Option<&str>) -> PathBuf {
     let home = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
     let cache = home.join(".aws").join("sso").join("cache");
     fs::create_dir_all(&cache).expect("a fake home");
@@ -45,18 +47,65 @@ fn pull(name: &str, profile: &str, token_file: Option<&str>) -> Output {
         r#"{"API_KEY": "/fake/api-key"}"#,
     )
     .expect("a map file");
+    home
+}
+
+fn envilder(home: &Path) -> Command {
     let mut command = Command::new(env!("CARGO_BIN_EXE_envilder"));
     command
-        .arg(format!("--profile={profile}"))
-        .current_dir(&home)
+        .current_dir(home)
         .env_clear()
-        .env("HOME", &home)
-        .env("USERPROFILE", &home)
-        .env("AWS_EC2_METADATA_DISABLED", "true");
+        .env("HOME", home)
+        .env("USERPROFILE", home);
     if let Some(system_root) = std::env::var_os("SystemRoot") {
         command.env("SystemRoot", system_root);
     }
-    command.output().expect("the command line runs")
+    command
+}
+
+fn pull(name: &str, profile: &str, token_file: Option<&str>) -> Output {
+    envilder(&fake_home(name, token_file))
+        .arg(format!("--profile={profile}"))
+        .env("AWS_EC2_METADATA_DISABLED", "true")
+        .output()
+        .expect("the command line runs")
+}
+
+fn metadata_service_refusing_tokens() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").expect("a free port");
+    let address = listener.local_addr().expect("an address");
+    std::thread::spawn(move || {
+        for mut stream in listener.incoming().flatten() {
+            let request = BufReader::new(&stream);
+            request
+                .lines()
+                .map_while(Result::ok)
+                .take_while(|line| !line.is_empty())
+                .for_each(drop);
+            let _ = stream.write_all(
+                b"HTTP/1.1 403 Forbidden\r\ncontent-length: 0\r\nconnection: close\r\n\r\n",
+            );
+        }
+    });
+    format!("http://{address}")
+}
+
+#[test]
+fn Should_NotBlameTheSession_When_TheInstanceMetadataRefusesAToken() {
+    // Arrange
+    let mut sut = envilder(&fake_home("metadata-refused", None));
+    sut.env(
+        "AWS_EC2_METADATA_SERVICE_ENDPOINT",
+        metadata_service_refusing_tokens(),
+    );
+
+    // Act
+    let actual = sut.output().expect("the command line runs");
+
+    // Assert
+    let stderr = String::from_utf8_lossy(&actual.stderr);
+    assert_eq!(actual.status.code(), Some(1), "{stderr}");
+    assert!(!stderr.contains("SSO"), "{stderr}");
 }
 
 #[test]

@@ -14,9 +14,13 @@ impl Disk {
     }
 
     fn plan(&self, program: &str, arguments: &[&str]) -> Option<Launch> {
+        self.plan_on(r"C:\first;C:\second", program, arguments)
+    }
+
+    fn plan_on(&self, path: &str, program: &str, arguments: &[&str]) -> Option<Launch> {
         let arguments: Vec<String> = arguments.iter().map(|it| (*it).to_owned()).collect();
         let search = Search {
-            path: r"C:\first;C:\second",
+            path,
             path_extensions: ".COM;.EXE;.BAT;.CMD",
             current_directory: r"C:\work",
             is_file: &|path: &Path| self.find(path).is_some(),
@@ -75,6 +79,44 @@ fn Should_ResolveFromTheCurrentDirectory_When_TheNameIsARelativePath() {
 
     // Assert
     assert_eq!(actual, program(r"C:\work\bin\tool.exe", &[]));
+}
+
+#[test]
+fn Should_ResolveFromTheDriveRoot_When_ThePathStartsWithASlash() {
+    for name in ["/tools/tool.exe", r"\tools\tool.exe"] {
+        // Arrange
+        let disk = Disk::with(&[(r"C:\work\tools\tool.exe", ""), (r"C:\tools\tool.exe", "")]);
+
+        // Act
+        let actual = disk.plan(name, &[]);
+
+        // Assert
+        assert_eq!(actual, program(r"C:\tools\tool.exe", &[]), "{name}");
+    }
+}
+
+#[test]
+fn Should_ResolveFromTheShare_When_ThePathStartsWithTwoSlashes() {
+    // Arrange
+    let disk = Disk::with(&[(r"\\server\share\tool.exe", "")]);
+
+    // Act
+    let actual = disk.plan("//server/share/tool.exe", &[]);
+
+    // Assert
+    assert_eq!(actual, program(r"\\server\share\tool.exe", &[]));
+}
+
+#[test]
+fn Should_ResolveFromTheDriveRoot_When_APathEntryStartsWithASlash() {
+    // Arrange
+    let disk = Disk::with(&[(r"C:\tools\tool.EXE", "")]);
+
+    // Act
+    let actual = disk.plan_on("/tools", "tool", &[]);
+
+    // Assert
+    assert_eq!(actual, program(r"C:\tools\tool.EXE", &[]));
 }
 
 #[test]
