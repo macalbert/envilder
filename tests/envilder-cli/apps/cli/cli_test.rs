@@ -102,7 +102,7 @@ fn Should_NameOnlyTheVaultOrigin_When_PushingOneSecretToAzure() {
     let actual = sut.run(&[
         "--push",
         "--provider=azure",
-        "--vault-url=https://user:fake@fake.vault.azure.net/path?sig=fake",
+        "--vault-url=https://user:placeholder-password@fake.vault.azure.net/path?sig=fake",
         "--key=A",
         "--value=fake-value",
         "--secret-path=fake-a",
@@ -129,7 +129,7 @@ fn Should_NameTheVaultHost_When_ValidatingAzureSecrets() {
     let actual = sut.run(&[
         "validate",
         "--provider=azure",
-        "--vault-url=https://user:fake@fake.vault.azure.net:8443/path",
+        "--vault-url=https://user:placeholder-password@fake.vault.azure.net:8443/path",
     ]);
 
     // Assert
