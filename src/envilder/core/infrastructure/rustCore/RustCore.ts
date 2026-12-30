@@ -22,6 +22,16 @@ type RustCoreOperations = {
   readonly check_env_file_values: Operation;
   readonly summarize_env_file_failures: Operation;
   readonly summarize_value_failures: Operation;
+  readonly describe_secret_existence: Operation;
+  readonly find_overridden_variables: Operation;
+  readonly find_case_collisions: Operation;
+  readonly find_unsettable_value: Operation;
+  readonly resolve_child_exit_code: Operation;
+  readonly describe_unresolved_secret: Operation;
+  readonly plan_secret_push: Operation;
+  readonly format_mask_command: Operation;
+  readonly format_log_line: Operation;
+  readonly build_validation_report: Operation;
 };
 
 type RustCoreExports = RustCoreOperations & {
