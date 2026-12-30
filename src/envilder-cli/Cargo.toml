@@ -26,6 +26,9 @@ aws-sdk-ssm = { version = "1.145.0", default-features = false, features = [
     "rt-tokio",
 ] }
 aws-lc-rs = "1.20.0"
+aws-smithy-http-client = { version = "1.6.2", default-features = false, features = [
+    "rustls-aws-lc",
+] }
 aws-sdk-sts = { version = "1.136.0", default-features = false, features = [
     "default-https-client",
     "rt-tokio",
@@ -43,12 +46,13 @@ reqwest = { version = "0.13", default-features = false, features = [
     "rustls",
     "stream",
 ] }
+rustls-native-certs = "0.8"
 rustls-pki-types = "1"
 serde_json = "1.0.157"
 terminal_size = "0.4.4"
+tokio = { version = "1.55.1", features = ["net", "process", "rt", "time"] }
 url = "2.5.9"
 webpki-root-certs = "1.0.12"
-tokio = { version = "1.55.1", features = ["net", "process", "rt", "time"] }
 
 [target.'cfg(windows)'.dependencies]
 enable-ansi-support = "0.3.1"

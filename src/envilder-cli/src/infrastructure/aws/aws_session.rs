@@ -16,6 +16,7 @@ use aws_credential_types::Credentials;
 use aws_credential_types::provider::ProvideCredentials;
 
 use super::aws_failure::AwsFailure;
+use super::bundled_roots::client_without_system_roots;
 
 const FALLBACK_REGION: &str = "us-east-1";
 const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(30);
@@ -61,7 +62,11 @@ async fn connect(region: &str, credentials: Credentials) -> Connection {
         .account_id()
         .map(|it| it.as_str().to_owned())
         .filter(|it| !it.is_empty());
-    let config: SdkConfig = aws_config::defaults(BehaviorVersion::latest())
+    let mut defaults = aws_config::defaults(BehaviorVersion::latest());
+    if let Some(client) = client_without_system_roots() {
+        defaults = defaults.http_client(client);
+    }
+    let config: SdkConfig = defaults
         .region(Region::new(region.to_owned()))
         .credentials_provider(credentials)
         .timeout_config(
@@ -84,6 +89,14 @@ async fn connect(region: &str, credentials: Credentials) -> Connection {
         sts: aws_sdk_sts::Client::from_conf(sts),
         account,
     }
+}
+
+fn provider_config(region: &Region) -> ProviderConfig {
+    let settings = ProviderConfig::without_region().with_region(Some(region.clone()));
+    let Some(client) = client_without_system_roots() else {
+        return settings;
+    };
+    settings.with_http_client(client)
 }
 
 fn environment(name: &str) -> Option<String> {
@@ -117,12 +130,13 @@ async fn resolve_credentials(
         .or_else(|| environment("AWS_PROFILE"))
     else {
         let chain = DefaultCredentialsChain::builder()
+            .configure(provider_config(&region))
             .region(region)
             .build()
             .await;
         return chain.provide_credentials().await;
     };
-    let settings = ProviderConfig::without_region().with_region(Some(region));
+    let settings = provider_config(&region);
     let files = ProfileFileCredentialsProvider::builder()
         .configure(&settings)
         .profile_name(profile)
