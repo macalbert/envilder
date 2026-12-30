@@ -6,11 +6,15 @@ use std::rc::Rc;
 
 use envilder_cli::apps::cli::run::{Host, Streams, run};
 use envilder_cli::apps::cli::style::Terminal;
+use envilder_cli::domain::ports::console::Console;
 use envilder_cli::domain::ports::file_store::{FileError, FileStore};
 use envilder_cli::domain::ports::map_file_reader::MapFileReader;
+use envilder_cli::domain::ports::process_runner::{ProcessError, ProcessRequest, ProcessRunner};
 use envilder_cli::domain::ports::secret_provider::{
     ProviderError, ProviderIdentity, SecretExistence, SecretProvider, SecretProviderFactory,
 };
+use envilder_cli::domain::ports::sso_login::{LoginOutcome, LoginOutput, SsoLogin};
+use envilder_core::domain::exec_exit_code::ChildExit;
 use envilder_core::domain::secret_existence::SecretExistenceStatus;
 
 #[derive(Default)]
@@ -101,6 +105,9 @@ impl SecretProvider for InMemorySecrets {
         &self,
         paths: &[String],
     ) -> Result<HashMap<String, SecretExistence>, ProviderError> {
+        if let Some(failure) = self.0.failure.borrow().clone() {
+            return Err(failure);
+        }
         Ok(paths
             .iter()
             .map(|path| {
@@ -132,10 +139,13 @@ pub struct CliRun {
     pub environment: HashMap<&'static str, &'static str>,
     pub files: InMemoryFiles,
     pub vault: Rc<Vault>,
+    pub processes: FakeProcesses,
+    pub console: FakeConsole,
+    pub sign_in: FakeSignIn,
 }
 
 pub struct Outcome {
-    pub exit_code: u8,
+    pub exit_code: i32,
     pub stdout: String,
     pub stderr: String,
 }
@@ -155,6 +165,14 @@ impl CliRun {
         self
     }
 
+    pub fn with_expired_sso_session(mut self, profile: Option<&str>) -> Self {
+        self.sign_in.vault = Rc::clone(&self.vault);
+        *self.vault.failure.borrow_mut() = Some(ProviderError::SsoSessionExpired {
+            profile: profile.map(str::to_owned),
+        });
+        self
+    }
+
     pub fn secret(&self, path: &str) -> Option<String> {
         self.vault.secrets.borrow().get(path).cloned()
     }
@@ -169,6 +187,9 @@ impl CliRun {
             environment: &environment,
             files: &self.files,
             providers: &providers,
+            processes: &self.processes,
+            console: &self.console,
+            sign_in: &self.sign_in,
         };
         let (mut stdout, mut stderr) = (Vec::new(), Vec::new());
         let exit_code = run(
@@ -183,5 +204,83 @@ impl CliRun {
             stdout: String::from_utf8(stdout).expect("stdout is UTF-8"),
             stderr: String::from_utf8(stderr).expect("stderr is UTF-8"),
         }
+    }
+}
+
+#[derive(Default)]
+pub struct FakeProcesses {
+    pub inherited: Vec<String>,
+    pub result: RefCell<Option<Result<ChildExit, ProcessError>>>,
+    pub started: RefCell<Vec<StartedProcess>>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct StartedProcess {
+    pub program: String,
+    pub arguments: Vec<String>,
+    pub removed: Vec<String>,
+    pub added: Vec<(String, String)>,
+}
+
+impl ProcessRunner for FakeProcesses {
+    fn inherited_names(&self) -> Vec<String> {
+        self.inherited.clone()
+    }
+
+    fn run(&self, request: &ProcessRequest) -> Result<ChildExit, ProcessError> {
+        self.started.borrow_mut().push(StartedProcess {
+            program: request.program.to_owned(),
+            arguments: request.arguments.to_vec(),
+            removed: request.removed.to_vec(),
+            added: request.added.to_vec(),
+        });
+        self.result
+            .borrow()
+            .clone()
+            .unwrap_or(Ok(ChildExit::Code(0)))
+    }
+}
+
+/// A terminal with nobody typing, unless a test says so.
+#[derive(Default)]
+pub struct FakeConsole {
+    pub is_stdin_terminal: bool,
+    pub is_stderr_terminal: bool,
+    pub answer: String,
+}
+
+impl Console for FakeConsole {
+    fn stdin_is_terminal(&self) -> bool {
+        self.is_stdin_terminal
+    }
+
+    fn stderr_is_terminal(&self) -> bool {
+        self.is_stderr_terminal
+    }
+
+    fn read_answer(&self) -> String {
+        self.answer.clone()
+    }
+}
+
+/// Signing in clears the failure of the vault, as a restored session would.
+#[derive(Default)]
+pub struct FakeSignIn {
+    pub outcome: Option<LoginOutcome>,
+    pub leaves_session_expired: bool,
+    pub calls: RefCell<Vec<(Option<String>, LoginOutput)>>,
+    pub vault: Rc<Vault>,
+}
+
+impl SsoLogin for FakeSignIn {
+    fn login(&self, profile: Option<&str>, output: LoginOutput) -> LoginOutcome {
+        self.calls
+            .borrow_mut()
+            .push((profile.map(str::to_owned), output));
+        let outcome = self.outcome.unwrap_or(LoginOutcome::Succeeded);
+        if outcome == LoginOutcome::Succeeded && !self.leaves_session_expired {
+            self.vault.failure.borrow_mut().take();
+        }
+        outcome
     }
 }

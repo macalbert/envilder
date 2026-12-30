@@ -8,6 +8,7 @@ mod provider_setup;
 mod pull;
 mod push;
 mod push_single;
+mod recovery;
 mod root;
 pub mod run;
 pub mod style;

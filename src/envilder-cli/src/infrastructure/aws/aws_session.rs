@@ -38,7 +38,7 @@ impl AwsSession {
         let region = resolve_region(profile).await;
         let connection = resolve_credentials(profile, &region)
             .await
-            .map_err(|error| AwsFailure::of_credentials(&error));
+            .map_err(|error| AwsFailure::of_credentials(&error, profile));
         let connection = match connection {
             Ok(credentials) => Ok(connect(&region, credentials).await),
             Err(failure) => Err(failure),
