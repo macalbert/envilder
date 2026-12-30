@@ -29,7 +29,6 @@ pub fn run(host: &Host, output: &mut Output, mut invocation: Invocation) -> u8 {
     match dispatch(host, output, &invocation.root) {
         Ok(()) => 0,
         Err(Stop::Error(error)) => present_error(output, &error),
-        Err(Stop::Unavailable(unavailable)) => unavailable.report(output),
     }
 }
 
@@ -61,11 +60,13 @@ fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), S
             || "configuration".to_owned(),
             |path| format!("configuration from {path}"),
         );
-        output.line(&format!("Using {source}: provider={name}"));
+        let vault = vault_note(&name, configuration.vault_url().as_deref());
+        output.line(&format!("Using {source}: provider={name}{vault}"));
     }
     let profile = configuration.profile();
-    let banner = identity_banner(output, provider.as_ref(), profile.as_deref());
-    output.line(&banner);
+    if let Some(banner) = identity_banner(output, provider.as_ref(), profile.as_deref()) {
+        output.line(&banner);
+    }
 
     if let Some(single) = single {
         let target = match target {
@@ -86,6 +87,16 @@ fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), S
         return push::run(output, host.files, provider.as_ref(), &map_file, &env_file);
     }
     pull::run(output, host.files, provider.as_ref(), &map_file, &env_file)
+}
+
+/// The origin only: a vault URL may carry credentials.
+fn vault_note(provider: &str, vault_url: Option<&str>) -> String {
+    vault_url
+        .filter(|_| provider == "azure")
+        .and_then(|it| url::Url::parse(it).ok())
+        .map_or_else(String::new, |it| {
+            format!(", vault={}", it.origin().ascii_serialization())
+        })
 }
 
 fn target_of(

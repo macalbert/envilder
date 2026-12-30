@@ -5,10 +5,11 @@ use envilder_core::domain::map_file_target::resolve_map_file_target;
 use envilder_core::domain::provider_configuration::{ProviderProblem, select_provider};
 
 use super::command_line::parser::Options;
-use super::not_available::Unavailable;
 use super::output::Output;
 use crate::domain::cli_error::CliError;
-use crate::domain::ports::secret_provider::{SecretProvider, SecretProviderFactory};
+use crate::domain::ports::secret_provider::{
+    ProviderChoice, SecretProvider, SecretProviderFactory,
+};
 use crate::domain::supported_providers::SUPPORTED_PROVIDERS;
 
 const OVERRIDES: [(&str, &str); 3] = [
@@ -20,7 +21,6 @@ const OVERRIDES: [(&str, &str); 3] = [
 /// Why a command cannot go on.
 pub enum Stop {
     Error(CliError),
-    Unavailable(Unavailable),
 }
 
 impl From<CliError> for Stop {
@@ -119,7 +119,34 @@ pub fn create_provider(
         Some(ProviderProblem::MissingField(message)) => {
             Err(CliError::DependencyMissing(message).into())
         }
-        None if selection.provider == "azure" => Err(Stop::Unavailable(Unavailable::Azure)),
-        None => Ok(providers.create(profile.as_deref())),
+        None if selection.provider == "azure" => create_azure(providers, configuration),
+        None => create(
+            providers,
+            ProviderChoice::Aws {
+                profile: profile.as_deref(),
+            },
+        ),
     }
+}
+
+fn create_azure(
+    providers: &dyn SecretProviderFactory,
+    configuration: &Configuration,
+) -> Result<Box<dyn SecretProvider>, Stop> {
+    let vault_url = configuration.vault_url().unwrap_or_default();
+    create(
+        providers,
+        ProviderChoice::Azure {
+            vault_url: &vault_url,
+        },
+    )
+}
+
+fn create(
+    providers: &dyn SecretProviderFactory,
+    choice: ProviderChoice,
+) -> Result<Box<dyn SecretProvider>, Stop> {
+    providers
+        .create(choice)
+        .map_err(|message| CliError::InvalidArgument(message).into())
 }

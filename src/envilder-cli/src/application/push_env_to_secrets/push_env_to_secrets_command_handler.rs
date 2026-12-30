@@ -129,6 +129,7 @@ fn push(
 pub(crate) fn write_failure(path: &str, error: ProviderError) -> CliError {
     match error {
         ProviderError::CredentialsExpired => CliError::ExpiredCredentials,
+        ProviderError::Reported(message) => CliError::SecretOperation(message),
         ProviderError::Failed(reason) => {
             CliError::SecretOperation(format!("{}: {reason}", masked_path(path)))
         }

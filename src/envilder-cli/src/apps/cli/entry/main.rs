@@ -4,7 +4,7 @@ use std::process::ExitCode;
 
 use envilder_cli::apps::cli::run::{Host, Streams, run};
 use envilder_cli::apps::cli::style::Terminal;
-use envilder_cli::infrastructure::aws::aws_secret_provider_factory::AwsSecretProviderFactory;
+use envilder_cli::infrastructure::cloud_secret_provider_factory::CloudSecretProviderFactory;
 use envilder_cli::infrastructure::local_files::LocalFiles;
 
 fn main() -> ExitCode {
@@ -23,7 +23,7 @@ fn main() -> ExitCode {
         },
         environment: &environment,
         files: &LocalFiles,
-        providers: &AwsSecretProviderFactory,
+        providers: &CloudSecretProviderFactory,
     };
     ExitCode::from(run(
         &host,

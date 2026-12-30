@@ -7,6 +7,8 @@ pub enum ProviderError {
     CredentialsExpired,
     /// Why one operation failed, without the secret path or value.
     Failed(String),
+    /// A failure whose message a write reports as it is.
+    Reported(String),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -22,7 +24,8 @@ pub struct ProviderIdentity {
 }
 
 pub trait SecretProvider {
-    fn identity(&self) -> ProviderIdentity;
+    /// `None` when the provider has no account to name before it is used.
+    fn identity(&self) -> Option<ProviderIdentity>;
 
     /// One result per path, in the order of the paths. `None` is a secret
     /// that does not exist.
@@ -38,6 +41,14 @@ pub trait SecretProvider {
     ) -> Result<HashMap<String, SecretExistence>, ProviderError>;
 }
 
+/// The provider a run chose, with what only that provider needs.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProviderChoice<'a> {
+    Aws { profile: Option<&'a str> },
+    Azure { vault_url: &'a str },
+}
+
 pub trait SecretProviderFactory {
-    fn create(&self, profile: Option<&str>) -> Box<dyn SecretProvider>;
+    /// Fails with the message of a configuration the provider cannot start with.
+    fn create(&self, choice: ProviderChoice) -> Result<Box<dyn SecretProvider>, String>;
 }

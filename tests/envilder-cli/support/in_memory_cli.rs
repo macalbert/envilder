@@ -9,7 +9,8 @@ use envilder_cli::apps::cli::style::Terminal;
 use envilder_cli::domain::ports::file_store::{FileError, FileStore};
 use envilder_cli::domain::ports::map_file_reader::MapFileReader;
 use envilder_cli::domain::ports::secret_provider::{
-    ProviderError, ProviderIdentity, SecretExistence, SecretProvider, SecretProviderFactory,
+    ProviderChoice, ProviderError, ProviderIdentity, SecretExistence, SecretProvider,
+    SecretProviderFactory,
 };
 use envilder_core::domain::secret_existence::SecretExistenceStatus;
 
@@ -61,14 +62,11 @@ pub struct Vault {
     pub failure: RefCell<Option<ProviderError>>,
 }
 
-struct InMemorySecrets(Rc<Vault>);
+struct InMemorySecrets(Rc<Vault>, Option<ProviderIdentity>);
 
 impl SecretProvider for InMemorySecrets {
-    fn identity(&self) -> ProviderIdentity {
-        ProviderIdentity {
-            account: Some("000000000000".to_owned()),
-            region: Some("us-east-1".to_owned()),
-        }
+    fn identity(&self) -> Option<ProviderIdentity> {
+        self.1.clone()
     }
 
     fn get_secrets(&self, paths: &[String]) -> Vec<Result<Option<String>, ProviderError>> {
@@ -121,8 +119,12 @@ impl SecretProvider for InMemorySecrets {
 pub struct InMemoryProviders(pub Rc<Vault>);
 
 impl SecretProviderFactory for InMemoryProviders {
-    fn create(&self, _profile: Option<&str>) -> Box<dyn SecretProvider> {
-        Box::new(InMemorySecrets(Rc::clone(&self.0)))
+    fn create(&self, choice: ProviderChoice) -> Result<Box<dyn SecretProvider>, String> {
+        let identity = matches!(choice, ProviderChoice::Aws { .. }).then(|| ProviderIdentity {
+            account: Some("000000000000".to_owned()),
+            region: Some("us-east-1".to_owned()),
+        });
+        Ok(Box::new(InMemorySecrets(Rc::clone(&self.0), identity)))
     }
 }
 

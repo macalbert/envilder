@@ -88,7 +88,6 @@ pub fn run(host: &Host, output: &mut Output, invocation: &Invocation) -> u8 {
     let outcome = validate(host, output, options, &mut report);
     let error = match &outcome {
         Err(Outcome::Stopped(Stop::Error(error))) => Some(error.message()),
-        Err(Outcome::Stopped(Stop::Unavailable(unavailable))) => Some(unavailable.message()),
         Ok(()) | Err(Outcome::Failed) => None,
     };
     report.print(output, error);
@@ -100,7 +99,6 @@ fn finish(output: &mut Output, outcome: Result<(), Outcome>) -> u8 {
         Ok(()) => 0,
         Err(Outcome::Failed) => FAILURE,
         Err(Outcome::Stopped(Stop::Error(error))) => present_error(output, &error),
-        Err(Outcome::Stopped(Stop::Unavailable(unavailable))) => unavailable.report(output),
     }
 }
 
@@ -174,8 +172,9 @@ fn check_remote(
     let provider = create_provider(output, host.providers, &configuration)?;
     let mappings = read_map_file_mappings(host.files, map_path)?;
     let profile = configuration.profile();
-    let banner = identity_banner(output, provider.as_ref(), profile.as_deref());
-    report.log(output, &banner);
+    if let Some(banner) = identity_banner(output, provider.as_ref(), profile.as_deref()) {
+        report.log(output, &banner);
+    }
     let checks = validate_remote_keys(provider.as_ref(), mappings)?;
 
     let provider_name = configuration.target_provider()?;
