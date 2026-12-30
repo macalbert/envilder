@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Accepted. [ADR-0015](./0015-shared-rust-core.md) adds the Rust core.
 
 ## Context
 

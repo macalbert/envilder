@@ -1,9 +1,9 @@
 import { inject, injectable } from 'inversify';
 import { EnvironmentFileError } from '../../domain/errors/DomainErrors.js';
-import {
-  type MapFileViolation,
-  validateMapFile,
-} from '../../domain/MapFileValidator.js';
+import type {
+  IMapFileValidator,
+  MapFileViolation,
+} from '../../domain/ports/IMapFileValidator.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
 import type { ValidateMapFileCommand } from './ValidateMapFileCommand.js';
@@ -20,6 +20,8 @@ export class ValidateMapFileCommandHandler {
   constructor(
     @inject(TYPES.IVariableStore)
     private readonly variableStore: IVariableStore,
+    @inject(TYPES.IMapFileValidator)
+    private readonly mapFileValidator: IMapFileValidator,
   ) {}
 
   async handle(command: ValidateMapFileCommand): Promise<MapFileViolation[]> {
@@ -32,41 +34,9 @@ export class ValidateMapFileCommandHandler {
       );
     }
 
-    let document: unknown;
-    try {
-      document = JSON.parse(content);
-    } catch (error) {
-      return [
-        {
-          key: '(root)',
-          message:
-            `Invalid JSON in parameter map file: ${command.mapPath}` +
-            describeParseLocation(error),
-        },
-      ];
-    }
-
-    return validateMapFile(document, {
+    return this.mapFileValidator.validate(content, command.mapPath, {
       overrides: command.overrides,
       supportedProviders: command.supportedProviders,
     });
   }
-}
-
-/**
- * Where parsing stopped, never what it found there: the parser's own message
- * quotes the surrounding text, which can be a mapped value or a secret pasted
- * into the file.
- */
-function describeParseLocation(error: unknown): string {
-  const message = error instanceof Error ? error.message : '';
-  const lineAndColumn = /line (\d+) column (\d+)/.exec(message);
-  if (lineAndColumn !== null) {
-    return ` (line ${lineAndColumn[1]}, column ${lineAndColumn[2]})`;
-  }
-  const position = /at position (\d+)/.exec(message);
-  if (position !== null) {
-    return ` (at position ${position[1]})`;
-  }
-  return '';
 }

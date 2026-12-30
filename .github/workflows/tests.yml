@@ -32,6 +32,7 @@ jobs:
     outputs:
       core: ${{ steps.filter.outputs.core }}
       skill: ${{ steps.filter.outputs.skill }}
+      rust_core: ${{ steps.filter.outputs.rust_core }}
     steps:
       - name: 🧱 Checkout
         uses: actions/checkout@v7
@@ -57,6 +58,12 @@ jobs:
               - "tests/skills/**"
               - "spec/**"
               - "tests/spec/**"
+            rust_core:
+              - ".github/workflows/tests.yml"
+              - "scripts/core.mjs"
+              - "src/envilder-core/**"
+              - "tests/envilder-core/**"
+              - "src/envilder/core/infrastructure/rustCore/**"
 
   # The skill and schema tests read only repository files, so they run
   # without secrets: fork pull requests that only touch the skill or the
@@ -93,6 +100,39 @@ jobs:
 
       - name: 📜 Read the Map (Run skill and schema tests)
         run: pnpm exec vitest run tests/skills tests/spec
+
+  # The toolchain runs in the pinned Rust image, so this job needs only
+  # Docker and the Node.js already on the runner, no secrets or packages.
+  # Both architectures must build the module that is committed, byte for byte.
+  # The path check gates the steps, not the job: a skipped matrix job reports one
+  # unexpanded name, so the required check of each runner would never arrive.
+  rust-core:
+    needs: changes
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    env:
+      IS_RELEVANT: ${{ github.event_name == 'workflow_dispatch' || (needs.changes.outputs.rust_core == 'true' && !github.event.pull_request.draft) }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - name: 🧱 Enter the Pipe (Checkout)
+        if: env.IS_RELEVANT == 'true'
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 🏁 Flagpole (Check format, lints and tests)
+        if: env.IS_RELEVANT == 'true'
+        run: node scripts/core.mjs check
+
+      - name: 🔍 Inspect the Castle (Verify the embedded module is up to date)
+        if: env.IS_RELEVANT == 'true'
+        run: node scripts/core.mjs verify
 
   powerup-test:
     needs: changes

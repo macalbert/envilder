@@ -217,6 +217,32 @@ updates:
   assignees:
   - macalbert
 
+- package-ecosystem: cargo
+  directories:
+  - "/src/envilder-core"
+  pull-request-branch-name:
+    separator: "/"
+  schedule:
+    interval: weekly
+    day: monday
+    time: "10:00"
+    timezone: Europe/Madrid
+  open-pull-requests-limit: 1
+  cooldown:
+    default-days: 7
+    semver-major-days: 14
+  groups:
+    cargo-minor-patch:
+      patterns:
+      - "*"
+      update-types:
+      - minor
+      - patch
+  labels:
+  - "dependencies"
+  assignees:
+  - macalbert
+
 - package-ecosystem: github-actions
   # "/" covers .github/workflows and the root action.yml; every local
   # action folder needs its own entry

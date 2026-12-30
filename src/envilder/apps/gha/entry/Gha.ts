@@ -9,8 +9,8 @@ import {
   InvalidArgumentError,
 } from '../../../core/domain/errors/DomainErrors.js';
 import type { MapFileConfig } from '../../../core/domain/MapFileConfig.js';
-import type { MapFileViolation } from '../../../core/domain/MapFileValidator.js';
 import type { ILogger } from '../../../core/domain/ports/ILogger.js';
+import type { MapFileViolation } from '../../../core/domain/ports/IMapFileValidator.js';
 import { GitHubActionsLogger } from '../../../core/infrastructure/github/GitHubActionsLogger.js';
 import { ConsoleLogger } from '../../../core/infrastructure/logger/ConsoleLogger.js';
 import { readMapFileConfig } from '../../../core/infrastructure/variableStore/FileVariableStore.js';

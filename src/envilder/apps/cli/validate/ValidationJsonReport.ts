@@ -5,7 +5,7 @@ import {
   summarizeEnvFileFailures,
   summarizeValueFailures,
 } from '../../../core/domain/EnvFileComparison.js';
-import type { MapFileViolation } from '../../../core/domain/MapFileValidator.js';
+import type { MapFileViolation } from '../../../core/domain/ports/IMapFileValidator.js';
 import {
   type RemoteKeyCheck,
   type SecretExistenceStatus,

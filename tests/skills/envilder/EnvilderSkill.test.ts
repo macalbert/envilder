@@ -6,10 +6,8 @@ import { parse as parseDotenv } from 'dotenv';
 import { describe, expect, it } from 'vitest';
 import { SUPPORTED_PROVIDERS } from '../../../src/envilder/apps/shared/ContainerConfiguration';
 import { compareEnvFileKeys } from '../../../src/envilder/core/domain/EnvFileComparison';
-import {
-  type MapFileValidationContext,
-  validateMapFile,
-} from '../../../src/envilder/core/domain/MapFileValidator';
+import type { MapFileValidationContext } from '../../../src/envilder/core/domain/ports/IMapFileValidator';
+import { RustMapFileValidator } from '../../../src/envilder/core/infrastructure/rustCore/RustMapFileValidator';
 
 const REPO_ROOT = resolve(__dirname, '../../..');
 const SKILL_DIR = join(REPO_ROOT, 'skills/envilder');
@@ -199,8 +197,16 @@ function readScenario(path: string): unknown {
   return JSON.parse(readFileSync(join(SCENARIOS_DIR, path), 'utf-8'));
 }
 
+function validateAsCli(content: string) {
+  return new RustMapFileValidator().validate(
+    content,
+    'envilder.json',
+    CLI_CONTEXT,
+  );
+}
+
 function scenarioViolationKeys(path: string): string[] {
-  return validateMapFile(readScenario(path), CLI_CONTEXT).map((v) => v.key);
+  return validateAsCli(JSON.stringify(readScenario(path))).map((v) => v.key);
 }
 
 function compareScenarioKeys(mapFile: string, envFile: string) {
@@ -317,7 +323,7 @@ describe('Envilder Agent Skill: references match the implementation', () => {
     'Should_PassCliValidation_When_JsonExampleIn_%s',
     (_file, code) => {
       // Act
-      const actual = validateMapFile(JSON.parse(code), CLI_CONTEXT);
+      const actual = validateAsCli(code);
 
       // Assert
       expect(actual).toEqual([]);

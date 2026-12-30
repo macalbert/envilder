@@ -3,7 +3,9 @@
  * names. Centralized here so every layer that accepts a name coming from a map
  * file or caller input (entity construction, mapping parsing, `.env` writing)
  * shares a single source of truth instead of duplicating the same regex and
- * message.
+ * message. The map file check applies the same rule from the shared core
+ * (`environment_variable_name.rs`): change both together until the rest of the
+ * callers use the core as well.
  *
  * The rule enforces one invariant: **an accepted name must survive a `.env`
  * round-trip as itself and nothing else.**
@@ -106,7 +108,7 @@ export function nonPortableEnvFileNamesMessage(names: string[]): string {
  * Quotes an untrusted name for a message, so a name carrying a line
  * terminator cannot break the message across lines.
  */
-export function quoteName(name: string): string {
+function quoteName(name: string): string {
   // JSON.stringify escapes CR, LF and the other control characters, but leaves
   // U+2028/U+2029 literal even though they terminate a line in JavaScript.
   return JSON.stringify(name)

@@ -2,16 +2,21 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
 import addFormats from 'ajv-formats';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
-  type MapFileValidationContext,
-  validateMapFile,
-} from '../../../../src/envilder/core/domain/MapFileValidator';
-import { MAP_FILE_PROVIDERS } from '../../../../src/envilder/core/domain/ProviderConfiguration';
+  invalidEnvironmentVariableNameMessage,
+  isValidEnvironmentVariableName,
+} from '../../../../../src/envilder/core/domain/EnvironmentVariableName';
+import {
+  requiredFieldMessage,
+  unsupportedProviderMessage,
+} from '../../../../../src/envilder/core/domain/ProviderConfiguration';
+import type { MapFileValidationContext } from '../../../../../src/envilder/core/domain/ports/IMapFileValidator';
+import { RustMapFileValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileValidator';
 
 const SCHEMA_CONTEXT: MapFileValidationContext = {
   overrides: {},
-  supportedProviders: MAP_FILE_PROVIDERS,
+  supportedProviders: ['aws', 'azure', 'gcp', 'hashicorp', 'file'],
 };
 
 const CLI_CONTEXT: MapFileValidationContext = {
@@ -19,14 +24,10 @@ const CLI_CONTEXT: MapFileValidationContext = {
   supportedProviders: ['aws', 'azure'],
 };
 
+const MAP_PATH = 'envilder.json';
 const VAULT_URL = 'https://my-vault.vault.azure.net';
 const SECRET_LOOKING_VALUE = 'fake-secret-value-9Zq4Rt7Wm2Lp';
 
-/**
- * Documents on both sides of every rule in `spec/map-file.v1.json`. The
- * validator must reach the same verdict as the schema itself on each one, so
- * the schema stays the source of truth.
- */
 const SCHEMA_CASES: ReadonlyArray<readonly [string, unknown]> = [
   ['EmptyObject', {}],
   ['OnlyMappings', { DB_URL: '/app/db', API_KEY: '/app/key' }],
@@ -101,7 +102,7 @@ const SCHEMA_CASES: ReadonlyArray<readonly [string, unknown]> = [
 const schemaValidator = (() => {
   const schema = JSON.parse(
     readFileSync(
-      resolve(__dirname, '../../../../spec/map-file.v1.json'),
+      resolve(__dirname, '../../../../../spec/map-file.v1.json'),
       'utf-8',
     ),
   );
@@ -110,7 +111,13 @@ const schemaValidator = (() => {
   return ajv.compile(schema);
 })();
 
-describe('validateMapFile', () => {
+describe('RustMapFileValidator', () => {
+  let sut: RustMapFileValidator;
+
+  beforeEach(() => {
+    sut = new RustMapFileValidator();
+  });
+
   it.each(SCHEMA_CASES)(
     'Should_AgreeWithPublishedSchema_When_DocumentIs%s',
     (_name, document) => {
@@ -118,7 +125,11 @@ describe('validateMapFile', () => {
       const expected = schemaValidator(document);
 
       // Act
-      const actual = validateMapFile(document, SCHEMA_CONTEXT);
+      const actual = sut.validate(
+        JSON.stringify(document),
+        MAP_PATH,
+        SCHEMA_CONTEXT,
+      );
 
       // Assert
       expect(actual.length === 0).toBe(expected);
@@ -134,7 +145,11 @@ describe('validateMapFile', () => {
     };
 
     // Act
-    const actual = validateMapFile(document, CLI_CONTEXT);
+    const actual = sut.validate(
+      JSON.stringify(document),
+      MAP_PATH,
+      CLI_CONTEXT,
+    );
 
     // Assert
     expect(actual).toEqual([]);
@@ -150,7 +165,11 @@ describe('validateMapFile', () => {
     };
 
     // Act
-    const actual = validateMapFile(document, CLI_CONTEXT);
+    const actual = sut.validate(
+      JSON.stringify(document),
+      MAP_PATH,
+      CLI_CONTEXT,
+    );
 
     // Assert
     expect(actual.map((violation) => violation.key)).toEqual([
@@ -166,7 +185,11 @@ describe('validateMapFile', () => {
     const document = { $config: { provider: 'vault' } };
 
     // Act
-    const actual = validateMapFile(document, CLI_CONTEXT);
+    const actual = sut.validate(
+      JSON.stringify(document),
+      MAP_PATH,
+      CLI_CONTEXT,
+    );
 
     // Assert
     expect(actual).toEqual([
@@ -183,7 +206,11 @@ describe('validateMapFile', () => {
     const document = { $config: { provider: 'gcp', projectId: 'p' } };
 
     // Act
-    const actual = validateMapFile(document, CLI_CONTEXT);
+    const actual = sut.validate(
+      JSON.stringify(document),
+      MAP_PATH,
+      CLI_CONTEXT,
+    );
 
     // Assert
     expect(actual.map((violation) => violation.message)).toEqual([
@@ -198,7 +225,11 @@ describe('validateMapFile', () => {
     };
 
     // Act
-    const actual = validateMapFile(document, CLI_CONTEXT);
+    const actual = sut.validate(
+      JSON.stringify(document),
+      MAP_PATH,
+      CLI_CONTEXT,
+    );
 
     // Assert
     expect(actual).toEqual([
@@ -215,7 +246,11 @@ describe('validateMapFile', () => {
     const document = { $config: { vaultUrl: VAULT_URL } };
 
     // Act
-    const actual = validateMapFile(document, CLI_CONTEXT);
+    const actual = sut.validate(
+      JSON.stringify(document),
+      MAP_PATH,
+      CLI_CONTEXT,
+    );
 
     // Assert
     expect(actual).toEqual([
@@ -232,7 +267,11 @@ describe('validateMapFile', () => {
     const document = { $config: { provider: 'azure' } };
 
     // Act
-    const actual = validateMapFile(document, CLI_CONTEXT);
+    const actual = sut.validate(
+      JSON.stringify(document),
+      MAP_PATH,
+      CLI_CONTEXT,
+    );
 
     // Assert
     expect(actual).toEqual([
@@ -253,7 +292,7 @@ describe('validateMapFile', () => {
     };
 
     // Act
-    const actual = validateMapFile(document, context);
+    const actual = sut.validate(JSON.stringify(document), MAP_PATH, context);
 
     // Assert
     expect(actual).toEqual([
@@ -274,7 +313,7 @@ describe('validateMapFile', () => {
     };
 
     // Act
-    const actual = validateMapFile(document, context);
+    const actual = sut.validate(JSON.stringify(document), MAP_PATH, context);
 
     // Assert
     expect(actual).toEqual([
@@ -295,7 +334,7 @@ describe('validateMapFile', () => {
     };
 
     // Act
-    const actual = validateMapFile(document, context);
+    const actual = sut.validate(JSON.stringify(document), MAP_PATH, context);
 
     // Assert
     expect(actual).toEqual([]);
@@ -313,7 +352,7 @@ describe('validateMapFile', () => {
     };
 
     // Act
-    const actual = validateMapFile(document, context);
+    const actual = sut.validate(JSON.stringify(document), MAP_PATH, context);
 
     // Assert
     expect(actual.map((violation) => violation.key)).toEqual([
@@ -331,18 +370,93 @@ describe('validateMapFile', () => {
     };
 
     // Act
-    const actual = validateMapFile(document, CLI_CONTEXT);
+    const actual = sut.validate(
+      JSON.stringify(document),
+      MAP_PATH,
+      CLI_CONTEXT,
+    );
 
     // Assert
     expect(JSON.stringify(actual)).not.toContain(SECRET_LOOKING_VALUE);
   });
+
+  it.each(['DB_URL', 'a.b-c', 'Database/Password'])(
+    'Should_AcceptSameNamesAsEnvFileWriter_When_NameIs_%j',
+    (name) => {
+      // Arrange
+      const expected = isValidEnvironmentVariableName(name);
+
+      // Act
+      const actual = sut.validate(
+        JSON.stringify({ [name]: '/a' }),
+        MAP_PATH,
+        CLI_CONTEXT,
+      );
+
+      // Assert
+      expect(actual.length === 0).toBe(expected);
+    },
+  );
+
+  it.each(['A B', 'A=B', 'A\nB', 'A\u2028B', 'contrasenyà', '"q"', '\u0001'])(
+    'Should_RejectWithSameMessageAsEnvFileWriter_When_NameIs_%j',
+    (name) => {
+      // Arrange
+      const expected = `${invalidEnvironmentVariableNameMessage(name)}.`;
+
+      // Act
+      const actual = sut.validate(
+        JSON.stringify({ [name]: '/a' }),
+        MAP_PATH,
+        CLI_CONTEXT,
+      );
+
+      // Assert
+      expect(actual).toEqual([{ key: name, message: expected }]);
+    },
+  );
+
+  it('Should_RejectWithSameMessageAsEnvFileWriter_When_NameIsProto', () => {
+    // Arrange
+    const expected = `${invalidEnvironmentVariableNameMessage('__proto__')}.`;
+
+    // Act
+    const actual = sut.validate('{"__proto__": "/a"}', MAP_PATH, CLI_CONTEXT);
+
+    // Assert
+    expect(actual).toEqual([{ key: '__proto__', message: expected }]);
+  });
+
+  it.each([
+    [{ provider: 'gcp' }, unsupportedProviderMessage('gcp', ['aws', 'azure'])],
+    [{ provider: 'azure' }, requiredFieldMessage('vaultUrl', 'azure')],
+  ])(
+    'Should_ReportSameMessageAsProviderWiring_When_ConfigIs_%j',
+    (config, expected) => {
+      // Act
+      const actual = sut.validate(
+        JSON.stringify({ $config: config }),
+        MAP_PATH,
+        CLI_CONTEXT,
+      );
+
+      // Assert
+      expect(actual.map((v) => v.message.replace(/\.$/, ''))).toEqual([
+        expected.replace(/\.$/, ''),
+      ]);
+    },
+  );
 
   it('Should_QuoteKey_When_KeyContainsLineBreak', () => {
     // Arrange
     const document = { 'A\nB': 5 };
 
     // Act
-    const actual = validateMapFile(document, CLI_CONTEXT);
+    const actual = sut.validate(
+      JSON.stringify(document),
+      MAP_PATH,
+      CLI_CONTEXT,
+    );
 
     // Assert
     expect(actual.every((violation) => !violation.message.includes('\n'))).toBe(

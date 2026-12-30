@@ -12,7 +12,7 @@ public issue.
 |------|---------|---------|
 | **Node.js** | 22.12+ | CLI, GHA, Node.js SDK, IaC, Website |
 | **pnpm** | 11+ | Monorepo package manager |
-| **Docker** | Latest | Acceptance tests (TestContainers) |
+| **Docker** | Latest | Acceptance tests (TestContainers), Rust core toolchain |
 | **.NET** | 10+ | .NET SDK |
 | **Python** | 3.11+ | Python SDK |
 | **uv** | Latest | Python dependency management |
@@ -44,6 +44,7 @@ envilder/
 ├── src/envilder/          # CLI + GitHub Action (TypeScript core)
 │   ├── core/              # Domain, Application, Infrastructure
 │   └── apps/              # CLI, GHA, shared DI
+├── src/envilder-core/     # Shared rules in Rust, embedded as WebAssembly
 ├── src/sdks/
 │   ├── nodejs/            # Node.js SDK (@envilder/sdk)
 │   ├── dotnet/            # .NET SDK (Envilder NuGet)
@@ -92,6 +93,26 @@ pnpm local:install             # Build + pack + install globally
 pnpm local:test-run            # Run CLI against sample map
 pnpm dev:run                   # Run CLI via tsx (dev mode)
 ```
+
+### Rust core
+
+The map file validation of the CLI and the GitHub Action lives in
+`src/envilder-core` ([ADR-0015](docs/adr/0015-shared-rust-core.md)). The SDKs
+still have their own copy of these rules until phase 2 of that ADR, so change
+them too when a rule changes.
+
+You need Docker only when you change the core: the toolchain runs in the
+official Rust image. It works on Windows, macOS and Linux, on x64 and arm64, and
+every machine builds the same bytes.
+
+```bash
+pnpm core:check               # rustfmt, clippy and tests
+pnpm core:format              # Format sources and tests
+pnpm core:build               # Regenerate the module the CLI embeds
+pnpm core:verify              # Verify the committed module is fresh
+```
+
+After `pnpm core:build`, run `pnpm build:gha` and commit both generated files.
 
 ### Node.js SDK
 
@@ -144,6 +165,7 @@ reference: if they pass, the style is right.
 | TypeScript | [Biome](https://biomejs.dev/) rules in [`biome.json`](biome.json), `tsc` strict mode | `pnpm format:check` and `pnpm lint` |
 | C# | [.NET coding conventions](https://learn.microsoft.com/dotnet/csharp/fundamentals/coding-style/coding-conventions) as configured in [`.editorconfig`](src/sdks/dotnet/.editorconfig) | `make check-sdk-dotnet` |
 | Python | [PEP 8](https://peps.python.org/pep-0008/) through [black](https://black.readthedocs.io/) and isort, typed with mypy strict mode ([`pyproject.toml`](src/sdks/python/pyproject.toml)) | `make check-sdk-python` |
+| Rust | [Rust Style Guide](https://doc.rust-lang.org/style-guide/) through rustfmt, clippy with warnings as errors | `pnpm core:check` |
 | Markdown | [markdownlint](https://github.com/DavidAnson/markdownlint) rules in [`.markdownlint.json`](.markdownlint.json) | `markdownlint "**/*.md"` |
 
 CI runs these checks on every pull request and fails on any violation.
@@ -239,13 +261,13 @@ ci(coverage): add Node.js SDK to coverage report
 - **Structure**: AAA pattern with explicit `// Arrange`, `// Act`,
   `// Assert` markers (each at most once per test)
 - **Frameworks**: Vitest (TS), xUnit + NSubstitute (.NET),
-  pytest (Python)
+  pytest (Python), `cargo test` (Rust)
 
 ## CI Workflows
 
 | Workflow | Trigger | Scope |
 |----------|---------|-------|
-| `tests.yml` | PR (CLI paths) | CLI + GHA unit/e2e tests |
+| `tests.yml` | PR (CLI paths) | CLI + GHA unit/e2e tests, Rust core checks |
 | `tests-nodejs-sdk.yml` | PR (SDK paths) | Node.js SDK tests |
 | `tests-dotnet-sdk.yml` | PR (.NET paths) | .NET SDK tests |
 | `tests-python-sdk.yml` | PR (Python paths) | Python SDK tests |
