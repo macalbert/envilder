@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -45,7 +45,11 @@ function readDistFile(file: string): string {
 }
 
 function isPublished(path: string | undefined): boolean {
-  return path !== undefined && existsSync(resolve(distDirectory, `.${path}`));
+  const file = statSync(resolve(distDirectory, `.${path ?? ''}`), {
+    throwIfNoEntry: false,
+  });
+
+  return file?.isFile() ?? false;
 }
 
 function getAttribute(tag: string, attribute: string): string | undefined {
