@@ -12,6 +12,8 @@ import {
 import type { MapFileConfig } from '../../core/domain/MapFileConfig.js';
 import type { IEnvironmentVariableNameValidator } from '../../core/domain/ports/IEnvironmentVariableNameValidator.js';
 import type { ILogger } from '../../core/domain/ports/ILogger.js';
+import type { IMapFileParser } from '../../core/domain/ports/IMapFileParser.js';
+import type { IMapFileUpdater } from '../../core/domain/ports/IMapFileUpdater.js';
 import type { ISecretMasker } from '../../core/domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../core/domain/ports/ISecretProvider.js';
 import type { IVariableStore } from '../../core/domain/ports/IVariableStore.js';
@@ -20,6 +22,8 @@ import { createAzureSecretProvider } from '../../core/infrastructure/azure/Azure
 import { NoOpSecretMasker } from '../../core/infrastructure/github/NoOpSecretMasker.js';
 import { ConsoleLogger } from '../../core/infrastructure/logger/ConsoleLogger.js';
 import { RustEnvironmentVariableNameValidator } from '../../core/infrastructure/rustCore/RustEnvironmentVariableNameValidator.js';
+import { RustMapFileParser } from '../../core/infrastructure/rustCore/RustMapFileParser.js';
+import { RustMapFileUpdater } from '../../core/infrastructure/rustCore/RustMapFileUpdater.js';
 import {
   type ProviderProblem,
   selectProvider,
@@ -57,6 +61,20 @@ export function configureInfrastructureServices(
         TYPES.IEnvironmentVariableNameValidator,
       )
       .to(RustEnvironmentVariableNameValidator)
+      .inSingletonScope();
+  }
+
+  if (!container.isBound(TYPES.IMapFileParser)) {
+    container
+      .bind<IMapFileParser>(TYPES.IMapFileParser)
+      .to(RustMapFileParser)
+      .inSingletonScope();
+  }
+
+  if (!container.isBound(TYPES.IMapFileUpdater)) {
+    container
+      .bind<IMapFileUpdater>(TYPES.IMapFileUpdater)
+      .to(RustMapFileUpdater)
       .inSingletonScope();
   }
 

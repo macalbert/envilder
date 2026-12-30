@@ -7,6 +7,7 @@ import {
 } from '../../../../../src/envilder/core/domain/errors/DomainErrors';
 import { ConsoleLogger } from '../../../../../src/envilder/core/infrastructure/logger/ConsoleLogger';
 import { RustEnvironmentVariableNameValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvironmentVariableNameValidator';
+import { RustMapFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileParser';
 import {
   FileVariableStore,
   readMapFileConfig,
@@ -158,6 +159,7 @@ describe('FileVariableStore', () => {
     sut = new FileVariableStore(
       new ConsoleLogger(),
       new RustEnvironmentVariableNameValidator(),
+      new RustMapFileParser(),
     );
   });
 
@@ -177,6 +179,7 @@ describe('FileVariableStore', () => {
         new FileVariableStore(
           undefined as unknown as ConsoleLogger,
           new RustEnvironmentVariableNameValidator(),
+          new RustMapFileParser(),
         );
 
       // Assert
@@ -292,6 +295,7 @@ describe('FileVariableStore', () => {
       const store = new FileVariableStore(
         logger,
         new RustEnvironmentVariableNameValidator(),
+        new RustMapFileParser(),
       );
 
       // Act
@@ -314,6 +318,7 @@ describe('FileVariableStore', () => {
       const store = new FileVariableStore(
         logger,
         new RustEnvironmentVariableNameValidator(),
+        new RustMapFileParser(),
       );
 
       // Act

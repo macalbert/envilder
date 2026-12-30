@@ -3,7 +3,8 @@
 use std::ptr::slice_from_raw_parts_mut;
 
 use super::{
-    environment_variable_name_endpoint, map_file_validation_endpoint, provider_selection_endpoint,
+    environment_variable_name_endpoint, map_file_reading_endpoint, map_file_update_endpoint,
+    map_file_validation_endpoint, provider_selection_endpoint,
 };
 
 #[unsafe(no_mangle)]
@@ -48,6 +49,66 @@ pub unsafe extern "C" fn validate_environment_variable_name(
 pub unsafe extern "C" fn select_provider(pointer: *mut u8, length: usize) -> u64 {
     // SAFETY: the caller follows the contract of `exchange`.
     unsafe { exchange(pointer, length, provider_selection_endpoint::respond) }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn read_map_file_config(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            map_file_reading_endpoint::respond_with_config,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn read_map_file_mappings(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            map_file_reading_endpoint::respond_with_mappings,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn resolve_map_file_target(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            map_file_update_endpoint::respond_with_target,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn decide_map_file_update(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            map_file_update_endpoint::respond_with_decision,
+        )
+    }
 }
 
 /// Returns the response pointer in the high 32 bits and its length in the low
