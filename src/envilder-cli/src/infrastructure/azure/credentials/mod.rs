@@ -7,7 +7,7 @@ mod failure_detail;
 mod managed_identity;
 pub mod powershell;
 pub mod selection;
-mod workload_identity;
+pub mod workload_identity;
 
 use std::sync::Arc;
 

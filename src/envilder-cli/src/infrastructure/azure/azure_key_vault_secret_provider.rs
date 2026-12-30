@@ -13,6 +13,7 @@ use futures::TryStreamExt;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use tokio::runtime::Runtime;
 use tokio::task::JoinSet;
+use url::Url;
 
 use super::key_vault_failure::{is_not_found, listing_failure, reason};
 use super::secret_names::SecretNames;
@@ -58,9 +59,11 @@ impl AzureKeyVaultSecretProvider {
             max_retries: MAX_RETRIES,
             ..Default::default()
         });
-        let client = SecretClient::new(vault_url, credential, Some(options))
-            .map(Arc::new)
-            .map_err(|error| reason(&error));
+        let client = check_address(vault_url).and_then(|()| {
+            SecretClient::new(vault_url, credential, Some(options))
+                .map(Arc::new)
+                .map_err(|error| reason(&error))
+        });
         Self {
             runtime,
             client,
@@ -72,6 +75,17 @@ impl AzureKeyVaultSecretProvider {
         let name = self.names.borrow_mut().resolve(reference)?;
         Ok(utf8_percent_encode(&name, SEGMENT).to_string())
     }
+}
+
+/// The SDK repeats the whole address in its error, credentials included.
+fn check_address(vault_url: &str) -> Result<(), String> {
+    if Url::parse(vault_url).is_ok_and(|it| it.scheme() == "https") {
+        return Ok(());
+    }
+    Err(
+        "Invalid vault URL: it must be an https address, such as https://my-vault.vault.azure.net."
+            .to_owned(),
+    )
 }
 
 impl SecretProvider for AzureKeyVaultSecretProvider {

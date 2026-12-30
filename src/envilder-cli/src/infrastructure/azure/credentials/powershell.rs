@@ -4,6 +4,7 @@ use std::time::Duration;
 use async_trait::async_trait;
 use azure_core::credentials::AccessToken;
 use azure_core::time::{Duration as TokenLifetime, OffsetDateTime, parse_rfc3339};
+use serde_json::{Deserializer, Value};
 use tokio::process::Command;
 
 use super::chain::{Link, LinkFailure};
@@ -124,24 +125,49 @@ async fn request(resource: &str, tenant: &str) -> Result<AccessToken, String> {
         .env(RESOURCE_VARIABLE, resource)
         .env(TENANT_VARIABLE, tenant);
     let output = run(&mut command).await?;
-    read_token(&output).ok_or_else(|| "PowerShell returned no access token".to_owned())
+    read_token(&output.stdout, &output.stderr)
 }
 
-async fn run(command: &mut Command) -> Result<String, String> {
+struct Answer {
+    stdout: String,
+    stderr: String,
+}
+
+async fn run(command: &mut Command) -> Result<Answer, String> {
     command.stdin(Stdio::null()).kill_on_drop(true);
     let output = tokio::time::timeout(PROCESS_TIMEOUT, command.output())
         .await
         .map_err(|_| "PowerShell did not answer in time".to_owned())?
         .map_err(|error| error.to_string())?;
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
     if !output.status.success() {
-        return Err(String::from_utf8_lossy(&output.stderr).into_owned());
+        return Err(stderr);
     }
-    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+    let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
+    Ok(Answer { stdout, stderr })
 }
 
-fn read_token(output: &str) -> Option<AccessToken> {
-    let document: serde_json::Value = serde_json::from_str(output.trim()).ok()?;
-    let token = document["Token"].as_str()?.to_owned();
+/// PowerShell can print warnings before the token, and exit with 0 when there is none.
+pub fn read_token(output: &str, errors: &str) -> Result<AccessToken, String> {
+    let token = output
+        .match_indices('{')
+        .find_map(|(start, _)| token_at(&output[start..]));
+    if let Some(token) = token {
+        return Ok(token);
+    }
+    if errors.trim().is_empty() {
+        return Err("PowerShell returned no access token".to_owned());
+    }
+    Err(errors.to_owned())
+}
+
+fn token_at(output: &str) -> Option<AccessToken> {
+    let mut documents = Deserializer::from_str(output).into_iter::<Value>();
+    let document = documents.next()?.ok()?;
+    let token = document["Token"]
+        .as_str()
+        .filter(|it| !it.is_empty())?
+        .to_owned();
     Some(AccessToken::new(
         token,
         expiry(document["ExpiresOn"].as_str()),
