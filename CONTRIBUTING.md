@@ -102,8 +102,8 @@ still have their own copy of these rules until phase 2 of that ADR, so change
 them too when a rule changes.
 
 You need Docker only when you change the core: the toolchain runs in the
-official Rust image as `linux/arm64`. On x64, Docker Desktop emulates it, and
-Docker on Linux needs QEMU set up for arm64.
+official Rust image. It works on Windows, macOS and Linux, on x64 and arm64, and
+every machine builds the same bytes.
 
 ```bash
 pnpm core:check               # rustfmt, clippy and tests

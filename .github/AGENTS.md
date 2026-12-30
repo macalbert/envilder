@@ -56,8 +56,8 @@ e2e/                         End-to-end tests (TestContainers)
   reject stale bundles via `pnpm verify:gha`.
 - After changing `src/envilder-core/`, run `pnpm core:check`, `pnpm core:build`
   and then `pnpm build:gha`, and commit the generated files: CI rebuilds the
-  module and rejects a stale one. The Rust toolchain runs in Docker as
-  `linux/arm64`: on Linux x64, Docker needs QEMU set up for arm64.
+  module and rejects a stale one. The Rust toolchain runs in Docker,
+  natively on x64 and arm64.
 - `pnpm format` **writes** files (Biome --write). Use `pnpm format:check` for
   validation only.
 - SDKs are independent: they share the map-file format but have zero code
