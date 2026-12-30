@@ -25,10 +25,7 @@ import {
 const NATIVE_BINARY = process.env.ENVILDER_NATIVE_BIN;
 const NODE_CLI = resolve('lib/envilder/apps/cli/entry/Index.js');
 
-/**
- * Trusting a throwaway authority through SSL_CERT_FILE works on Linux only,
- * and the name of the fake vault has to resolve to this machine.
- */
+/** SSL_CERT_FILE works on Linux only. */
 const CAN_RUN =
   Boolean(NATIVE_BINARY) &&
   process.platform === 'linux' &&
@@ -55,7 +52,6 @@ describe.skipIf(!CAN_RUN)(
       await rm(directory, { recursive: true, force: true });
     });
 
-    /** Every run gets its own directory and fake vault. */
     async function observe(
       command: readonly string[],
       parityCase: AzureParityCase,

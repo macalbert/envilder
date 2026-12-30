@@ -1,4 +1,3 @@
-/// What the SDK says went wrong, without its own heading and documentation link.
 pub fn failure_detail(error: &azure_core::Error) -> String {
     let message = error.to_string();
     let message = message

@@ -11,8 +11,7 @@ pub enum CommandKind {
 pub enum Takes {
     Nothing,
     Value,
-    /// A value that is rejected when it starts with `-`, because it is almost
-    /// always the next option, which would be swallowed and later echoed.
+    /// A value starting with `-` is almost always the next option, swallowed and later echoed.
     Name,
 }
 

@@ -9,8 +9,6 @@ use crate::application::validate_env_file::compare_env_file_values::ValueCheck;
 use crate::apps::cli::output::Output;
 use crate::domain::utf16::units;
 
-/// Collects the results and prints them as one document at the end, so
-/// everything else goes to stderr.
 pub struct JsonReport {
     results: ValidationResults,
 }
@@ -29,7 +27,6 @@ impl JsonReport {
         }
     }
 
-    /// `error` is what stopped the run before every step finished.
     pub fn print(mut self, output: &mut Output, error: Option<&str>) {
         self.results.error = error.map(units);
         output.line(&validation_report(&self.results).to_pretty_string("  "));

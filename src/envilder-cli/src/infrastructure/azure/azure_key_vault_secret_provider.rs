@@ -68,7 +68,6 @@ impl AzureKeyVaultSecretProvider {
         }
     }
 
-    /// The segment of the request for a map file reference.
     fn segment(&self, reference: &str) -> Result<String, String> {
         let name = self.names.borrow_mut().resolve(reference)?;
         Ok(utf8_percent_encode(&name, SEGMENT).to_string())
@@ -109,8 +108,7 @@ impl SecretProvider for AzureKeyVaultSecretProvider {
         self.runtime.block_on(all(writes))
     }
 
-    /// Lists the names of the vault once, which reads no value. A disabled
-    /// secret cannot be read, so it counts as missing.
+    /// A disabled secret cannot be read, so it counts as missing.
     fn check_secrets_exist(
         &self,
         paths: &[String],
@@ -203,7 +201,6 @@ async fn write(client: &SecretClient, segment: &str, value: String) -> Result<()
         .map_err(failed)
 }
 
-/// Runs every operation at once and keeps their order.
 async fn all<T: Send + 'static>(
     operations: impl Iterator<Item = impl Future<Output = T> + Send + 'static>,
 ) -> Vec<T> {

@@ -40,7 +40,6 @@ fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), S
     };
     let env_file = resolve_env_file(options.value("--envfile"))?;
 
-    // A single-secret push may name a map file that does not exist yet.
     let existing = map_file
         .as_deref()
         .filter(|path| single.is_none() || host.files.exists(path));

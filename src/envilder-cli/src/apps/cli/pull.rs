@@ -47,7 +47,6 @@ fn report(output: &mut Output, event: PullEvent) {
     }
 }
 
-/// The resolved secrets with their values masked, then the skipped ones.
 fn secrets_section(output: &mut Output, outcomes: &[SecretOutcome]) {
     if outcomes
         .iter()

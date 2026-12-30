@@ -1,5 +1,3 @@
-//! The credentials of the tools a developer is signed in with.
-
 use async_trait::async_trait;
 use azure_core::credentials::{AccessToken, TokenCredential};
 use azure_identity::{

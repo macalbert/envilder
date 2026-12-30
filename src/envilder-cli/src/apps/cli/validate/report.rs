@@ -4,7 +4,6 @@ use envilder_core::domain::validation_report::{CheckedMapFile, RemoteKeyCheck};
 use crate::application::validate_env_file::compare_env_file_values::ValueCheck;
 use crate::apps::cli::output::Output;
 
-/// Where each step of a validation is reported.
 pub trait ValidationReport {
     fn map_file_checked(&mut self, output: &mut Output, checked: &CheckedMapFile);
     fn env_file_checked(

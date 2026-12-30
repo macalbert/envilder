@@ -17,10 +17,8 @@ use crate::domain::ports::secret_provider::{
 /// `GetParameters` accepts at most 10 names per call.
 const BATCH_SIZE: usize = 10;
 
-/// Failures of a whole `GetParameters` call caused by one of its names.
 const PER_NAME_CODES: [&str; 2] = ["AccessDeniedException", "ValidationException"];
 
-/// Systems Manager Parameter Store. Nothing is contacted until the first use.
 pub struct AwsSsmSecretProvider {
     runtime: Runtime,
     profile: Option<String>,
@@ -118,7 +116,6 @@ fn same_for_all(
         .collect())
 }
 
-/// Runs every operation at once and keeps their order.
 async fn all<T: Send + 'static>(
     operations: impl Iterator<Item = impl Future<Output = T> + Send + 'static>,
 ) -> Vec<T> {

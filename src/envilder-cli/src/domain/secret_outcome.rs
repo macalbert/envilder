@@ -5,8 +5,6 @@ use super::masked::masked_path;
 use super::ports::secret_provider::ProviderError;
 use super::utf16::units;
 
-/// What fetching one variable of the map file gave. A missing or empty secret
-/// is skipped by a pull and compared as such by validate.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SecretOutcome {
     Resolved {
@@ -21,7 +19,6 @@ pub enum SecretOutcome {
     Failed(FetchFailure),
 }
 
-/// A secret that could not be fetched. The path is already masked.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FetchFailure {
     pub variable: String,
@@ -30,7 +27,6 @@ pub struct FetchFailure {
 }
 
 impl SecretOutcome {
-    /// Expired credentials are not an outcome of one secret: they stop the run.
     pub fn of(
         variable: &str,
         path: &str,

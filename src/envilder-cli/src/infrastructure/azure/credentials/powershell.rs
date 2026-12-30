@@ -1,5 +1,3 @@
-//! `AzurePowerShellCredential`, which `azure_identity` does not have.
-
 use std::process::Stdio;
 use std::time::Duration;
 
@@ -16,8 +14,7 @@ const PROCESS_TIMEOUT: Duration = Duration::from_secs(60);
 const RESOURCE_VARIABLE: &str = "AZURE_IDENTITY_POWERSHELL_RESOURCE";
 const TENANT_VARIABLE: &str = "AZURE_IDENTITY_POWERSHELL_TENANT_ID";
 
-/// The script of `@azure/identity`. The values travel in the environment, never
-/// in the script.
+/// The values travel in the environment, never in the script.
 const SCRIPT: &str = r#"
 $tenantId = $env:AZURE_IDENTITY_POWERSHELL_TENANT_ID
 $resource = $env:AZURE_IDENTITY_POWERSHELL_RESOURCE
@@ -130,7 +127,6 @@ async fn request(resource: &str, tenant: &str) -> Result<AccessToken, String> {
     read_token(&output).ok_or_else(|| "PowerShell returned no access token".to_owned())
 }
 
-/// The standard output, or what the failure said.
 async fn run(command: &mut Command) -> Result<String, String> {
     command.stdin(Stdio::null()).kill_on_drop(true);
     let output = tokio::time::timeout(PROCESS_TIMEOUT, command.output())
@@ -152,8 +148,7 @@ fn read_token(output: &str) -> Option<AccessToken> {
     ))
 }
 
-/// Windows PowerShell writes dates in its own format: the token is then taken
-/// as short lived.
+/// Windows PowerShell writes dates in its own format: the token is taken as short lived.
 fn expiry(text: Option<&str>) -> OffsetDateTime {
     text.and_then(|it| parse_rfc3339(it).ok())
         .unwrap_or_else(|| OffsetDateTime::now_utc() + TokenLifetime::minutes(5))

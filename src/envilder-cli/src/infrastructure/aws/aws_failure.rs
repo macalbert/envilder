@@ -16,7 +16,6 @@ const AUTHENTICATION_CODES: [&str; 4] = [
     "IncompleteSignatureException",
 ];
 
-/// Why a call to AWS, or getting the credentials for it, failed.
 #[derive(Debug, Clone)]
 pub struct AwsFailure {
     code: Option<String>,
@@ -107,7 +106,6 @@ impl AwsFailure {
     }
 }
 
-/// The SDK wraps the cause in several layers that only name their own kind.
 fn root_cause(error: &(dyn Error + 'static)) -> String {
     let mut cause = error;
     while let Some(source) = cause.source() {

@@ -20,8 +20,7 @@ where
     respond_with_text(request, |request| to_json(&handle(request)))
 }
 
-/// For requests and responses serde cannot handle, such as text holding half a
-/// surrogate pair. `handle` returns `None` when the request lacks a field.
+/// Serde cannot handle text holding half a surrogate pair.
 pub fn respond_with_document(
     request: &[u8],
     handle: impl FnOnce(&JsonValue) -> Option<JsonValue>,
@@ -36,7 +35,6 @@ pub fn respond_with_document(
     }
 }
 
-/// For responses serde cannot write, such as text holding half a surrogate pair.
 pub fn respond_with_text<Request>(request: &[u8], handle: impl FnOnce(Request) -> String) -> Vec<u8>
 where
     Request: DeserializeOwned,

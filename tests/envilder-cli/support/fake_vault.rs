@@ -23,9 +23,7 @@ pub struct Secret {
 #[derive(Debug, Default)]
 pub struct FakeVault {
     pub secrets: Mutex<BTreeMap<String, Secret>>,
-    /// Status and message answered to every authorized request.
     pub failure: Mutex<Option<(u16, &'static str)>>,
-    /// Method and path of every authorized request.
     pub requests: Mutex<Vec<String>>,
     pub page_size: usize,
 }
@@ -133,7 +131,6 @@ impl FakeVault {
 }
 
 impl FakeVault {
-    /// A request without a token is challenged, as Key Vault does.
     fn respond(&self, request: &Request, headers: &mut Headers) -> (u16, String) {
         if request.headers().get_optional_str(&AUTHORIZATION).is_some() {
             return self.answer(request);

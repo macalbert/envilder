@@ -10,7 +10,6 @@ use crate::domain::ports::file_store::{FileError, FileStore};
 use crate::domain::ports::secret_provider::{ProviderError, SecretProvider};
 use crate::domain::utf16::{text, units};
 
-/// What happened, in order. Paths and values are already masked.
 pub enum PushEnvEvent<'a> {
     Started,
     LoadingMapFile,
@@ -34,8 +33,6 @@ pub enum PushEnvEvent<'a> {
     },
 }
 
-/// Pushes the env file value of every mapping to its secret, one write per
-/// secret. Variables sharing a secret must hold the same value.
 pub fn push_env_to_secrets(
     files: &dyn FileStore,
     provider: &dyn SecretProvider,
@@ -98,8 +95,6 @@ fn plan(
         .map_err(|conflict| CliError::InvalidArgument(text(&conflict)))
 }
 
-/// Every write runs; the ones that succeeded are reported before the first
-/// failure is returned.
 fn push(
     provider: &dyn SecretProvider,
     pushes: &[SecretPush],

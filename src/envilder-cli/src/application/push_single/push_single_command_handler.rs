@@ -19,7 +19,6 @@ pub struct PushSingleCommand {
     pub target: MapFileTarget,
 }
 
-/// What the push did to the map file.
 #[derive(Debug, PartialEq)]
 pub enum MapFileRecord {
     NotRequested,
@@ -36,8 +35,7 @@ struct MapFileChange<'a> {
     original: Option<String>,
 }
 
-/// The mapping is recorded before the push and restored if the push fails, so
-/// the map file never claims a secret that was not pushed.
+/// Restored if the push fails, so the map file never claims a secret that was not pushed.
 pub fn push_single(
     files: &dyn FileStore,
     provider: &dyn SecretProvider,

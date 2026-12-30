@@ -22,7 +22,6 @@ const FALLBACK_REGION: &str = "us-east-1";
 const ATTEMPT_TIMEOUT: Duration = Duration::from_secs(30);
 const IDENTITY_TIMEOUT: Duration = Duration::from_secs(2);
 
-/// The region and the credentials of a run, resolved once.
 pub struct AwsSession {
     pub region: String,
     pub connection: Result<Connection, AwsFailure>,
@@ -118,8 +117,7 @@ async fn resolve_region(profile: Option<&str>) -> String {
         .map_or_else(|| FALLBACK_REGION.to_owned(), |region| region.to_string())
 }
 
-/// A chosen profile wins over keys in the environment, as in the AWS SDK for
-/// JavaScript.
+/// A chosen profile wins over keys in the environment, as in the AWS SDK for JavaScript.
 async fn resolve_credentials(
     profile: Option<&str>,
     region: &str,

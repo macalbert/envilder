@@ -47,9 +47,7 @@ const ROOT_OPTIONS: [&str; 10] = [
     "--ssm-path",
 ];
 
-/// Why a validation run did not succeed.
 enum Outcome {
-    /// A check failed, and what failed has been reported.
     Failed,
     Stopped(Stop),
 }
@@ -138,8 +136,6 @@ fn find_usage_error(invocation: &Invocation) -> Option<String> {
     Some("--format must be text or json.".to_owned())
 }
 
-/// The local checks run first, so an invalid map file never reaches the
-/// provider.
 fn validate(
     host: &Host,
     output: &mut Output,
@@ -176,7 +172,6 @@ fn validate(
     })
 }
 
-/// What fails in the provider: the missing secrets and the differing values.
 fn check_remote(
     host: &Host,
     output: &mut Output,
@@ -214,7 +209,6 @@ fn check_remote(
     Ok([summarize_failures(&statuses), values])
 }
 
-/// Only the variables whose secret exists and that the env file assigns.
 fn compare_values(
     host: &Host,
     output: &mut Output,

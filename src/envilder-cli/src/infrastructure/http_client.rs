@@ -13,8 +13,7 @@ fn builder() -> ClientBuilder {
         .redirect(redirect::Policy::none())
 }
 
-/// Trusts the roots of the machine. A machine without any, as a slim container,
-/// trusts the bundled ones, as Node.js does with its own.
+/// A machine without roots, as a slim container, trusts the bundled ones, as Node.js does.
 pub fn http_client() -> Result<Client, String> {
     builder()
         .build()

@@ -1,6 +1,3 @@
-//! Which credentials `AZURE_TOKEN_CREDENTIALS` leaves in the chain.
-
-/// Whether the metadata endpoint is checked before asking it for a token.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Probe {
     First,
