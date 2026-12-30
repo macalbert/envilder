@@ -131,15 +131,22 @@ impl JsonValue {
     }
 
     pub fn to_compact_string(&self) -> String {
-        let mut output = String::new();
-        Writer { indent: "" }.write(&mut output, self, 0);
-        output
+        self.write_with("", ["null", "null"])
+    }
+
+    /// JavaScript reads `1e400` back as infinity, where `JSON.stringify` writes `null`.
+    pub fn to_lossless_string(&self) -> String {
+        self.write_with("", ["1e400", "-1e400"])
     }
 
     pub fn to_pretty_string(&self, indent: &str) -> String {
         let indent: String = indent.chars().take(MAX_INDENT).collect();
+        self.write_with(&indent, ["null", "null"])
+    }
+
+    fn write_with(&self, indent: &str, infinities: [&'static str; 2]) -> String {
         let mut output = String::new();
-        Writer { indent: &indent }.write(&mut output, self, 0);
+        Writer { indent, infinities }.write(&mut output, self, 0);
         output
     }
 }
@@ -326,6 +333,7 @@ impl Parser<'_> {
 
 struct Writer<'a> {
     indent: &'a str,
+    infinities: [&'static str; 2],
 }
 
 impl Writer<'_> {
@@ -333,7 +341,7 @@ impl Writer<'_> {
         match value {
             JsonValue::Null => output.push_str("null"),
             JsonValue::Bool(flag) => output.push_str(&flag.to_string()),
-            JsonValue::Number(number) => write_number(output, *number),
+            JsonValue::Number(number) => self.write_number(output, *number),
             JsonValue::Text(text) => write_text(output, text),
             JsonValue::Array(items) => {
                 self.write_members(output, ['[', ']'], depth, items, |o, it| {
@@ -352,6 +360,14 @@ impl Writer<'_> {
                 },
             ),
         }
+    }
+
+    fn write_number(&self, output: &mut String, number: f64) {
+        if number.is_finite() {
+            output.push_str(ryu_js::Buffer::new().format_finite(number));
+            return;
+        }
+        output.push_str(self.infinities[usize::from(number < 0.0)]);
     }
 
     fn key_separator(&self) -> &'static str {
@@ -390,14 +406,6 @@ impl Writer<'_> {
         output.push('\n');
         output.push_str(&self.indent.repeat(depth));
     }
-}
-
-fn write_number(output: &mut String, number: f64) {
-    if !number.is_finite() {
-        output.push_str("null");
-        return;
-    }
-    output.push_str(ryu_js::Buffer::new().format_finite(number));
 }
 
 fn write_text(output: &mut String, text: &[u16]) {
