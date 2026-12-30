@@ -4,8 +4,6 @@ use super::environment_variable_name::is_ecmascript_whitespace;
 
 const QUOTES: [u8; 3] = *b"'\"`";
 
-/// One `KEY=value` assignment of an env file. The value is UTF-16 text, as
-/// JavaScript holds it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EnvFileEntry {
     pub key: String,
@@ -18,8 +16,7 @@ struct Assignment {
     end: usize,
 }
 
-/// Every assignment of an env file in file order, read with the grammar of
-/// dotenv 17 plus `/` in keys, which map files use as a hierarchy separator.
+/// The grammar of dotenv 17, plus `/` in keys.
 pub fn parse_env_file_entries(content: &[u16]) -> Vec<EnvFileEntry> {
     let text = normalize_line_breaks(content);
     let mut entries = Vec::new();
@@ -89,7 +86,6 @@ fn read_assignment(text: &[u16], key_start: usize) -> Option<Assignment> {
     })
 }
 
-/// `=` with blanks before it, or `:` followed by a blank.
 fn skip_separator(text: &[u16], key_end: usize) -> Option<usize> {
     let equals = skip_while(text, key_end, is_whitespace);
     if is_at(text, equals, b'=') {
@@ -102,15 +98,13 @@ fn skip_separator(text: &[u16], key_end: usize) -> Option<usize> {
     is_colon.then_some(key_end + 2)
 }
 
-/// Returns where the value and the whole assignment end.
 fn find_value_end(text: &[u16], start: usize) -> Option<(usize, usize)> {
     find_quoted_value_end(text, start)
         .or_else(|| find_unquoted_value_end(text, start))
         .or_else(|| Some((start, find_assignment_end(text, start)?)))
 }
 
-/// A quote preceded by a backslash may close the value or be part of it: the
-/// furthest one that leaves a valid rest of line wins.
+/// An escaped quote may close the value: the furthest that leaves a valid line wins.
 fn find_quoted_value_end(text: &[u16], start: usize) -> Option<(usize, usize)> {
     let opening = skip_while(text, start, is_whitespace);
     let quote = *text.get(opening).filter(|&&unit| is_quote(unit))?;
@@ -138,7 +132,6 @@ fn find_unquoted_value_end(text: &[u16], start: usize) -> Option<(usize, usize)>
     Some((end, find_assignment_end(text, end)?))
 }
 
-/// After a value only blanks and a comment may follow on its line.
 fn find_assignment_end(text: &[u16], value_end: usize) -> Option<usize> {
     let next = skip_while(text, value_end, is_whitespace);
     if next == text.len() {
@@ -173,8 +166,6 @@ fn trim(value: &[u16]) -> &[u16] {
     &value[start..end]
 }
 
-/// Removes the pair of quotes of every run that starts a line with a quote and
-/// ends one with the same quote.
 fn strip_quoted_lines(value: &[u16]) -> Vec<u16> {
     let mut stripped = Vec::with_capacity(value.len());
     let mut position = 0;
