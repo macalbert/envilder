@@ -200,7 +200,7 @@ mod windows {
     }
 
     #[test]
-    fn Should_RunABuiltinThroughCmd_When_NoFileHasItsName() {
+    fn Should_ReportNotFound_When_OnlyCmdKnowsTheName() {
         // Arrange
         let program = "rem";
 
@@ -208,7 +208,7 @@ mod windows {
         let actual = run(program, &["a b", "x&y"], &[]);
 
         // Assert
-        assert_eq!(actual, Ok(ChildExit::Code(0)));
+        assert_eq!(actual, Err(ProcessError::NotFound));
     }
 
     #[test]

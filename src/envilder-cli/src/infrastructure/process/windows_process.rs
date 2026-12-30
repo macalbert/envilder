@@ -79,7 +79,7 @@ fn tie_to_envilder(child: &Child) -> Option<Job> {
         .limit_kill_on_job_close()
         .limit_breakaway_ok()
         .limit_silent_breakaway_ok();
-    let job = Job::create_with_limit_info(&mut limits).ok()?;
+    let job = Job::create_with_limit_info(&limits).ok()?;
     job.assign_process(child.raw_handle()? as isize).ok()?;
     Some(job)
 }
@@ -151,7 +151,7 @@ fn start_error(error: &io::Error) -> ProcessError {
         Some(206) => ProcessError::NotExecutable(Some("file name too long (ENAMETOOLONG)".into())),
         Some(4) => unavailable("EMFILE"),
         Some(8 | 14) => unavailable("ENOMEM"),
-        Some(number) => refused(&format!("error {number}")),
+        Some(_) => refused("UNKNOWN"),
         None => not_created(),
     }
 }
