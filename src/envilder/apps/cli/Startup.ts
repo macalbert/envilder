@@ -5,6 +5,8 @@ import { ValidateEnvFileKeysCommandHandler } from '../../core/application/valida
 import { ValidateMapFileCommandHandler } from '../../core/application/validateMapFile/ValidateMapFileCommandHandler.js';
 import { ValidateRemoteKeysCommandHandler } from '../../core/application/validateRemoteKeys/ValidateRemoteKeysCommandHandler.js';
 import type { MapFileConfig } from '../../core/domain/MapFileConfig.js';
+import type { IEnvFileComparer } from '../../core/domain/ports/IEnvFileComparer.js';
+import type { IEnvFileParser } from '../../core/domain/ports/IEnvFileParser.js';
 import type { IEnvironmentVariableNameValidator } from '../../core/domain/ports/IEnvironmentVariableNameValidator.js';
 import type { ILogger } from '../../core/domain/ports/ILogger.js';
 import type { IMapFileParser } from '../../core/domain/ports/IMapFileParser.js';
@@ -16,6 +18,8 @@ import type { IVariableStore } from '../../core/domain/ports/IVariableStore.js';
 import { ConsoleLogger } from '../../core/infrastructure/logger/ConsoleLogger.js';
 import { CrossSpawnProcessRunner } from '../../core/infrastructure/process/CrossSpawnProcessRunner.js';
 import { NodeProcessContext } from '../../core/infrastructure/process/NodeProcessContext.js';
+import { RustEnvFileComparer } from '../../core/infrastructure/rustCore/RustEnvFileComparer.js';
+import { RustEnvFileParser } from '../../core/infrastructure/rustCore/RustEnvFileParser.js';
 import { RustEnvironmentVariableNameValidator } from '../../core/infrastructure/rustCore/RustEnvironmentVariableNameValidator.js';
 import { RustMapFileParser } from '../../core/infrastructure/rustCore/RustMapFileParser.js';
 import { RustMapFileValidator } from '../../core/infrastructure/rustCore/RustMapFileValidator.js';
@@ -81,6 +85,14 @@ export class Startup {
       .to(FileVariableStore)
       .inSingletonScope();
     this.container
+      .bind<IEnvFileParser>(TYPES.IEnvFileParser)
+      .to(RustEnvFileParser)
+      .inSingletonScope();
+    this.container
+      .bind<IEnvFileComparer>(TYPES.IEnvFileComparer)
+      .to(RustEnvFileComparer)
+      .inSingletonScope();
+    this.container
       .bind<IMapFileParser>(TYPES.IMapFileParser)
       .to(RustMapFileParser)
       .inSingletonScope();
@@ -115,6 +127,10 @@ export class Startup {
    */
   configureRemoteValidation(logger: ILogger = new ConsoleLogger()): this {
     this.container.bind<ILogger>(TYPES.ILogger).toConstantValue(logger);
+    this.container
+      .bind<IEnvFileComparer>(TYPES.IEnvFileComparer)
+      .to(RustEnvFileComparer)
+      .inSingletonScope();
     this.container
       .bind<ValidateRemoteKeysCommandHandler>(
         TYPES.ValidateRemoteKeysCommandHandler,

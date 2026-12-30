@@ -83,3 +83,19 @@ path = "../../tests/envilder-core/infrastructure/wasm/map_file_reading_endpoint_
 [[test]]
 name = "map_file_update_endpoint"
 path = "../../tests/envilder-core/infrastructure/wasm/map_file_update_endpoint_test.rs"
+
+[[test]]
+name = "env_file"
+path = "../../tests/envilder-core/domain/env_file_test.rs"
+
+[[test]]
+name = "env_file_comparison"
+path = "../../tests/envilder-core/domain/env_file_comparison_test.rs"
+
+[[test]]
+name = "env_file_reading_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/env_file_reading_endpoint_test.rs"
+
+[[test]]
+name = "env_file_comparison_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/env_file_comparison_endpoint_test.rs"

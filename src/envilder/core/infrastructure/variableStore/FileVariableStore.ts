@@ -14,13 +14,13 @@ import type {
   MapFileConfig,
   ParsedMapFile,
 } from '../../domain/MapFileConfig.js';
+import type { IEnvFileParser } from '../../domain/ports/IEnvFileParser.js';
 import type { IEnvironmentVariableNameValidator } from '../../domain/ports/IEnvironmentVariableNameValidator.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { IMapFileParser } from '../../domain/ports/IMapFileParser.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
 import { RustMapFileParser } from '../rustCore/RustMapFileParser.js';
-import { parseEnvFile, parseEnvFileEntries } from './EnvFileParser.js';
 
 /** The delimiters dotenv recognizes for quoting a `.env` value. */
 const ENV_QUOTES = ["'", '"', '`'] as const;
@@ -29,7 +29,7 @@ type EnvQuote = (typeof ENV_QUOTES)[number];
 /**
  * Follows dotenv's own `LINE` grammar rather than re-deriving it, split into
  * capture groups, with the deliberate narrowings noted at the end. The key
- * class also admits `/`, as {@link parseEnvFile} does, so an existing
+ * class also admits `/`, as {@link IEnvFileParser.parse} does, so an existing
  * `Database/Password` line is updated in place instead of duplicated:
  *
  *     /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'
@@ -87,6 +87,8 @@ export class FileVariableStore implements IVariableStore {
     private readonly nameValidator: IEnvironmentVariableNameValidator,
     @inject(TYPES.IMapFileParser)
     private readonly mapFileParser: IMapFileParser,
+    @inject(TYPES.IEnvFileParser)
+    private readonly envFileParser: IEnvFileParser,
   ) {
     if (!logger) {
       throw new DependencyMissingError('Logger must be specified');
@@ -171,7 +173,7 @@ export class FileVariableStore implements IVariableStore {
       return envVariables;
     }
     const existingEnvContent = await fs.readFile(source, 'utf-8');
-    const parsedEnv = parseEnvFile(existingEnvContent) || {};
+    const parsedEnv = this.envFileParser.parse(existingEnvContent);
     Object.assign(envVariables, parsedEnv);
 
     return envVariables;
@@ -179,7 +181,9 @@ export class FileVariableStore implements IVariableStore {
 
   async readEnvironmentEntries(source: string): Promise<EnvFileEntry[] | null> {
     try {
-      return parseEnvFileEntries(await fs.readFile(source, 'utf-8'));
+      return this.envFileParser.parseEntries(
+        await fs.readFile(source, 'utf-8'),
+      );
     } catch (error) {
       if (isErrnoCode(error, 'ENOENT')) {
         return null;
@@ -359,7 +363,7 @@ export class FileVariableStore implements IVariableStore {
    * precisely so that none can, and every form that once did — duplicates, a
    * colon separator, a value starting on the next physical line — is claimed
    * and replaced. This is the net for the day the two drift apart, which a
-   * change to either pattern or to {@link parseEnvFile} leaves open.
+   * change to either pattern or to {@link IEnvFileParser.parse} leaves open.
    */
   private assertNoManagedAssignmentSurvives(
     merged: string,
@@ -370,7 +374,7 @@ export class FileVariableStore implements IVariableStore {
     const remainder = merged.replace(ASSIGNMENT_PATTERN, (assignment) =>
       assignment.replace(/[^\r\n]/g, ' '),
     );
-    const stale = Object.keys(parseEnvFile(remainder))
+    const stale = Object.keys(this.envFileParser.parse(remainder))
       .filter((key) => Object.hasOwn(envVariables, key))
       .map((key) => `"${key}"`);
     if (stale.length === 0) {
@@ -391,7 +395,7 @@ export class FileVariableStore implements IVariableStore {
   /**
    * Serializes a value for a single `.env` assignment. Candidate
    * representations are tried in order of preference and accepted only once
-   * {@link parseEnvFile} confirms the assignment yields exactly the intended
+   * {@link IEnvFileParser.parse} confirms the assignment yields exactly the intended
    * key/value, never by inspection alone. An existing delimiter (from
    * `originalValue`, when updating an existing assignment) is preferred but
    * only kept when it still round-trips for the new value.
@@ -493,7 +497,7 @@ export class FileVariableStore implements IVariableStore {
     candidate: string,
     expected: string,
   ): boolean {
-    const parsed = parseEnvFile(`${key}=${candidate}\n`);
+    const parsed = this.envFileParser.parse(`${key}=${candidate}\n`);
     const parsedKeys = Object.keys(parsed);
     return (
       parsedKeys.length === 1 &&
@@ -525,7 +529,7 @@ export class FileVariableStore implements IVariableStore {
 
   /**
    * The values the file already held for keys this run is not writing. Read
-   * through {@link parseEnvFile} so duplicate keys collapse the same way a consumer
+   * through {@link IEnvFileParser.parse} so duplicate keys collapse the same way a consumer
    * would see them.
    */
   private collectUnmanagedValues(
@@ -536,7 +540,9 @@ export class FileVariableStore implements IVariableStore {
       return {};
     }
     const unmanaged: Record<string, string> = {};
-    for (const [key, value] of Object.entries(parseEnvFile(existingContent))) {
+    for (const [key, value] of Object.entries(
+      this.envFileParser.parse(existingContent),
+    )) {
       if (!Object.hasOwn(envVariables, key)) {
         unmanaged[key] = value;
       }
@@ -555,7 +561,7 @@ export class FileVariableStore implements IVariableStore {
     envVariables: Record<string, string>,
     unmanagedValues: Record<string, string>,
   ): void {
-    const parsed = parseEnvFile(content);
+    const parsed = this.envFileParser.parse(content);
     const affectedKeys = new Set([
       ...this.keysThatLostTheirValue(parsed, envVariables),
       ...this.keysThatLostTheirValue(parsed, unmanagedValues),

@@ -3,6 +3,7 @@ import { ValidateEnvFileKeysCommand } from '../../../../../src/envilder/core/app
 import { ValidateEnvFileKeysCommandHandler } from '../../../../../src/envilder/core/application/validateEnvFile/ValidateEnvFileKeysCommandHandler';
 import { EnvironmentFileError } from '../../../../../src/envilder/core/domain/errors/DomainErrors';
 import type { IVariableStore } from '../../../../../src/envilder/core/domain/ports/IVariableStore';
+import { RustEnvFileComparer } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileComparer';
 
 const MAP_PATH = 'envilder.json';
 const ENV_PATH = '.env';
@@ -22,7 +23,10 @@ describe('ValidateEnvFileKeysCommandHandler', () => {
       writeMapFileContent: vi.fn(),
       restoreMapFile: vi.fn(),
     };
-    sut = new ValidateEnvFileKeysCommandHandler(variableStore);
+    sut = new ValidateEnvFileKeysCommandHandler(
+      variableStore,
+      new RustEnvFileComparer(),
+    );
   });
 
   it('Should_CompareDeclaredVariablesWithEnvFileKeys_When_BothFilesExist', async () => {

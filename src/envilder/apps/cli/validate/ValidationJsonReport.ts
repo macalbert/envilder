@@ -1,9 +1,7 @@
-import {
-  type EnvFileKeyComparison,
-  type EnvValueCheck,
-  type EnvValueStatus,
-  summarizeEnvFileFailures,
-  summarizeValueFailures,
+import type {
+  EnvFileKeyComparison,
+  EnvValueCheck,
+  EnvValueStatus,
 } from '../../../core/domain/EnvFileComparison.js';
 import type { MapFileViolation } from '../../../core/domain/ports/IMapFileValidator.js';
 import {
@@ -12,6 +10,9 @@ import {
   summarizeFailures,
 } from '../../../core/domain/SecretExistence.js';
 import { describeError } from '../../../core/infrastructure/describeError.js';
+import { RustEnvFileComparer } from '../../../core/infrastructure/rustCore/RustEnvFileComparer.js';
+
+const envFileComparer = new RustEnvFileComparer();
 
 /**
  * What `envilder validate` found, step by step. A step that did not run, for
@@ -143,8 +144,8 @@ function toEnvFile(
   return {
     path: envFile.path,
     valid:
-      summarizeEnvFileFailures(comparison, envFile.path) === '' &&
-      summarizeValueFailures(values ?? []) === '',
+      envFileComparer.summarizeKeyFailures(comparison, envFile.path) === '' &&
+      envFileComparer.summarizeValueFailures(values ?? []) === '',
     keys: [...present, ...missing],
     duplicates: comparison.duplicates.map(({ key, count }) => ({
       name: key,

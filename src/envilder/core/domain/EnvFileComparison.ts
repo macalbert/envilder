@@ -41,60 +41,12 @@ export type EnvValueCheck = {
   readonly reason?: string;
 };
 
-export function compareEnvFileKeys(
-  declared: readonly string[],
-  entries: readonly EnvFileEntry[],
-): EnvFileKeyComparison {
-  const counts = new Map<string, number>();
-  for (const { key } of entries) {
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  const declaredKeys = new Set(declared);
-
-  return {
-    present: declared.filter((key) => counts.has(key)),
-    missing: declared.filter((key) => !counts.has(key)),
-    undeclared: [...counts.keys()].filter((key) => !declaredKeys.has(key)),
-    duplicates: [...counts]
-      .filter(([, count]) => count > 1)
-      .map(([key, count]) => ({ key, count })),
-  };
-}
-
-/**
- * Counts what makes the env file fail, for example `1 missing from .env, 1
- * duplicated in .env`. Empty when only warnings remain.
- */
-export function summarizeEnvFileFailures(
-  comparison: EnvFileKeyComparison,
-  envFileName: string,
-): string {
-  const { missing, duplicates } = comparison;
-  return [
-    missing.length > 0 ? `${missing.length} missing from ${envFileName}` : '',
-    duplicates.length > 0
-      ? `${duplicates.length} duplicated in ${envFileName}`
-      : '',
-  ]
-    .filter((part) => part !== '')
-    .join(', ');
-}
-
-/**
- * Counts the values that fail, for example `2 differ, 1 unreadable`. Empty
- * when every compared value matches.
- */
-export function summarizeValueFailures(
-  checks: readonly EnvValueCheck[],
-): string {
-  const differs = checks.filter((check) => check.status === 'differs').length;
-  const unreadable = checks.filter(
-    (check) => check.status === 'unreadable',
-  ).length;
-  return [
-    differs > 0 ? `${differs} ${differs === 1 ? 'differs' : 'differ'}` : '',
-    unreadable > 0 ? `${unreadable} unreadable` : '',
-  ]
-    .filter((part) => part !== '')
-    .join(', ');
-}
+/** What reading a variable from the provider gave. */
+export type RemoteReading = {
+  readonly variable: string;
+  readonly path: string;
+  readonly remote:
+    | { readonly status: 'read'; readonly value: string }
+    | { readonly status: 'absent' }
+    | { readonly status: 'failed'; readonly reason: string };
+};

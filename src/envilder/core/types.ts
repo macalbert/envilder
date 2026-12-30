@@ -5,6 +5,8 @@ export const DOMAIN = {
   IVariableStore: Symbol.for('IVariableStore'),
   IMapFileValidator: Symbol.for('IMapFileValidator'),
   IMapFileParser: Symbol.for('IMapFileParser'),
+  IEnvFileParser: Symbol.for('IEnvFileParser'),
+  IEnvFileComparer: Symbol.for('IEnvFileComparer'),
   IMapFileUpdater: Symbol.for('IMapFileUpdater'),
   IEnvironmentVariableNameValidator: Symbol.for(
     'IEnvironmentVariableNameValidator',

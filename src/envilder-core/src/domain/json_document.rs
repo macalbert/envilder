@@ -55,11 +55,7 @@ impl JsonObject {
 
 impl<const N: usize> From<[(&str, JsonValue); N]> for JsonValue {
     fn from(entries: [(&str, JsonValue); N]) -> Self {
-        let mut object = JsonObject::default();
-        for (key, value) in entries {
-            object.insert(utf16(key), value);
-        }
-        JsonValue::Object(object)
+        JsonValue::object(entries)
     }
 }
 
@@ -89,6 +85,14 @@ impl From<&Value> for JsonValue {
 }
 
 impl JsonValue {
+    pub fn object<'a>(entries: impl IntoIterator<Item = (&'a str, JsonValue)>) -> Self {
+        let mut object = JsonObject::default();
+        for (key, value) in entries {
+            object.insert(utf16(key), value);
+        }
+        JsonValue::Object(object)
+    }
+
     /// `None` when the content is not JSON or nests more than 128 levels.
     pub fn parse(content: &str) -> Option<Self> {
         let mut parser = Parser {
