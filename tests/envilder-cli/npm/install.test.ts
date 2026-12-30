@@ -67,6 +67,11 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI npm install${SKIP_REASON}`, () => {
     });
   };
 
+  const installedCommand = (consumer: string): string => {
+    const name = process.platform === 'win32' ? 'envilder.cmd' : 'envilder';
+    return join(consumer, 'node_modules', '.bin', name);
+  };
+
   const emptyDirectory = (name: string): string => {
     const directory = join(workspace, name);
     mkdirSync(directory, { recursive: true });
@@ -137,7 +142,7 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI npm install${SKIP_REASON}`, () => {
         consumer,
       );
       const actual = await run(
-        join(consumer, 'node_modules', '.bin', 'envilder'),
+        installedCommand(consumer),
         ['--version'],
         consumer,
       );
@@ -165,7 +170,7 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI npm install${SKIP_REASON}`, () => {
         consumer,
       );
       const actual = await run(
-        join(consumer, 'node_modules', '.bin', 'envilder'),
+        installedCommand(consumer),
         ['--version'],
         consumer,
       );
