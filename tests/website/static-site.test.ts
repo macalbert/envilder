@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -42,6 +42,10 @@ const indexablePages = [
 
 function readDistFile(file: string): string {
   return readFileSync(resolve(distDirectory, file), 'utf-8');
+}
+
+function isPublished(path: string | undefined): boolean {
+  return path !== undefined && existsSync(resolve(distDirectory, `.${path}`));
 }
 
 function getAttribute(tag: string, attribute: string): string | undefined {
@@ -813,6 +817,32 @@ describe('Static website SEO', () => {
           schemaQuestions.length > 0 &&
           JSON.stringify(visibleQuestions.map(decode)) ===
             JSON.stringify(schemaQuestions),
+      };
+    });
+
+    // Assert
+    expect(actual).toEqual(expected);
+  });
+
+  it('Should_OfferTheDemoVideoWithoutDownloadingIt_When_HomePagesAreBuilt', () => {
+    // Arrange
+    const homePages = ['index.html', 'ca/index.html', 'es/index.html'];
+    const expected = homePages.map(() => ({
+      preload: 'none',
+      publishesVideo: true,
+      publishesPoster: true,
+      autoplays: false,
+    }));
+
+    // Act
+    const actual = homePages.map((page) => {
+      const [video = ''] = getTags(readDistFile(page), 'video');
+
+      return {
+        preload: getAttribute(video, 'preload'),
+        publishesVideo: isPublished(getAttribute(video, 'src')),
+        publishesPoster: isPublished(getAttribute(video, 'poster')),
+        autoplays: video.includes('autoplay'),
       };
     });
 

@@ -104,6 +104,14 @@ export const en: Translations = {
     awsCreditsLabel: 'AWS Open Source Credits',
     snykAlt: 'Snyk Secure Developer Program',
   },
+  demo: {
+    title: 'See it ',
+    titleAccent: 'in action',
+    subtitle:
+      'From a missing API key to a running app, without writing a .env file.',
+    videoLabel: 'Envilder demo video, narrated and subtitled in English',
+    play: 'Watch the demo (1 min)',
+  },
   howItWorks: {
     title: 'How it ',
     titleAccent: 'works',
