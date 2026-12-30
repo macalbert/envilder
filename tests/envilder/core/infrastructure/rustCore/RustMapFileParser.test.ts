@@ -19,6 +19,26 @@ describe('RustMapFileParser', () => {
     });
   });
 
+  it.each([
+    ['1e400', Number.POSITIVE_INFINITY],
+    ['-1e400', Number.NEGATIVE_INFINITY],
+  ])(
+    'Should_KeepTheNumber_When_ConfigHoldsOneTooLargeForADouble_%s',
+    (provider, expected) => {
+      // Arrange
+      const content = `{"$config":{"provider":${provider}}}`;
+
+      // Act
+      const actual = sut.readConfig(content);
+
+      // Assert
+      expect(actual).toEqual({
+        kind: 'parsed',
+        config: { provider: expected },
+      });
+    },
+  );
+
   it('Should_ReturnInvalidJson_When_ContentStartsWithAByteOrderMark', () => {
     // Arrange
     const content = '\ufeff{}';

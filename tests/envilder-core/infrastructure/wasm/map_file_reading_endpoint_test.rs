@@ -44,6 +44,21 @@ fn Should_KeepHalfASurrogatePairEscaped_When_AValueHoldsOne() {
 }
 
 #[test]
+fn Should_KeepTheNumber_When_ConfigHoldsOneTooLargeForADouble() {
+    // Arrange
+    let request = request(r#"{"$config":{"provider":-1e400}}"#);
+
+    // Act
+    let actual = respond_with_config(&request);
+
+    // Assert
+    assert_eq!(
+        String::from_utf8(actual).expect("UTF-8"),
+        r#"{"kind":"parsed","config":{"provider":-1e400}}"#
+    );
+}
+
+#[test]
 fn Should_ReturnTheViolation_When_ANameIsInvalid() {
     // Arrange
     let request = request(r#"{"A B":"/a"}"#);
