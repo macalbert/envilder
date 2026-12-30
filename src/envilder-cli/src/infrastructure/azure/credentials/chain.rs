@@ -1,4 +1,5 @@
 use std::fmt::Debug;
+use std::sync::OnceLock;
 
 use async_trait::async_trait;
 use azure_core::Error;
@@ -17,12 +18,40 @@ pub trait Link: Debug + Send + Sync {
     async fn token(&self, scopes: &[&str]) -> Result<AccessToken, LinkFailure>;
 }
 
+/// The SDK caches tokens but not refusals: without this, every secret would try every link again.
 #[derive(Debug)]
-pub struct CredentialChain(Vec<Box<dyn Link>>);
+pub struct CredentialChain {
+    links: Vec<Box<dyn Link>>,
+    refusal: OnceLock<String>,
+}
 
 impl CredentialChain {
     pub fn new(links: Vec<Box<dyn Link>>) -> Self {
-        Self(links)
+        Self {
+            links,
+            refusal: OnceLock::new(),
+        }
+    }
+
+    async fn first_token(&self, scopes: &[&str]) -> Result<AccessToken, String> {
+        let mut reasons = Vec::new();
+        for link in &self.links {
+            match link.token(scopes).await {
+                Ok(token) => return Ok(token),
+                Err(LinkFailure::Fatal(message)) => return Err(message),
+                Err(LinkFailure::Unavailable(message)) => {
+                    reasons.push(format!("CredentialUnavailableError: {message}"));
+                }
+                Err(LinkFailure::Skipped) => {}
+            }
+        }
+        if reasons.is_empty() {
+            return Err("Failed to retrieve a valid token".to_owned());
+        }
+        Err(format!(
+            "ChainedTokenCredential authentication failed.\n{}",
+            reasons.join("\n")
+        ))
     }
 }
 
@@ -33,27 +62,15 @@ impl TokenCredential for CredentialChain {
         scopes: &[&str],
         _options: Option<TokenRequestOptions<'_>>,
     ) -> azure_core::Result<AccessToken> {
-        let mut reasons = Vec::new();
-        for link in &self.0 {
-            match link.token(scopes).await {
-                Ok(token) => return Ok(token),
-                Err(LinkFailure::Fatal(message)) => return Err(refused(message)),
-                Err(LinkFailure::Unavailable(message)) => {
-                    reasons.push(format!("CredentialUnavailableError: {message}"));
-                }
-                Err(LinkFailure::Skipped) => {}
-            }
+        if let Some(message) = self.refusal.get() {
+            return Err(refused(message));
         }
-        if reasons.is_empty() {
-            return Err(refused("Failed to retrieve a valid token".to_owned()));
-        }
-        Err(refused(format!(
-            "ChainedTokenCredential authentication failed.\n{}",
-            reasons.join("\n")
-        )))
+        self.first_token(scopes)
+            .await
+            .map_err(|message| refused(self.refusal.get_or_init(|| message)))
     }
 }
 
-fn refused(message: String) -> Error {
-    Error::with_message(ErrorKind::Credential, message)
+fn refused(message: &str) -> Error {
+    Error::with_message(ErrorKind::Credential, message.to_owned())
 }

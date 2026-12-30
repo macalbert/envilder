@@ -9,7 +9,7 @@ use super::chain::{Link, LinkFailure};
 use super::failure_detail::failure_detail;
 
 #[derive(Debug)]
-pub struct WorkloadIdentityLink(Option<Arc<dyn TokenCredential>>);
+pub struct WorkloadIdentityLink(Option<Result<Arc<dyn TokenCredential>, String>>);
 
 impl WorkloadIdentityLink {
     pub fn new(environment: impl Fn(&str) -> Option<String>, http: Arc<dyn HttpClient>) -> Self {
@@ -20,7 +20,7 @@ impl WorkloadIdentityLink {
 fn configure(
     environment: &impl Fn(&str) -> Option<String>,
     http: Arc<dyn HttpClient>,
-) -> Option<Arc<dyn TokenCredential>> {
+) -> Option<Result<Arc<dyn TokenCredential>, String>> {
     let mut options = WorkloadIdentityCredentialOptions {
         token_file_path: Some(environment("AZURE_FEDERATED_TOKEN_FILE")?.into()),
         client_id: Some(environment("AZURE_CLIENT_ID")?),
@@ -31,8 +31,9 @@ fn configure(
         transport: Some(Transport::new(http)),
         ..ClientOptions::default()
     };
-    let credential: Arc<dyn TokenCredential> =
-        WorkloadIdentityCredential::new(Some(options)).ok()?;
+    let credential = WorkloadIdentityCredential::new(Some(options))
+        .map(|it| it as Arc<dyn TokenCredential>)
+        .map_err(|error| failure_detail(&error));
     Some(credential)
 }
 
@@ -42,6 +43,11 @@ impl Link for WorkloadIdentityLink {
         let Some(credential) = &self.0 else {
             return Err(LinkFailure::Skipped);
         };
+        let credential = credential.as_ref().map_err(|detail| {
+            LinkFailure::Unavailable(format!(
+                "WorkloadIdentityCredential is unavailable. {detail}"
+            ))
+        })?;
         credential.get_token(scopes, None).await.map_err(|error| {
             LinkFailure::Fatal(format!(
                 "WorkloadIdentityCredential authentication failed. {}",
