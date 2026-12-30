@@ -21,17 +21,22 @@ enum Interrupt {
     Forwarded,
 }
 
+impl Interrupt {
+    fn of_standard_input() -> Self {
+        if io::stdin().is_terminal() {
+            return Self::LeftToTheTerminal;
+        }
+        Self::Forwarded
+    }
+}
+
 pub async fn supervise(request: &ProcessRequest<'_>) -> Result<ChildExit, ProcessError> {
     // Listening before the start leaves no moment where a signal ends Envilder
     // and leaves the child behind.
     let terminate = listen(SignalKind::terminate())?;
     let hang_up = listen(SignalKind::hangup())?;
     let interrupt = listen(SignalKind::interrupt())?;
-    let interrupts = if io::stdin().is_terminal() {
-        Interrupt::LeftToTheTerminal
-    } else {
-        Interrupt::Forwarded
-    };
+    let interrupts = Interrupt::of_standard_input();
 
     // The environment is changed, never cleared: a cleared one makes the
     // standard library use `execvp`, which hands a file it cannot run to

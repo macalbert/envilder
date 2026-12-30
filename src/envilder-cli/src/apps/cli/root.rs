@@ -31,7 +31,6 @@ pub fn run(host: &Host, output: &mut Output, mut invocation: Invocation) -> u8 {
     match dispatch(host, output, &invocation.root) {
         Ok(()) => 0,
         Err(Stop::Error(error)) => present_error(output, &error),
-        Err(Stop::Unavailable(unavailable)) => unavailable.report(output),
         Err(Stop::Reported) => FAILURE,
     }
 }
@@ -64,7 +63,8 @@ fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), S
             || "configuration".to_owned(),
             |path| format!("configuration from {path}"),
         );
-        output.line(&format!("Using {source}: provider={name}"));
+        let vault = vault_note(&name, configuration.vault_url().as_deref());
+        output.line(&format!("Using {source}: provider={name}{vault}"));
     }
     let profile = configuration.profile();
     let action = match single {
@@ -81,22 +81,16 @@ fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), S
                 target,
             })
         }
-        None => {
-            let map_file = map_file.unwrap_or_else(|| DEFAULT_MAP_FILE.to_owned());
-            if options.is_set("--push") {
-                Action::Push { map_file, env_file }
-            } else {
-                Action::Pull { map_file, env_file }
-            }
-        }
+        None => env_file_action(options, map_file, env_file),
     };
     let recovery = SsoRecovery::on_standard_streams(host);
     with_sso_recovery(output, &recovery, |output, attempt| {
         if attempt == Attempt::Retry {
-            provider = host.providers.create(profile.as_deref());
+            provider = create_provider(output, host.providers, &configuration)?;
         }
-        let banner = identity_banner(output, provider.as_ref(), profile.as_deref());
-        output.line(&banner);
+        if let Some(banner) = identity_banner(output, provider.as_ref(), profile.as_deref()) {
+            output.line(&banner);
+        }
         perform(host, output, provider.as_ref(), &action)
     })
 }
@@ -105,6 +99,14 @@ enum Action {
     PushSingle(PushSingleCommand),
     Push { map_file: String, env_file: String },
     Pull { map_file: String, env_file: String },
+}
+
+fn env_file_action(options: &Options, map_file: Option<String>, env_file: String) -> Action {
+    let map_file = map_file.unwrap_or_else(|| DEFAULT_MAP_FILE.to_owned());
+    if options.is_set("--push") {
+        return Action::Push { map_file, env_file };
+    }
+    Action::Pull { map_file, env_file }
 }
 
 fn perform(
@@ -122,6 +124,16 @@ fn perform(
             pull::run(output, host.files, provider, map_file, env_file)
         }
     }
+}
+
+/// The origin only: a vault URL may carry credentials.
+fn vault_note(provider: &str, vault_url: Option<&str>) -> String {
+    vault_url
+        .filter(|_| provider == "azure")
+        .and_then(|it| url::Url::parse(it).ok())
+        .map_or_else(String::new, |it| {
+            format!(", vault={}", it.origin().ascii_serialization())
+        })
 }
 
 fn target_of(

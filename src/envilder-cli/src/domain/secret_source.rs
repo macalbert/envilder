@@ -1,3 +1,5 @@
+use url::Url;
+
 /// Where the secrets come from, as shown to the user. Never the full vault
 /// URL, which can carry credentials.
 pub fn describe_secret_source(
@@ -14,16 +16,12 @@ pub fn describe_secret_source(
     provider.to_owned()
 }
 
-/// The host of an `https` URL, with its port when it is not the default one.
+/// The host, with its port when it is not the default one.
 fn host_of(url: &str) -> Option<String> {
-    let (scheme, rest) = url.split_once("://")?;
-    if !scheme.eq_ignore_ascii_case("https") {
-        return None;
-    }
-    let authority = rest.split(['/', '?', '#', '\\']).next()?;
-    let host = authority
-        .rsplit_once('@')
-        .map_or(authority, |(_, host)| host);
-    let host = host.strip_suffix(":443").unwrap_or(host);
-    (!host.is_empty()).then(|| host.to_ascii_lowercase())
+    let url = Url::parse(url).ok()?;
+    let host = url.host_str()?;
+    let port = url
+        .port()
+        .map_or_else(String::new, |port| format!(":{port}"));
+    Some(format!("{host}{port}"))
 }

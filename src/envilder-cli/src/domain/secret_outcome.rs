@@ -43,7 +43,7 @@ impl SecretOutcome {
             Err(ProviderError::SsoSessionExpired { profile }) => {
                 return Err(CliError::sso_session_expired(profile));
             }
-            Err(ProviderError::Failed(reason)) => {
+            Err(ProviderError::Failed(reason) | ProviderError::Reported(reason)) => {
                 return Ok(Self::Failed(FetchFailure {
                     variable,
                     masked_path: masked_path(path),

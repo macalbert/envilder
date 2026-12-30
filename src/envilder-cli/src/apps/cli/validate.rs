@@ -90,7 +90,6 @@ pub fn run(host: &Host, output: &mut Output, invocation: &Invocation) -> u8 {
     let outcome = validate(host, output, options, &mut report);
     let error = match &outcome {
         Err(Outcome::Stopped(Stop::Error(error))) => Some(error.message()),
-        Err(Outcome::Stopped(Stop::Unavailable(unavailable))) => Some(unavailable.message()),
         Err(Outcome::Stopped(Stop::Reported)) => {
             Some("Validation stopped before every check finished.")
         }
@@ -105,7 +104,6 @@ fn finish(output: &mut Output, outcome: Result<(), Outcome>) -> u8 {
         Ok(()) => 0,
         Err(Outcome::Failed | Outcome::Stopped(Stop::Reported)) => FAILURE,
         Err(Outcome::Stopped(Stop::Error(error))) => present_error(output, &error),
-        Err(Outcome::Stopped(Stop::Unavailable(unavailable))) => unavailable.report(output),
     }
 }
 
@@ -165,6 +163,13 @@ fn validate(
     })
 }
 
+fn recovery_of<'a>(host: &Host<'a>, options: &Options) -> SsoRecovery<'a> {
+    if options.value("--format") == Some("json") {
+        return SsoRecovery::keeping_stdout(host);
+    }
+    SsoRecovery::on_standard_streams(host)
+}
+
 /// What fails in the provider: the missing secrets and the differing values.
 fn check_remote(
     host: &Host,
@@ -179,16 +184,13 @@ fn check_remote(
     let mut provider = create_provider(output, host.providers, &configuration)?;
     let mappings = read_map_file_mappings(host.files, map_path)?;
     let profile = configuration.profile();
-    let banner = identity_banner(output, provider.as_ref(), profile.as_deref());
-    report.log(output, &banner);
-    let recovery = if options.value("--format") == Some("json") {
-        SsoRecovery::keeping_stdout(host)
-    } else {
-        SsoRecovery::on_standard_streams(host)
-    };
-    let checks = with_sso_recovery(output, &recovery, |_, attempt| {
+    if let Some(banner) = identity_banner(output, provider.as_ref(), profile.as_deref()) {
+        report.log(output, &banner);
+    }
+    let recovery = recovery_of(host, options);
+    let checks = with_sso_recovery(output, &recovery, |output, attempt| {
         if attempt == Attempt::Retry {
-            provider = host.providers.create(profile.as_deref());
+            provider = create_provider(output, host.providers, &configuration)?;
         }
         Ok(validate_remote_keys(provider.as_ref(), mappings.clone())?)
     })?;
@@ -203,9 +205,9 @@ fn check_remote(
     let values = match env_file {
         Some(env_file) => {
             let variables = comparable_variables(&checks, env_file);
-            let values = with_sso_recovery(output, &recovery, |_, attempt| {
+            let values = with_sso_recovery(output, &recovery, |output, attempt| {
                 if attempt == Attempt::Retry {
-                    provider = host.providers.create(profile.as_deref());
+                    provider = create_provider(output, host.providers, &configuration)?;
                 }
                 compare_values(host, provider.as_ref(), map_path, env_file, &variables)
             })?;

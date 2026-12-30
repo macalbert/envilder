@@ -2,7 +2,6 @@ pub mod command_line;
 mod error_presenter;
 mod exec;
 mod identity_banner;
-mod not_available;
 mod output;
 mod provider_setup;
 mod pull;
