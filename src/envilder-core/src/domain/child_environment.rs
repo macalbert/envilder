@@ -1,6 +1,5 @@
 use std::collections::{HashMap, HashSet};
 
-/// How a platform compares environment variable names.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Platform {
     Windows,
@@ -8,7 +7,6 @@ pub enum Platform {
 }
 
 impl Platform {
-    /// Reads the value of `process.platform` in Node.js.
     pub fn from_node_name(name: &str) -> Self {
         match name {
             "win32" => Self::Windows,
@@ -31,7 +29,6 @@ pub struct ChildEnvironment<Value> {
     pub overridden: Vec<String>,
 }
 
-/// The inherited environment plus the resolved secrets; the map file wins.
 pub fn compose_child_environment<Value>(
     inherited: Vec<(String, Value)>,
     resolved: Vec<(String, Value)>,

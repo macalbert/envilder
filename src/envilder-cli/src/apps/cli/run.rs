@@ -47,8 +47,7 @@ pub fn run(host: &Host, streams: Streams) -> u8 {
     }
 }
 
-/// Help is laid out with the message colors before they are removed, as
-/// Commander does: the codes change where trailing spaces are dropped.
+/// Colors are removed after the layout, as Commander does: they change where spaces are dropped.
 fn colored_as_help(help: String, colors: ColorSupport) -> String {
     if colors.help {
         return help;

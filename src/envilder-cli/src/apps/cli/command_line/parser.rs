@@ -40,7 +40,6 @@ pub enum ParsedCommandLine {
     Version,
 }
 
-/// Holds what the user typed only where `parse_error` knows how to redact it.
 #[derive(Debug)]
 pub enum ParseProblem {
     UnknownOption(String),

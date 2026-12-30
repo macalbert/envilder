@@ -9,7 +9,6 @@ pub enum MapFileProblem {
     InvalidName(String),
 }
 
-/// The `$config` of a map file, empty when it declares none.
 pub fn read_config(document: &JsonValue) -> Result<JsonValue, MapFileProblem> {
     if *document == JsonValue::Null {
         return Err(MapFileProblem::InvalidJson);
@@ -24,7 +23,6 @@ pub fn config_of(document: &JsonValue) -> JsonValue {
     }
 }
 
-/// The variables of a map file: every key outside `$` that holds a string.
 pub fn read_mappings(document: &JsonValue) -> Result<JsonValue, MapFileProblem> {
     if *document == JsonValue::Null {
         return Err(MapFileProblem::InvalidJson);

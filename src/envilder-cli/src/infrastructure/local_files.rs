@@ -32,7 +32,6 @@ impl FileStore for LocalFiles {
     }
 }
 
-/// The common failures are worded as Node.js words them.
 fn describe(error: &io::Error, operation: &str, path: &str) -> FileError {
     let absolute = std::path::absolute(path)
         .map(|it| it.display().to_string())

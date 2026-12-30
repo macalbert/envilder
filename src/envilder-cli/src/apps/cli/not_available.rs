@@ -1,5 +1,3 @@
-//! The only place that knows what this build cannot do yet.
-
 use super::command_line::commands::ENVILDER_FAILURE;
 use super::output::Output;
 

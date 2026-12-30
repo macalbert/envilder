@@ -1,6 +1,3 @@
-//! The new content of an env file. Only the managed assignments change: every
-//! other byte of the file stays.
-
 use std::collections::{HashMap, HashSet};
 
 use super::env_file::{EnvFileEntry, is, is_whitespace, parse_env_file_entries, skip_while};
@@ -8,8 +5,7 @@ use super::env_file_span::{AssignmentSpan, find_assignment_spans};
 use super::env_file_value::{reads_back_as, serialize_value};
 use super::json_document::array_index;
 
-/// Why nothing may be written. Keys only: the values are the secrets these
-/// guards protect.
+/// Keys only: the values are the secrets these guards protect.
 #[derive(Debug, Clone, PartialEq)]
 pub enum EnvFileUpdateProblem {
     Unrepresentable(String),
@@ -38,9 +34,6 @@ impl EnvFileUpdateProblem {
     }
 }
 
-/// The variables a file loads, in the order JavaScript lists the keys of an
-/// object: integer-like keys first. A repeated key keeps its last value, and
-/// `__proto__` never loads.
 struct LoadedVariables {
     keys: Vec<String>,
     values: HashMap<String, Vec<u16>>,
@@ -66,8 +59,6 @@ impl LoadedVariables {
     }
 }
 
-/// `existing` is `None` when there is no file yet. The names of `variables`
-/// are already valid and unique.
 pub fn update_env_file(
     existing: Option<&[u16]>,
     variables: &[EnvFileEntry],
@@ -82,8 +73,7 @@ fn build_content(
     existing: &[u16],
     variables: &[EnvFileEntry],
 ) -> Result<Vec<u16>, EnvFileUpdateProblem> {
-    // A new or empty file has no shape to keep: it ends with a line break, as
-    // a POSIX text file does.
+    // A new file ends with a line break, as a POSIX text file does.
     if existing.is_empty() {
         let mut created = render_assignments(variables.iter())?.join(&u16::from(b'\n'));
         if !created.is_empty() {
@@ -119,7 +109,6 @@ fn final_line_break_length(content: &[u16]) -> usize {
     usize::from(ends_with_break)
 }
 
-/// Returns the merged text and the keys that already had an assignment.
 fn replace_assignments(
     body: &[u16],
     managed: &HashMap<&str, &[u16]>,
@@ -145,8 +134,7 @@ fn replace_assignments(
     Ok((merged, updated))
 }
 
-/// `None` when the assignment already says the right thing: rewriting it would
-/// only churn bytes no reader sees.
+/// Rewriting an equal assignment would only churn bytes no reader sees.
 fn replace_value(
     body: &[u16],
     span: &AssignmentSpan,
@@ -157,8 +145,6 @@ fn replace_value(
     if reads_back_as(key, replaced, value) {
         return Ok(None);
     }
-    // The blanks that stayed on the line are the spacing of the file. A value
-    // that began on a later line moves up, as the old one leaves.
     let leading = &replaced[..skip_while(replaced, 0, is_whitespace)];
     let stays_on_the_line = !leading
         .iter()
@@ -189,9 +175,7 @@ fn render_assignments<'a>(
         .collect()
 }
 
-/// The break that separates two assignments. One carried inside a value is
-/// payload, so only the text outside the spans is searched; the whole body is
-/// the last resort.
+/// A break inside a value is payload, so only the text outside the spans is searched.
 fn structural_line_break(body: &[u16], ending: &[u16]) -> Vec<u16> {
     if !ending.is_empty() {
         return ending.to_vec();
@@ -214,8 +198,7 @@ fn structural_line_break(body: &[u16], ending: &[u16]) -> Vec<u16> {
     }
 }
 
-/// Blanked in place: dropping the spans would join the text around them and
-/// invent assignments that were never there.
+/// Dropping the spans would join the text around them and invent assignments.
 fn blank_spans(text: &[u16], is_blanked: impl Fn(u16) -> bool) -> Vec<u16> {
     let mut blanked = text.to_vec();
     for span in find_assignment_spans(text) {
@@ -228,9 +211,7 @@ fn blank_spans(text: &[u16], is_blanked: impl Fn(u16) -> bool) -> Vec<u16> {
     blanked
 }
 
-/// The spans and the reader must agree on where an assignment ends. A managed
-/// key still read outside them would keep its previous value on disk, hidden
-/// behind the appended one.
+/// A managed key still read outside the spans would keep its previous value on disk.
 fn check_no_assignment_survives(
     merged: &[u16],
     managed: &HashMap<&str, &[u16]>,
@@ -247,8 +228,6 @@ fn check_no_assignment_survives(
     Err(EnvFileUpdateProblem::StaleAssignments(stale))
 }
 
-/// Every managed key reads back as its new value, every other key as before,
-/// and no key appears out of nowhere.
 fn check_values_are_preserved(
     existing: &[u16],
     content: &[u16],

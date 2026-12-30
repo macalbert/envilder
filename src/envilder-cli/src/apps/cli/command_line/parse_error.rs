@@ -1,5 +1,4 @@
-//! Rebuilds parse errors from known-safe parts only (#554): an option value, an
-//! extra argument or even a mistyped option name can be a secret.
+//! Rebuilt from known-safe parts only (#554): even a mistyped option name can be a secret.
 
 use super::commands::{CommandKind, Listing};
 use super::parser::{ParseFailure, ParseProblem};

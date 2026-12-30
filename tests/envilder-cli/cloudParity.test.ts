@@ -15,7 +15,6 @@ const SKIP_REASON = NATIVE_BINARY
   ? ''
   : ' (skipped: set ENVILDER_NATIVE_BIN to the native binary)';
 
-/** Every run gets its own directory and fake account. */
 async function observe(
   command: readonly string[],
   parityCase: CloudParityCase,

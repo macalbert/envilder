@@ -18,7 +18,6 @@ pub struct ValueCheck {
     pub comparison: EnvValueComparison,
 }
 
-/// Compares the env file value of each of `variables` with its secret.
 pub fn compare_env_file_values(
     files: &dyn FileStore,
     provider: &dyn SecretProvider,

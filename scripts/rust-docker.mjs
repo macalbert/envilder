@@ -1,7 +1,3 @@
-/**
- * Runs shell scripts for a Rust crate of this repository in the official Rust
- * image, so nobody needs a local toolchain.
- */
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

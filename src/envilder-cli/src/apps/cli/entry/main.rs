@@ -34,8 +34,7 @@ fn main() -> ExitCode {
     ))
 }
 
-/// Consoles that predate virtual terminals need it switched on; a failure only
-/// means the console cannot show colors.
+/// Consoles that predate virtual terminals need it switched on.
 #[cfg(windows)]
 fn enable_colors() {
     let _ = enable_ansi_support::enable_ansi_support();

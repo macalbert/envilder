@@ -1,6 +1,5 @@
 use super::map_file_reader::MapFileReader;
 
-/// Why a file operation failed, worded as the message shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FileError {
     NotFound(String),

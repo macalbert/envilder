@@ -54,8 +54,7 @@ fn find_forbidden_option(options: &Options) -> Option<&'static str> {
         .then_some("Single-secret push options cannot be used with exec.")
 }
 
-/// Options exec supports are shown moved after it; the others are named only,
-/// because their values can be secrets.
+/// Unsupported options are named only: their values can be secrets.
 fn find_misplaced_root_options(
     invocation: &Invocation,
     program: &str,

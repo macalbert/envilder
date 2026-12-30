@@ -7,7 +7,6 @@ pub struct Terminal {
 
 pub type Environment<'a> = &'a dyn Fn(&str) -> Option<String>;
 
-/// Help follows stricter rules than messages, as the Node.js CLI does.
 #[derive(Debug, Clone, Copy)]
 pub struct ColorSupport {
     pub messages: bool,
