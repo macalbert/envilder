@@ -45,17 +45,28 @@ pub fn run(map_files: &dyn MapFileReader, output: &mut Output, invocation: &Invo
         return FAILURE;
     }
     let options = &invocation.options;
-    if !options.is_set("--offline") {
-        return Unavailable::RemoteValidation.report(output);
-    }
-    if options.is_set("--envfile") {
-        return Unavailable::EnvFileComparison.report(output);
+    let json = options.value("--format") == Some("json");
+    if let Some(unavailable) = find_unavailable(options) {
+        if json {
+            let offline = options.is_set("--offline");
+            print_document(output, offline, None, Some(unavailable.message()));
+        }
+        return unavailable.report(output);
     }
     let checked = check_map_file(map_files, options);
-    if options.value("--format") == Some("json") {
+    if json {
         return report_json(output, checked);
     }
     report_text(output, checked)
+}
+
+fn find_unavailable(options: &Options) -> Option<Unavailable> {
+    if !options.is_set("--offline") {
+        return Some(Unavailable::RemoteValidation);
+    }
+    options
+        .is_set("--envfile")
+        .then_some(Unavailable::EnvFileComparison)
 }
 
 fn find_usage_error(invocation: &Invocation) -> Option<String> {
@@ -161,18 +172,26 @@ fn report_json(output: &mut Output, checked: Result<CheckedMapFile, CliError>) -
             })
             .collect(),
     });
-    let document = ValidationDocument {
-        valid: map_file.as_ref().is_some_and(|it| it.valid),
-        offline: true,
-        map_file,
-        error: checked.as_ref().err().map(|error| ErrorDocument {
-            message: error.message(),
-        }),
-    };
-    let json = serde_json::to_string_pretty(&document).expect("the document is serializable");
-    output.line(&json);
+    let error = checked.as_ref().err().map(CliError::message);
+    print_document(output, true, map_file, error);
     match &checked {
         Ok(checked) => checked.exit_code(),
         Err(error) => present_error(output, error),
     }
+}
+
+fn print_document(
+    output: &mut Output,
+    offline: bool,
+    map_file: Option<MapFileDocument>,
+    error: Option<&str>,
+) {
+    let document = ValidationDocument {
+        valid: map_file.as_ref().is_some_and(|it| it.valid),
+        offline,
+        map_file,
+        error: error.map(|message| ErrorDocument { message }),
+    };
+    let json = serde_json::to_string_pretty(&document).expect("the document is serializable");
+    output.line(&json);
 }
