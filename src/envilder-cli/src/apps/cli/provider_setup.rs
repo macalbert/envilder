@@ -67,6 +67,23 @@ impl Configuration {
         self.text("vaultUrl")
     }
 
+    fn has_profile(&self) -> bool {
+        self.0.get("profile").is_some_and(JsonValue::is_truthy)
+    }
+
+    /// An unreadable profile must not fall back to the default credentials.
+    fn aws_profile(&self) -> Result<Option<String>, CliError> {
+        let profile = self.profile();
+        let unreadable = self.0.get("profile").filter(|it| it.is_truthy());
+        match unreadable {
+            Some(value) if profile.is_none() => Err(CliError::InvalidArgument(format!(
+                "$config.profile must be a string, not {}.",
+                value.describe_type()
+            ))),
+            _ => Ok(profile),
+        }
+    }
+
     /// The provider name as the map file target resolves it.
     pub fn target_provider(&self) -> Result<String, CliError> {
         resolve_map_file_target(&self.0)
@@ -102,8 +119,7 @@ pub fn create_provider(
         configuration.vault_url_presence().as_deref(),
         &supported,
     );
-    let profile = configuration.profile();
-    if profile.is_some() && selection.provider != "aws" {
+    if configuration.has_profile() && selection.provider != "aws" {
         output.error_line(&format!(
             "--profile is only supported with the aws provider and will be ignored \
              (current provider: {}).",
@@ -121,7 +137,7 @@ pub fn create_provider(
         None => create(
             providers,
             ProviderChoice::Aws {
-                profile: profile.as_deref(),
+                profile: configuration.aws_profile()?.as_deref(),
             },
         ),
     }
