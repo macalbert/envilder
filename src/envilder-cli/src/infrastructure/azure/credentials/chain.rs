@@ -18,18 +18,19 @@ pub trait Link: Debug + Send + Sync {
     async fn token(&self, scopes: &[&str]) -> Result<AccessToken, LinkFailure>;
 }
 
-/// The SDK caches tokens but not refusals: without this, every secret would try every link again.
+/// The SDK caches tokens but not refusals: a first refusal is kept, or every secret would try
+/// every link again. After a token, a failure can be passing and is not kept.
 #[derive(Debug)]
 pub struct CredentialChain {
     links: Vec<Box<dyn Link>>,
-    refusal: OnceLock<String>,
+    first_refusal: OnceLock<Option<String>>,
 }
 
 impl CredentialChain {
     pub fn new(links: Vec<Box<dyn Link>>) -> Self {
         Self {
             links,
-            refusal: OnceLock::new(),
+            first_refusal: OnceLock::new(),
         }
     }
 
@@ -62,12 +63,13 @@ impl TokenCredential for CredentialChain {
         scopes: &[&str],
         _options: Option<TokenRequestOptions<'_>>,
     ) -> azure_core::Result<AccessToken> {
-        if let Some(message) = self.refusal.get() {
+        if let Some(Some(message)) = self.first_refusal.get() {
             return Err(refused(message));
         }
-        self.first_token(scopes)
-            .await
-            .map_err(|message| refused(self.refusal.get_or_init(|| message)))
+        let answer = self.first_token(scopes).await;
+        self.first_refusal
+            .get_or_init(|| answer.as_ref().err().cloned());
+        answer.map_err(|message| refused(&message))
     }
 }
 
