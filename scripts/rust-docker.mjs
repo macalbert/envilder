@@ -7,11 +7,24 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Keep the version in step with the rust-toolchain.toml of every crate.
-const RUST_IMAGE =
-  'rust:1.101.0-slim@sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97';
+const RUST_IMAGE = {
+  name: 'rust:1.101.0-slim@sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97',
+  toolchainVolume: 'envilder-core-rustup',
+};
+// Its libc is musl, so what it builds is static and runs on every Linux. A
+// toolchain volume of its own: the other one holds the glibc toolchain.
+export const RUST_MUSL_IMAGE = {
+  name: 'rust:1.101.0-alpine@sha256:8d4d01b8a90fa378730b35ca7a07c6dae02c95a3b4ca5e4905807206f26ae997',
+  toolchainVolume: 'envilder-core-rustup-musl',
+};
 export const REPOSITORY = path.resolve(fileURLToPath(import.meta.url), '../..');
 
-export function runInRustImage(crate, script, stdout = 'inherit') {
+export function runInRustImage(
+  crate,
+  script,
+  stdout = 'inherit',
+  image = RUST_IMAGE,
+) {
   return execFileSync(
     'docker',
     [
@@ -20,11 +33,11 @@ export function runInRustImage(crate, script, stdout = 'inherit') {
       `--volume=${REPOSITORY}:/repository`,
       // Only downloads are reused. Build output stays in the container: shared
       // between checkouts, one could read what another one compiled.
-      '--volume=envilder-core-rustup:/usr/local/rustup',
+      `--volume=${image.toolchainVolume}:/usr/local/rustup`,
       '--volume=envilder-core-cargo:/usr/local/cargo/registry',
       '--env=CARGO_TARGET_DIR=/target',
       `--workdir=/repository/${crate}`,
-      RUST_IMAGE,
+      image.name,
       'sh',
       '-c',
       script,
