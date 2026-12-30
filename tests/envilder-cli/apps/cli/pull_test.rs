@@ -76,3 +76,39 @@ fn Should_RejectTheProvider_When_ItIsNotText() {
         );
     }
 }
+
+#[test]
+fn Should_RejectTheProfile_When_ItIsNotText() {
+    for profile in ["true", "123", r#"["fake"]"#, "{}"] {
+        // Arrange
+        let map = format!(r#"{{"$config":{{"profile":{profile}}},"TOKEN":"/fake/token"}}"#);
+        let sut = CliRun::with_map_file(&map).with_secret("/fake/token", "fake-token-value");
+
+        // Act
+        let actual = sut.run(&[]);
+
+        // Assert
+        assert_eq!(actual.exit_code, 1, "{profile}");
+        assert_eq!(sut.files.get(".env"), None, "{profile}");
+        assert!(
+            actual.stderr.contains("$config.profile must be a string"),
+            "{profile}"
+        );
+    }
+}
+
+#[test]
+fn Should_IgnoreTheProfile_When_ItIsFalsy() {
+    for profile in ["null", "false", "0", "\"\""] {
+        // Arrange
+        let map = format!(r#"{{"$config":{{"profile":{profile}}},"TOKEN":"/fake/token"}}"#);
+        let sut = CliRun::with_map_file(&map).with_secret("/fake/token", "fake-token-value");
+
+        // Act
+        let actual = sut.run(&[]);
+
+        // Assert
+        assert_eq!(actual.exit_code, 0, "{profile}");
+        assert!(sut.files.get(".env").is_some(), "{profile}");
+    }
+}
