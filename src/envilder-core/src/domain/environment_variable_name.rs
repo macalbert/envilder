@@ -32,7 +32,7 @@ pub fn quote_name(name: &str) -> String {
         .replace('\u{2029}', "\\u2029")
 }
 
-pub(crate) fn is_ecmascript_whitespace(character: char) -> bool {
+pub fn is_ecmascript_whitespace(character: char) -> bool {
     character == '\u{feff}' || (character.is_whitespace() && character != '\u{85}')
 }
 

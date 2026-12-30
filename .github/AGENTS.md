@@ -20,6 +20,8 @@ pnpm build:gha          # Bundle GitHub Action into github-action/dist/index.js
 pnpm verify:gha         # Fails if GHA bundle is stale
 pnpm core:check         # Rust core: rustfmt, clippy and tests (Docker)
 pnpm core:build         # Regenerates the WebAssembly module of the Rust core (Docker)
+pnpm cli:check          # Native CLI: rustfmt, clippy and tests (Docker)
+pnpm cli:build          # Linux binary of the native CLI, in src/envilder-cli/dist (Docker)
 ```
 
 Always run before committing: `pnpm lint && pnpm test && pnpm verify:gha`
@@ -39,6 +41,7 @@ src/envilder/apps/cli/       CLI entry point (commander)
 src/envilder/apps/gha/       GitHub Action entry point
 src/envilder/apps/shared/    Shared DI container configuration
 src/envilder-core/           Shared rules in Rust, embedded in the CLI and GHA (ADR-0015)
+src/envilder-cli/            Native CLI in Rust, not published yet (ADR-0015)
 src/envilder/core/domain/    Pure business logic, ports, errors
 src/envilder/core/application/ Command/Handler use cases
 src/envilder/core/infrastructure/ Provider adapters (AWS, Azure)
@@ -58,6 +61,11 @@ e2e/                         End-to-end tests (TestContainers)
   and then `pnpm build:gha`, and commit the generated files: CI rebuilds the
   module and rejects a stale one. The Rust toolchain runs in Docker,
   natively on x64 and arm64.
+- `src/envilder-cli/` has to behave exactly like the Node.js CLI: change both
+  together. `tests/envilder-cli/` compares them when `ENVILDER_NATIVE_BIN`
+  points to the binary (CI does, on Linux and Windows), and is skipped
+  otherwise. On Windows and macOS the Linux binary of `pnpm cli:build` only
+  runs inside a Linux container.
 - `pnpm format` **writes** files (Biome --write). Use `pnpm format:check` for
   validation only.
 - SDKs are independent: they share the map-file format but have zero code

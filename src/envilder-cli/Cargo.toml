@@ -1,0 +1,59 @@
+[package]
+name = "envilder-cli"
+version = "0.0.0"
+description = "Native command line of Envilder."
+edition = "2024"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "envilder"
+path = "src/apps/cli/entry/main.rs"
+
+[dependencies]
+envilder-core = { path = "../envilder-core" }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+terminal_size = "0.4.4"
+
+[target.'cfg(windows)'.dependencies]
+enable-ansi-support = "0.3.1"
+
+[build-dependencies]
+serde_json = "1.0.157"
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# Tests live in the mirrored folder every stack of this repository uses.
+[[test]]
+name = "cli"
+path = "../../tests/envilder-cli/apps/cli/cli_test.rs"
+
+[[test]]
+name = "style"
+path = "../../tests/envilder-cli/apps/cli/style_test.rs"
+
+[[test]]
+name = "help"
+path = "../../tests/envilder-cli/apps/cli/command_line/help_test.rs"
+
+[[test]]
+name = "map_file_path"
+path = "../../tests/envilder-cli/domain/map_file_path_test.rs"
+
+[[test]]
+name = "validate_map_file_command_handler"
+path = "../../tests/envilder-cli/application/validate_map_file/validate_map_file_command_handler_test.rs"
+
+[[test]]
+name = "command_line_formatter"
+path = "../../tests/envilder-cli/application/exec_with_secrets/command_line_formatter_test.rs"
