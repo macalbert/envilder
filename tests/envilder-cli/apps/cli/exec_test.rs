@@ -280,6 +280,26 @@ fn Should_ReportOnInertLines_When_TheFailingInputIsOnGitHubActions() {
 }
 
 #[test]
+fn Should_WarnOnAnInertLine_When_TheProfileIsIgnoredOnGitHubActions() {
+    // Arrange
+    let map = r#"{"$config":{"provider":"x\n::stop-commands::t","profile":"fake"},"A":"/fake/a"}"#;
+    let mut cli = CliRun::with_map_file(map);
+    cli.environment.insert("GITHUB_ACTIONS", "true");
+
+    // Act
+    let actual = cli.run(&["exec", "--", "tool"]);
+
+    // Assert
+    assert_eq!(actual.exit_code, 125);
+    assert!(actual.stderr.contains("--profile is only supported"));
+    assert!(
+        actual.stderr.lines().all(|line| !line.starts_with("::")),
+        "{}",
+        actual.stderr
+    );
+}
+
+#[test]
 fn Should_ExitWith125_When_NoMapFileIsFound() {
     // Arrange
     let cli = CliRun::default();
