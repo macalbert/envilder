@@ -12,6 +12,7 @@ export type RecoveryDeps = {
   confirm(question: string): Promise<boolean>;
   runLogin(profileName?: string): Promise<number>;
   write(message: string): void;
+  succeeded(): boolean;
 };
 
 export function buildLoginArgs(profileName?: string): string[] {
@@ -86,6 +87,7 @@ const defaultDeps: RecoveryDeps = {
   confirm: defaultConfirm,
   runLogin: defaultRunLogin,
   write: defaultWrite,
+  succeeded: () => true,
 };
 
 export async function executeWithSsoRecovery(
@@ -150,7 +152,9 @@ async function retryOnce(
   deps.write('\u21bb Warping back for your secrets\u2026');
   try {
     await run();
-    deps.write('\u2b50 Level cleared.');
+    if (deps.succeeded()) {
+      deps.write('\u2b50 Level cleared.');
+    }
   } catch (retryError) {
     if (retryError instanceof SsoSessionExpiredError) {
       deps.write(presentError(retryError));

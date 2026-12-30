@@ -4,6 +4,7 @@
 mod support;
 
 use envilder_cli::domain::ports::sso_login::{LoginOutcome, LoginOutput};
+use envilder_core::domain::exec_exit_code::ChildExit;
 use support::CliRun;
 
 const MAP_FILE: &str = r#"{"API_KEY": "/fake/api-key"}"#;
@@ -83,6 +84,22 @@ fn Should_KeepStdoutForTheChild_When_ExecSignsIn() {
     assert!(actual.stderr.contains("Run 'aws sso login' now? [y/N] "));
     assert_eq!(*cli.sign_in.calls.borrow(), [(None, LoginOutput::Stderr)]);
     assert_eq!(cli.processes.started.borrow().len(), 1);
+    assert!(actual.stderr.ends_with("\u{2b50} Level cleared.\n"));
+}
+
+#[test]
+fn Should_NotReportSuccess_When_TheCommandFailsAfterSigningIn() {
+    // Arrange
+    let cli = interactive(None, "y");
+    *cli.processes.result.borrow_mut() = Some(Ok(ChildExit::Code(42)));
+
+    // Act
+    let actual = cli.run(&["exec", "--", "tool"]);
+
+    // Assert
+    assert_eq!(actual.exit_code, 42);
+    assert!(actual.stderr.contains("SSO session restored."));
+    assert!(!actual.stderr.contains("Level cleared."));
 }
 
 #[test]

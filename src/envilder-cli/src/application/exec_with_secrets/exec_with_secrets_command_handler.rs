@@ -34,11 +34,11 @@ pub fn resolve_required_secrets(
     provider: &dyn SecretProvider,
     map_path: &str,
     platform: Platform,
-    report: &mut dyn FnMut(ExecEvent),
+    report: &mut dyn FnMut(ExecEvent) -> Result<(), CliError>,
 ) -> Result<Vec<(String, String)>, CliError> {
     let mappings = read_map_file_mappings(files, map_path)?;
     if mappings.is_empty() {
-        report(ExecEvent::Warning("Map file declares no variables."));
+        report(ExecEvent::Warning("Map file declares no variables."))?;
     }
     let names: Vec<&str> = mappings.iter().map(|it| it.variable.as_str()).collect();
     if let Some(problem) = find_case_collision_problem(&names, platform) {
@@ -50,11 +50,11 @@ pub fn resolve_required_secrets(
         .partition(|it| matches!(it, SecretOutcome::Resolved { .. }));
     for outcome in &resolved {
         if let SecretOutcome::Resolved { value, .. } = outcome {
-            report(ExecEvent::Mask(value));
+            report(ExecEvent::Mask(value))?;
         }
     }
     if !unresolved.is_empty() {
-        report(ExecEvent::ResolvedBeforeFailing(&resolved));
+        report(ExecEvent::ResolvedBeforeFailing(&resolved))?;
         let failures = unresolved.into_iter().filter_map(failure_of).collect();
         return Err(CliError::SecretsFetch(failures));
     }
@@ -99,7 +99,7 @@ pub fn run_with_secrets(
     command: &ExecCommand,
     secrets: &[(String, String)],
     platform: Platform,
-    report: &mut dyn FnMut(ExecEvent),
+    report: &mut dyn FnMut(ExecEvent) -> Result<(), CliError>,
 ) -> Result<i64, CliError> {
     let names: Vec<&str> = secrets.iter().map(|(name, _)| name.as_str()).collect();
     let overridden = find_overridden_variables(&processes.inherited_names(), &names, platform);
@@ -107,9 +107,9 @@ pub fn run_with_secrets(
         let listed = overridden.join(", ");
         report(ExecEvent::Warning(&format!(
             "Overriding inherited variables: {listed}"
-        )));
+        )))?;
     }
-    report(ExecEvent::Summary(&summary(secrets.len(), command)));
+    report(ExecEvent::Summary(&summary(secrets.len(), command)))?;
     processes
         .run(&ProcessRequest {
             program: command.program,

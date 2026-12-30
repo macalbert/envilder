@@ -262,6 +262,35 @@ fn Should_MaskValuesOnStderr_When_OnGitHubActions() {
 }
 
 #[test]
+fn Should_NotStartTheCommand_When_AValueCannotBeMasked() {
+    // Arrange
+    let mut cli = cli_with_secret();
+    cli.environment.insert("GITHUB_ACTIONS", "true");
+    cli.is_stderr_closed = true;
+
+    // Act
+    let actual = exec(&cli);
+
+    // Assert
+    assert_eq!(actual.exit_code, 125);
+    assert!(cli.processes.started.borrow().is_empty());
+}
+
+#[test]
+fn Should_StartTheCommand_When_StderrIsClosedAndNothingNeedsMasking() {
+    // Arrange
+    let mut cli = cli_with_secret();
+    cli.is_stderr_closed = true;
+
+    // Act
+    let actual = exec(&cli);
+
+    // Assert
+    assert_eq!(actual.exit_code, 0);
+    assert_eq!(cli.processes.started.borrow().len(), 1);
+}
+
+#[test]
 fn Should_ReportOnInertLines_When_TheFailingInputIsOnGitHubActions() {
     // Arrange
     let mut cli = CliRun::default();

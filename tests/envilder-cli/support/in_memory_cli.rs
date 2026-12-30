@@ -2,6 +2,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::io::{self, Write};
 use std::rc::Rc;
 
 use envilder_cli::apps::cli::run::{Host, Streams, run};
@@ -66,19 +67,23 @@ pub struct Vault {
     pub failure: RefCell<Option<ProviderError>>,
 }
 
-struct InMemorySecrets(Rc<Vault>, Option<ProviderIdentity>);
+struct InMemorySecrets {
+    vault: Rc<Vault>,
+    identity: Option<ProviderIdentity>,
+    failure: Option<ProviderError>,
+}
 
 impl SecretProvider for InMemorySecrets {
     fn identity(&self) -> Option<ProviderIdentity> {
-        self.1.clone()
+        self.identity.clone()
     }
 
     fn get_secrets(&self, paths: &[String]) -> Vec<Result<Option<String>, ProviderError>> {
         paths
             .iter()
-            .map(|path| match self.0.failure.borrow().clone() {
+            .map(|path| match self.failure.clone() {
                 Some(failure) => Err(failure),
-                None => Ok(self.0.secrets.borrow().get(path).cloned()),
+                None => Ok(self.vault.secrets.borrow().get(path).cloned()),
             })
             .collect()
     }
@@ -87,10 +92,10 @@ impl SecretProvider for InMemorySecrets {
         secrets
             .iter()
             .map(|(path, value)| {
-                if let Some(failure) = self.0.failure.borrow().clone() {
+                if let Some(failure) = self.failure.clone() {
                     return Err(failure);
                 }
-                self.0
+                self.vault
                     .secrets
                     .borrow_mut()
                     .insert(path.clone(), value.clone());
@@ -103,13 +108,13 @@ impl SecretProvider for InMemorySecrets {
         &self,
         paths: &[String],
     ) -> Result<HashMap<String, SecretExistence>, ProviderError> {
-        if let Some(failure) = self.0.failure.borrow().clone() {
+        if let Some(failure) = self.failure.clone() {
             return Err(failure);
         }
         Ok(paths
             .iter()
             .map(|path| {
-                let status = match self.0.secrets.borrow().contains_key(path) {
+                let status = match self.vault.secrets.borrow().contains_key(path) {
                     true => SecretExistenceStatus::Exists,
                     false => SecretExistenceStatus::Missing,
                 };
@@ -131,7 +136,11 @@ impl SecretProviderFactory for InMemoryProviders {
             account: Some("000000000000".to_owned()),
             region: Some("us-east-1".to_owned()),
         });
-        Ok(Box::new(InMemorySecrets(Rc::clone(&self.0), identity)))
+        Ok(Box::new(InMemorySecrets {
+            vault: Rc::clone(&self.0),
+            identity,
+            failure: self.0.failure.borrow().clone(),
+        }))
     }
 }
 
@@ -144,6 +153,19 @@ pub struct CliRun {
     pub processes: FakeProcesses,
     pub console: FakeConsole,
     pub sign_in: FakeSignIn,
+    pub is_stderr_closed: bool,
+}
+
+struct ClosedPipe;
+
+impl Write for ClosedPipe {
+    fn write(&mut self, _: &[u8]) -> io::Result<usize> {
+        Err(io::ErrorKind::BrokenPipe.into())
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        Err(io::ErrorKind::BrokenPipe.into())
+    }
 }
 
 pub struct Outcome {
@@ -194,11 +216,15 @@ impl CliRun {
             sign_in: &self.sign_in,
         };
         let (mut stdout, mut stderr) = (Vec::new(), Vec::new());
+        let err: &mut dyn Write = match self.is_stderr_closed {
+            true => &mut ClosedPipe,
+            false => &mut stderr,
+        };
         let exit_code = run(
             &host,
             Streams {
                 out: &mut stdout,
-                err: &mut stderr,
+                err,
             },
         );
         Outcome {

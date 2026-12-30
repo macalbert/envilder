@@ -7,7 +7,7 @@ use super::error_presenter::render_error;
 use super::output::Output;
 use super::provider_setup::{Configuration, Stop, create_provider_warning_with};
 use super::pull::resolved_lines;
-use super::recovery::sso_login_recovery::{SsoRecovery, with_sso_recovery};
+use super::recovery::sso_login_recovery::{SsoRecovery, with_judged_sso_recovery};
 use super::run::Host;
 use super::style::Palette;
 use crate::application::exec_with_secrets::command_line_formatter::{
@@ -55,16 +55,22 @@ impl Log {
         }
     }
 
-    fn mask(self, output: &mut Output, value: &str) {
+    fn mask(self, output: &mut Output, value: &str) -> Result<(), CliError> {
         match self {
-            Self::Plain => {}
-            Self::GitHubActions => output.error_line(&mask_command(value)),
+            Self::Plain => Ok(()),
+            Self::GitHubActions => {
+                output
+                    .deliver_error_line(&mask_command(value))
+                    .map_err(|error| {
+                        CliError::SecretOperation(format!("Cannot mask the secrets: {error}"))
+                    })
+            }
         }
     }
 
-    fn event(self, output: &mut Output, event: ExecEvent) {
+    fn event(self, output: &mut Output, event: ExecEvent) -> Result<(), CliError> {
         match event {
-            ExecEvent::Mask(value) => self.mask(output, value),
+            ExecEvent::Mask(value) => return self.mask(output, value),
             ExecEvent::Warning(message) | ExecEvent::Summary(message) => {
                 self.message(output, message);
             }
@@ -75,6 +81,7 @@ impl Log {
                 }
             }
         }
+        Ok(())
     }
 }
 
@@ -93,7 +100,8 @@ pub fn run(host: &Host, output: &mut Output, invocation: &Invocation) -> i32 {
     }
     let log = Log::of(host);
     let recovery = SsoRecovery::keeping_stdout(host);
-    let outcome = with_sso_recovery(output, &recovery, |output, _| {
+    let succeeded = |exit_code: &i32| *exit_code == 0;
+    let outcome = with_judged_sso_recovery(output, &recovery, succeeded, |output, _| {
         execute(host, output, invocation, log)
     });
     match outcome {
@@ -136,8 +144,9 @@ fn execute(
         source: &source,
     };
     let mut report = |event: ExecEvent| {
-        log.event(output, event);
+        log.event(output, event)?;
         output.flush();
+        Ok(())
     };
     let exit_code = run_with_secrets(host.processes, &command, &secrets, platform, &mut report)?;
     // Windows exit codes use all 32 bits.

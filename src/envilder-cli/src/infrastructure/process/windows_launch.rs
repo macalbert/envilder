@@ -103,15 +103,16 @@ impl Search<'_> {
     }
 
     fn absolute(&self, path: &str) -> String {
+        let path = path.replace('/', r"\");
         let has_drive = path.as_bytes().get(1) == Some(&b':');
         if has_drive || path.starts_with(r"\\") {
-            return normalize(path);
+            return normalize(&path);
         }
         if path.starts_with('\\') {
             let drive = self.current_directory.get(..2).unwrap_or_default();
             return normalize(&format!("{drive}{path}"));
         }
-        normalize(&join(self.current_directory, path))
+        normalize(&join(self.current_directory, &path))
     }
 
     fn shebang_of(&self, file: String) -> Option<(String, String)> {

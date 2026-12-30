@@ -1199,6 +1199,7 @@ async function dispatchExec(
         Boolean(process.stdin.isTTY) && Boolean(process.stderr.isTTY),
       confirm: createConfirm(process.stderr),
       runLogin: createRunLogin({ stdout: 'stderr' }),
+      succeeded: () => exitCode === 0,
     },
   );
   if (exitCode === undefined) {

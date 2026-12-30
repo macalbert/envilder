@@ -62,6 +62,15 @@ impl<'a> SsoRecovery<'a> {
 pub fn with_sso_recovery<T>(
     output: &mut Output,
     recovery: &SsoRecovery,
+    run: impl FnMut(&mut Output, Attempt) -> Result<T, Stop>,
+) -> Result<T, Stop> {
+    with_judged_sso_recovery(output, recovery, |_| true, run)
+}
+
+pub fn with_judged_sso_recovery<T>(
+    output: &mut Output,
+    recovery: &SsoRecovery,
+    succeeded: impl Fn(&T) -> bool,
     mut run: impl FnMut(&mut Output, Attempt) -> Result<T, Stop>,
 ) -> Result<T, Stop> {
     let error = match run(output, Attempt::First) {
@@ -73,7 +82,11 @@ pub fn with_sso_recovery<T>(
     };
     explain(output, &error);
     sign_in(output, recovery, profile.as_deref())?;
-    retry(output, &mut run)
+    let value = retry(output, &mut run)?;
+    if succeeded(&value) {
+        output.error_line("\u{2b50} Level cleared.");
+    }
+    Ok(value)
 }
 
 fn explain(output: &mut Output, error: &CliError) {
@@ -113,14 +126,10 @@ fn retry<T>(
     output.error_line("\u{1F344} 1-UP! SSO session restored.");
     output.error_line("\u{21bb} Warping back for your secrets\u{2026}");
     match run(output, Attempt::Retry) {
-        Ok(value) => {
-            output.error_line("\u{2b50} Level cleared.");
-            Ok(value)
-        }
         Err(Stop::Error(error @ CliError::SsoSessionExpired { .. })) => {
             explain(output, &error);
             Err(Stop::Reported)
         }
-        Err(stop) => Err(stop),
+        outcome => outcome,
     }
 }

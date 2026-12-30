@@ -1,4 +1,4 @@
-use std::io::Write;
+use std::io::{self, Write};
 
 use super::style::Palette;
 
@@ -7,7 +7,7 @@ pub struct Streams<'a> {
     pub err: &'a mut dyn Write,
 }
 
-/// Write failures are ignored: a closed pipe must not turn into a panic.
+/// Write failures are ignored unless a method returns them: a closed pipe must not turn into a panic.
 pub struct Output<'a> {
     streams: Streams<'a>,
     pub palette: Palette,
@@ -24,6 +24,11 @@ impl<'a> Output<'a> {
 
     pub fn write_err(&mut self, text: &str) {
         let _ = self.streams.err.write_all(text.as_bytes());
+    }
+
+    pub fn deliver_error_line(&mut self, text: &str) -> io::Result<()> {
+        writeln!(self.streams.err, "{text}")?;
+        self.streams.err.flush()
     }
 
     pub fn flush(&mut self) {

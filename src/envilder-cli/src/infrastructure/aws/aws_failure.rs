@@ -119,7 +119,7 @@ fn is_sso_token_failure(error: &(dyn Error + 'static)) -> bool {
         let shape = format!("{cause:?}");
         let is_missing_cache =
             shape.starts_with("IoError {") && shape.contains("sso") && shape.contains("cache");
-        shape == "ExpiredToken" || shape.starts_with("FailedToLoadToken") || is_missing_cache
+        shape == "ExpiredToken" || shape.starts_with("FailedToLoadToken {") || is_missing_cache
     })
 }
 
