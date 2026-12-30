@@ -30,6 +30,12 @@ workflows:
         - 'actions/checkout@v7'
         - 'actions/setup-node@v7'
         - 'pnpm/action-setup@v6'
+    '.github/workflows/native-cli-packaging.yml':
+        - 'actions/checkout@v7'
+        - 'actions/download-artifact@v8'
+        - 'actions/setup-node@v7'
+        - 'actions/upload-artifact@v7'
+        - 'pnpm/action-setup@v6'
     '.github/workflows/pr-labeler.yml':
         - 'actions/labeler@v7'
     '.github/workflows/publish-action.yml':
