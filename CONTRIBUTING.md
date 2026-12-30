@@ -80,6 +80,11 @@ reasons.
 5. A test helper (fake, container, fixture) goes in the `support` folder of its
    package under `tests`. Only helpers go there, never tests.
 
+CI runs `e2e/` only with the root Vitest configuration today. The native CLI
+jobs and the Python and .NET SDK jobs do not read that folder. The pull request
+that puts the first of their tests there also adds it to the runner and to the
+path filter of its job, so that no test stops running.
+
 | Language | Source | Test |
 |----------|--------|------|
 | TypeScript, JavaScript, Astro | `Cli.ts` | `Cli.test.ts` (`.test.tsx` for `.tsx` and `.jsx`) |

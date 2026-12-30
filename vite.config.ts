@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['tests/**/*.test.ts', 'e2e/**/*.test.ts'],
+    include: ['tests/**/*.test.{ts,tsx}', 'e2e/**/*.test.{ts,tsx}'],
     exclude: ['node_modules/**', 'tests/sdks/**'],
     globalSetup: './vitest.global-setup.ts',
     setupFiles: ['./vitest.setup.ts'],

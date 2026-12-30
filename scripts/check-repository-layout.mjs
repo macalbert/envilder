@@ -102,7 +102,10 @@ function destinationsOf(test, sources) {
       testPath: source.testPath,
       depth: sharedDepth(source.folders, folders),
     }));
-  const closest = Math.max(1, ...candidates.map(({ depth }) => depth));
+  const closest = Math.max(
+    Math.min(1, folders.length),
+    ...candidates.map(({ depth }) => depth),
+  );
   return [
     ...new Set(
       candidates

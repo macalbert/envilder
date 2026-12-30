@@ -181,6 +181,19 @@ describe('findViolations of the mirror', () => {
     ]);
   });
 
+  it('Should_NameTheDestination_When_TestIsAtTheRootOfTests', () => {
+    // Arrange
+    const paths = ['src/app/a.ts', 'tests/a.test.ts'];
+
+    // Act
+    const actual = findViolations(paths);
+
+    // Assert
+    expect(actual).toEqual([
+      { path: 'tests/a.test.ts', problem: 'its place is tests/app/a.test.ts' },
+    ]);
+  });
+
   it('Should_PointToEndToEnd_When_NoSourceHasThatName', () => {
     // Arrange
     const paths = ['src/app/Cli.ts', 'tests/app/CliExec.test.ts'];
