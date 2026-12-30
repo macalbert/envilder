@@ -11,6 +11,7 @@ name = "envilder"
 path = "src/apps/cli/entry/main.rs"
 
 [dependencies]
+async-trait = "0.1"
 aws-config = { version = "1.15.1", default-features = false, features = [
     "behavior-version-latest",
     "credentials-login",
@@ -24,14 +25,34 @@ aws-sdk-ssm = { version = "1.145.0", default-features = false, features = [
     "default-https-client",
     "rt-tokio",
 ] }
+aws-lc-rs = "1.20.0"
+aws-smithy-http-client = { version = "1.6.2", default-features = false, features = [
+    "rustls-aws-lc",
+] }
 aws-sdk-sts = { version = "1.136.0", default-features = false, features = [
     "default-https-client",
     "rt-tokio",
 ] }
+azure_core = "1.1.0"
+azure_identity = "1.0.0"
+azure_security_keyvault_secrets = "1.0.1"
+base64 = "0.23"
 envilder-core = { path = "../envilder-core" }
+futures = "0.3"
+percent-encoding = "2.3"
+reqwest = { version = "0.13", default-features = false, features = [
+    "deflate",
+    "gzip",
+    "rustls",
+    "stream",
+] }
+rustls-native-certs = "0.8"
+rustls-pki-types = "1"
 serde_json = "1.0.157"
 terminal_size = "0.4.4"
-tokio = { version = "1.55.1", features = ["net", "rt", "time"] }
+tokio = { version = "1.55.1", features = ["net", "process", "rt", "time"] }
+url = "2.5.9"
+webpki-root-certs = "1.0.12"
 
 [target.'cfg(windows)'.dependencies]
 enable-ansi-support = "0.3.1"
@@ -86,3 +107,11 @@ path = "../../tests/envilder-cli/apps/cli/push_test.rs"
 [[test]]
 name = "validate_remote"
 path = "../../tests/envilder-cli/apps/cli/validate_remote_test.rs"
+
+[[test]]
+name = "azure_key_vault_secret_provider"
+path = "../../tests/envilder-cli/infrastructure/azure/azure_key_vault_secret_provider_test.rs"
+
+[[test]]
+name = "azure_credential_chain"
+path = "../../tests/envilder-cli/infrastructure/azure/credential_chain_test.rs"

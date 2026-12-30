@@ -86,7 +86,6 @@ pub fn run(host: &Host, output: &mut Output, invocation: &Invocation) -> u8 {
     let outcome = validate(host, output, options, &mut report);
     let error = match &outcome {
         Err(Outcome::Stopped(Stop::Error(error))) => Some(error.message()),
-        Err(Outcome::Stopped(Stop::Unavailable(unavailable))) => Some(unavailable.message()),
         Ok(()) | Err(Outcome::Failed) => None,
     };
     report.print(output, error);
@@ -98,8 +97,25 @@ fn finish(output: &mut Output, outcome: Result<(), Outcome>) -> u8 {
         Ok(()) => 0,
         Err(Outcome::Failed) => FAILURE,
         Err(Outcome::Stopped(Stop::Error(error))) => present_error(output, &error),
-        Err(Outcome::Stopped(Stop::Unavailable(unavailable))) => unavailable.report(output),
     }
+}
+
+/// The host only: a vault URL may carry credentials.
+fn secret_source(provider: &str, profile: Option<&str>, vault_url: Option<&str>) -> String {
+    if let Some(profile) = profile.filter(|_| provider == "aws") {
+        return format!("{provider}, profile={profile}");
+    }
+    let vault = vault_url
+        .filter(|_| provider == "azure")
+        .and_then(|it| url::Url::parse(it).ok());
+    let Some(vault) = vault else {
+        return provider.to_owned();
+    };
+    let host = vault.host_str().unwrap_or_default();
+    let port = vault
+        .port()
+        .map_or_else(String::new, |port| format!(":{port}"));
+    format!("{provider}, vault={host}{port}")
 }
 
 fn find_usage_error(invocation: &Invocation) -> Option<String> {
@@ -169,15 +185,14 @@ fn check_remote(
     let provider = create_provider(output, host.providers, &configuration)?;
     let mappings = read_map_file_mappings(host.files, map_path)?;
     let profile = configuration.profile();
-    let banner = identity_banner(output, provider.as_ref(), profile.as_deref());
-    report.log(output, &banner);
+    if let Some(banner) = identity_banner(output, provider.as_ref(), profile.as_deref()) {
+        report.log(output, &banner);
+    }
     let checks = validate_remote_keys(provider.as_ref(), mappings)?;
 
     let provider_name = configuration.target_provider()?;
-    let source = match &profile {
-        Some(profile) if provider_name == "aws" => format!("{provider_name}, profile={profile}"),
-        _ => provider_name.clone(),
-    };
+    let vault_url = configuration.vault_url();
+    let source = secret_source(&provider_name, profile.as_deref(), vault_url.as_deref());
     report.keys_checked(output, &checks, &provider_name, &source);
     let values = match env_file {
         Some(env_file) => compare_values(

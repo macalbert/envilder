@@ -6,6 +6,7 @@ use envilder_core::domain::secret_existence::SecretExistenceStatus;
 pub enum ProviderError {
     CredentialsExpired,
     Failed(String),
+    Reported(String),
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -21,7 +22,7 @@ pub struct ProviderIdentity {
 }
 
 pub trait SecretProvider {
-    fn identity(&self) -> ProviderIdentity;
+    fn identity(&self) -> Option<ProviderIdentity>;
 
     fn get_secrets(&self, paths: &[String]) -> Vec<Result<Option<String>, ProviderError>>;
 
@@ -33,6 +34,12 @@ pub trait SecretProvider {
     ) -> Result<HashMap<String, SecretExistence>, ProviderError>;
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ProviderChoice<'a> {
+    Aws { profile: Option<&'a str> },
+    Azure { vault_url: &'a str },
+}
+
 pub trait SecretProviderFactory {
-    fn create(&self, profile: Option<&str>) -> Box<dyn SecretProvider>;
+    fn create(&self, choice: ProviderChoice) -> Result<Box<dyn SecretProvider>, String>;
 }

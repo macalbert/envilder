@@ -143,7 +143,7 @@ compares output, streams and exit code.
 | Test framework and assertions | `cargo test`, `assert_eq!` |
 | Format | `rustfmt` |
 | Lint | `clippy`, warnings are errors |
-| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in the core; `terminal_size` and `enable-ansi-support` in the CLI |
+| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in the core; the AWS and Azure SDKs, `terminal_size` and `enable-ansi-support` in the CLI |
 
 A push rewrites the map file, and the result must be the one JavaScript writes:
 integer-like keys first, numbers printed as doubles and half a surrogate pair
@@ -171,6 +171,24 @@ the package and its version. CI rebuilds the module on both architectures.
 
 The image only builds for Linux, so CI also builds and tests the CLI on Windows
 with the toolchain of the runner, at the same version.
+
+### 5. Azure Sign-in in the Native CLI
+
+The Rust Azure SDK has no `DefaultAzureCredential`, so the CLI builds the chain
+of `@azure/identity` in the same order, with the same `AZURE_TOKEN_CREDENTIALS`
+values: environment (client secret or certificate), workload identity, managed
+identity, Azure CLI, Azure PowerShell and Azure Developer CLI.
+
+It does not support these, which the Node.js CLI does:
+
+- a certificate with an encrypted key, or `AZURE_CLIENT_CERTIFICATE_PASSWORD`
+- sign-in with `AZURE_USERNAME` and `AZURE_PASSWORD`
+- `AZURE_ADDITIONALLY_ALLOWED_TENANTS`
+- managed identity of Azure Arc, Cloud Shell, Service Fabric and Azure Machine
+  Learning, or token exchange through `ManagedIdentityCredential` alone
+
+On a machine without CA certificates, as a slim container, both providers trust
+the roots bundled in the binary.
 
 ## Alternatives Considered
 

@@ -47,12 +47,12 @@ impl AwsSsmSecretProvider {
 }
 
 impl SecretProvider for AwsSsmSecretProvider {
-    fn identity(&self) -> ProviderIdentity {
+    fn identity(&self) -> Option<ProviderIdentity> {
         let session = self.session();
-        ProviderIdentity {
+        Some(ProviderIdentity {
             account: self.runtime.block_on(session.account()),
             region: Some(session.region.clone()),
-        }
+        })
     }
 
     fn get_secrets(&self, paths: &[String]) -> Vec<Result<Option<String>, ProviderError>> {

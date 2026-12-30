@@ -36,7 +36,7 @@ impl SecretOutcome {
         let value = match fetched {
             Ok(value) => value,
             Err(ProviderError::CredentialsExpired) => return Err(CliError::ExpiredCredentials),
-            Err(ProviderError::Failed(reason)) => {
+            Err(ProviderError::Failed(reason) | ProviderError::Reported(reason)) => {
                 return Ok(Self::Failed(FetchFailure {
                     variable,
                     masked_path: masked_path(path),
