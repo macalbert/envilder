@@ -18,11 +18,21 @@ impl Disk {
     }
 
     fn plan_on(&self, path: &str, program: &str, arguments: &[&str]) -> Option<Launch> {
+        self.plan_from(r"C:\work", path, program, arguments)
+    }
+
+    fn plan_from(
+        &self,
+        current_directory: &str,
+        path: &str,
+        program: &str,
+        arguments: &[&str],
+    ) -> Option<Launch> {
         let arguments: Vec<String> = arguments.iter().map(|it| (*it).to_owned()).collect();
         let search = Search {
             path,
             path_extensions: ".COM;.EXE;.BAT;.CMD",
-            current_directory: r"C:\work",
+            current_directory,
             is_file: &|path: &Path| self.find(path).is_some(),
             read_start: &|path: &Path| self.find(path).map(|it| it.as_bytes().to_vec()),
         };
@@ -105,6 +115,50 @@ fn Should_ResolveFromTheShare_When_ThePathStartsWithTwoSlashes() {
 
     // Assert
     assert_eq!(actual, program(r"\\server\share\tool.exe", &[]));
+}
+
+#[test]
+fn Should_KeepTheShare_When_ThePathGoesAboveIt() {
+    for name in [
+        "//server/share/../tool.exe",
+        r"\\server\share\a\..\..\tool.exe",
+        r"\\server\\share\\tool.exe",
+    ] {
+        // Arrange
+        let disk = Disk::with(&[(r"\\server\share\tool.exe", "")]);
+
+        // Act
+        let actual = disk.plan(name, &[]);
+
+        // Assert
+        assert_eq!(actual, program(r"\\server\share\tool.exe", &[]), "{name}");
+    }
+}
+
+#[test]
+fn Should_ResolveFromTheCurrentShare_When_TheCurrentDirectoryIsOnAShare() {
+    for name in ["/tool.exe", r"\tool.exe", r"..\..\tool.exe"] {
+        // Arrange
+        let disk = Disk::with(&[(r"\\server\share\tool.exe", "")]);
+
+        // Act
+        let actual = disk.plan_from(r"\\server\share\work", "", name, &[]);
+
+        // Assert
+        assert_eq!(actual, program(r"\\server\share\tool.exe", &[]), "{name}");
+    }
+}
+
+#[test]
+fn Should_KeepTheParentSegment_When_ThePathIsRelativeToADrive() {
+    // Arrange
+    let disk = Disk::with(&[(r"D:..\tool.exe", "")]);
+
+    // Act
+    let actual = disk.plan(r"D:..\tool.exe", &[]);
+
+    // Assert
+    assert_eq!(actual, program(r"D:..\tool.exe", &[]));
 }
 
 #[test]
