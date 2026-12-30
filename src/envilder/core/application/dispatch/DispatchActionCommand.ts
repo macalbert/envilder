@@ -1,6 +1,6 @@
 import type { CliOptions } from '../../domain/CliOptions.js';
-import type { MapFileTarget } from '../../domain/MapFileUpdate.js';
 import { OperationMode } from '../../domain/OperationMode.js';
+import type { MapFileTarget } from '../../domain/ports/IMapFileUpdater.js';
 
 export class DispatchActionCommand {
   constructor(

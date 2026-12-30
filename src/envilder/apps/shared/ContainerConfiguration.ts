@@ -4,13 +4,17 @@ import { DispatchActionCommandHandler } from '../../core/application/dispatch/Di
 import { PullSecretsToEnvCommandHandler } from '../../core/application/pullSecretsToEnv/PullSecretsToEnvCommandHandler.js';
 import { PushEnvToSecretsCommandHandler } from '../../core/application/pushEnvToSecrets/PushEnvToSecretsCommandHandler.js';
 import { PushSingleCommandHandler } from '../../core/application/pushSingle/PushSingleCommandHandler.js';
-import { InvalidArgumentError } from '../../core/domain/errors/DomainErrors.js';
-import type { MapFileConfig } from '../../core/domain/MapFileConfig.js';
 import {
-  DEFAULT_PROVIDER,
-  unsupportedProviderMessage,
-} from '../../core/domain/ProviderConfiguration.js';
+  DependencyMissingError,
+  type DomainError,
+  InvalidArgumentError,
+} from '../../core/domain/errors/DomainErrors.js';
+import type { MapFileConfig } from '../../core/domain/MapFileConfig.js';
+import type { IEnvFileParser } from '../../core/domain/ports/IEnvFileParser.js';
+import type { IEnvironmentVariableNameValidator } from '../../core/domain/ports/IEnvironmentVariableNameValidator.js';
 import type { ILogger } from '../../core/domain/ports/ILogger.js';
+import type { IMapFileParser } from '../../core/domain/ports/IMapFileParser.js';
+import type { IMapFileUpdater } from '../../core/domain/ports/IMapFileUpdater.js';
 import type { ISecretMasker } from '../../core/domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../core/domain/ports/ISecretProvider.js';
 import type { IVariableStore } from '../../core/domain/ports/IVariableStore.js';
@@ -18,6 +22,14 @@ import { createAwsSecretProvider } from '../../core/infrastructure/aws/AwsSecret
 import { createAzureSecretProvider } from '../../core/infrastructure/azure/AzureSecretProviderFactory.js';
 import { NoOpSecretMasker } from '../../core/infrastructure/github/NoOpSecretMasker.js';
 import { ConsoleLogger } from '../../core/infrastructure/logger/ConsoleLogger.js';
+import { RustEnvFileParser } from '../../core/infrastructure/rustCore/RustEnvFileParser.js';
+import { RustEnvironmentVariableNameValidator } from '../../core/infrastructure/rustCore/RustEnvironmentVariableNameValidator.js';
+import { RustMapFileParser } from '../../core/infrastructure/rustCore/RustMapFileParser.js';
+import { RustMapFileUpdater } from '../../core/infrastructure/rustCore/RustMapFileUpdater.js';
+import {
+  type ProviderProblem,
+  selectProvider,
+} from '../../core/infrastructure/rustCore/RustProviderSelector.js';
 import { FileVariableStore } from '../../core/infrastructure/variableStore/FileVariableStore.js';
 import { TYPES } from '../../core/types.js';
 
@@ -28,7 +40,7 @@ type ProviderFactory = (
 
 const providerFactories: Record<string, ProviderFactory> = {
   aws: (config, logger) => createAwsSecretProvider(config, logger),
-  azure: (config) => createAzureSecretProvider(config),
+  azure: ({ vaultUrl = '' }) => createAzureSecretProvider(vaultUrl),
 };
 
 /** The providers the CLI and the GitHub Action can resolve secrets from. */
@@ -45,6 +57,36 @@ export function configureInfrastructureServices(
 
   const logger = container.get<ILogger>(TYPES.ILogger);
 
+  if (!container.isBound(TYPES.IEnvironmentVariableNameValidator)) {
+    container
+      .bind<IEnvironmentVariableNameValidator>(
+        TYPES.IEnvironmentVariableNameValidator,
+      )
+      .to(RustEnvironmentVariableNameValidator)
+      .inSingletonScope();
+  }
+
+  if (!container.isBound(TYPES.IMapFileParser)) {
+    container
+      .bind<IMapFileParser>(TYPES.IMapFileParser)
+      .to(RustMapFileParser)
+      .inSingletonScope();
+  }
+
+  if (!container.isBound(TYPES.IMapFileUpdater)) {
+    container
+      .bind<IMapFileUpdater>(TYPES.IMapFileUpdater)
+      .to(RustMapFileUpdater)
+      .inSingletonScope();
+  }
+
+  if (!container.isBound(TYPES.IEnvFileParser)) {
+    container
+      .bind<IEnvFileParser>(TYPES.IEnvFileParser)
+      .to(RustEnvFileParser)
+      .inSingletonScope();
+  }
+
   if (!container.isBound(TYPES.IVariableStore)) {
     container
       .bind<IVariableStore>(TYPES.IVariableStore)
@@ -59,27 +101,30 @@ export function configureInfrastructureServices(
       .inSingletonScope();
   }
 
-  const selectedProvider = config.provider?.toLowerCase() || DEFAULT_PROVIDER;
+  const { provider, problem } = selectProvider(config, SUPPORTED_PROVIDERS);
 
-  if (config.profile && selectedProvider !== 'aws') {
+  if (config.profile && provider !== 'aws') {
     logger.warn(
       `--profile is only supported with the aws provider` +
         ` and will be ignored` +
-        ` (current provider: ${selectedProvider}).`,
+        ` (current provider: ${provider}).`,
     );
   }
 
-  const factory = providerFactories[selectedProvider];
-  if (!factory) {
-    throw new InvalidArgumentError(
-      unsupportedProviderMessage(`${config.provider}`, SUPPORTED_PROVIDERS),
-    );
+  if (problem) {
+    throw toDomainError(problem);
   }
-  const secretProvider = factory(config, logger);
+  const secretProvider = providerFactories[provider](config, logger);
 
   container
     .bind<ISecretProvider>(TYPES.ISecretProvider)
     .toConstantValue(secretProvider);
+}
+
+function toDomainError({ kind, message }: ProviderProblem): DomainError {
+  return kind === 'missingField'
+    ? new DependencyMissingError(message)
+    : new InvalidArgumentError(message);
 }
 
 export function configureApplicationServices(container: Container): void {

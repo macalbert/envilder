@@ -3,14 +3,6 @@ import { resolve } from 'node:path';
 import Ajv2020 from 'ajv/dist/2020';
 import addFormats from 'ajv-formats';
 import { beforeEach, describe, expect, it } from 'vitest';
-import {
-  invalidEnvironmentVariableNameMessage,
-  isValidEnvironmentVariableName,
-} from '../../../../../src/envilder/core/domain/EnvironmentVariableName';
-import {
-  requiredFieldMessage,
-  unsupportedProviderMessage,
-} from '../../../../../src/envilder/core/domain/ProviderConfiguration';
 import type { MapFileValidationContext } from '../../../../../src/envilder/core/domain/ports/IMapFileValidator';
 import { RustMapFileValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileValidator';
 
@@ -379,73 +371,6 @@ describe('RustMapFileValidator', () => {
     // Assert
     expect(JSON.stringify(actual)).not.toContain(SECRET_LOOKING_VALUE);
   });
-
-  it.each(['DB_URL', 'a.b-c', 'Database/Password'])(
-    'Should_AcceptSameNamesAsEnvFileWriter_When_NameIs_%j',
-    (name) => {
-      // Arrange
-      const expected = isValidEnvironmentVariableName(name);
-
-      // Act
-      const actual = sut.validate(
-        JSON.stringify({ [name]: '/a' }),
-        MAP_PATH,
-        CLI_CONTEXT,
-      );
-
-      // Assert
-      expect(actual.length === 0).toBe(expected);
-    },
-  );
-
-  it.each(['A B', 'A=B', 'A\nB', 'A\u2028B', 'contrasenyà', '"q"', '\u0001'])(
-    'Should_RejectWithSameMessageAsEnvFileWriter_When_NameIs_%j',
-    (name) => {
-      // Arrange
-      const expected = `${invalidEnvironmentVariableNameMessage(name)}.`;
-
-      // Act
-      const actual = sut.validate(
-        JSON.stringify({ [name]: '/a' }),
-        MAP_PATH,
-        CLI_CONTEXT,
-      );
-
-      // Assert
-      expect(actual).toEqual([{ key: name, message: expected }]);
-    },
-  );
-
-  it('Should_RejectWithSameMessageAsEnvFileWriter_When_NameIsProto', () => {
-    // Arrange
-    const expected = `${invalidEnvironmentVariableNameMessage('__proto__')}.`;
-
-    // Act
-    const actual = sut.validate('{"__proto__": "/a"}', MAP_PATH, CLI_CONTEXT);
-
-    // Assert
-    expect(actual).toEqual([{ key: '__proto__', message: expected }]);
-  });
-
-  it.each([
-    [{ provider: 'gcp' }, unsupportedProviderMessage('gcp', ['aws', 'azure'])],
-    [{ provider: 'azure' }, requiredFieldMessage('vaultUrl', 'azure')],
-  ])(
-    'Should_ReportSameMessageAsProviderWiring_When_ConfigIs_%j',
-    (config, expected) => {
-      // Act
-      const actual = sut.validate(
-        JSON.stringify({ $config: config }),
-        MAP_PATH,
-        CLI_CONTEXT,
-      );
-
-      // Assert
-      expect(actual.map((v) => v.message.replace(/\.$/, ''))).toEqual([
-        expected.replace(/\.$/, ''),
-      ]);
-    },
-  );
 
   it('Should_QuoteKey_When_KeyContainsLineBreak', () => {
     // Arrange

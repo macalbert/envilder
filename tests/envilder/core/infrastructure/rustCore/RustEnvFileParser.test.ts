@@ -1,13 +1,12 @@
 import * as dotenv from 'dotenv';
 import { describe, expect, it } from 'vitest';
-import {
-  parseEnvFile,
-  parseEnvFileEntries,
-} from '../../../../../src/envilder/core/infrastructure/variableStore/EnvFileParser';
+import { RustEnvFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileParser';
 
 const LINE_SEPARATOR = String.fromCharCode(0x2028);
+const HALF_A_PAIR = String.fromCharCode(0xd800);
+const sut = new RustEnvFileParser();
 
-describe('parseEnvFile', () => {
+describe('RustEnvFileParser.parse', () => {
   // Without `/` in a key the parser must read a file exactly as dotenv does:
   // the writer's round-trip checks rely on it standing in for dotenv.
   it.each([
@@ -28,10 +27,21 @@ describe('parseEnvFile', () => {
     ['line separators as blanks', `${LINE_SEPARATOR}${LINE_SEPARATOR}A=1`],
   ])('Should_MatchDotenv_When_KeysHaveNoSlash (%s)', (_name, content) => {
     // Act
-    const actual = parseEnvFile(content);
+    const actual = sut.parse(content);
 
     // Assert
     expect(actual).toEqual(dotenv.parse(content));
+  });
+
+  it('Should_KeepHalfASurrogatePair_When_AValueHoldsOne', () => {
+    // Arrange
+    const content = `A=${HALF_A_PAIR}`;
+
+    // Act
+    const actual = sut.parse(content);
+
+    // Assert
+    expect(actual).toEqual({ A: HALF_A_PAIR });
   });
 
   it('Should_ReadSlashKey_When_DotenvWouldSkipIt', () => {
@@ -39,7 +49,7 @@ describe('parseEnvFile', () => {
     const content = 'Database/Password="fictional value"\nA=1';
 
     // Act
-    const actual = parseEnvFile(content);
+    const actual = sut.parse(content);
 
     // Assert
     expect(dotenv.parse(content)).toEqual({ A: '1' });
@@ -50,13 +60,13 @@ describe('parseEnvFile', () => {
   });
 });
 
-describe('parseEnvFileEntries', () => {
+describe('RustEnvFileParser.parseEntries', () => {
   it('Should_KeepEveryAssignmentInOrder_When_KeyRepeats', () => {
     // Arrange
     const content = '# heading\n\nA=1\nexport B="two"\nA=3 # again\n';
 
     // Act
-    const actual = parseEnvFileEntries(content);
+    const actual = sut.parseEntries(content);
 
     // Assert
     expect(actual).toEqual([
@@ -66,16 +76,16 @@ describe('parseEnvFileEntries', () => {
     ]);
   });
 
-  it('Should_ReadValuesAsParseEnvFileDoes_When_ValuesAreQuotedOrEmpty', () => {
+  it('Should_ReadValuesAsParseDoes_When_ValuesAreQuotedOrEmpty', () => {
     // Arrange
     const content = `A='single'\nB=\nC="line\\nbreak"\nD=\`tick\``;
 
     // Act
-    const actual = parseEnvFileEntries(content);
+    const actual = sut.parseEntries(content);
 
     // Assert
     expect(Object.fromEntries(actual.map((e) => [e.key, e.value]))).toEqual(
-      parseEnvFile(content),
+      sut.parse(content),
     );
   });
 });

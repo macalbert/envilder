@@ -41,9 +41,20 @@ finished, and the CLI is the part most users run.
 The Node.js CLI stays the only published one until the native CLI passes the
 same tests; then it is deleted.
 
-A change that moves a rule deletes the copy it replaces. The first use case is
-the map file check, used by `envilder validate` and by the GitHub Action before
-calling a provider.
+A change that moves a rule deletes the copy it replaces. In the core so far:
+
+- the map file check, used by `envilder validate` and by the GitHub Action
+  before calling a provider;
+- the environment variable name rule, used wherever a name is accepted;
+- the provider choice (default, supported providers and required fields), used
+  to create the provider;
+- reading the map file (which keys are variables, the name check and
+  `$config`), used by every command that loads one;
+- the map file update of a single-secret push (the target it declares and the
+  new content of the file);
+- reading a `.env` file (the grammar of dotenv, plus `/` in keys);
+- comparing a `.env` file with a map file (the keys, the value checks and the
+  summaries of what fails).
 
 ### 2. What Stays in Each Language
 
@@ -57,13 +68,24 @@ WebAssembly. Calls to AWS and Azure made by the SDKs stay in each language.
 
 ### 3. WebAssembly for Node.js
 
-Node.js loads the core as WebAssembly behind a port (`IMapFileValidator`), so
-the application layer does not know about Rust. One file runs on every
-platform, with no native binaries per operating system and no install script.
+Node.js loads the core as WebAssembly behind ports (`IMapFileValidator`,
+`IEnvironmentVariableNameValidator`, `IMapFileParser`, `IMapFileUpdater`,
+`IEnvFileParser` and `IEnvFileComparer`), so the domain and application layers do not know about
+Rust. The provider choice needs no port: only the container
+configuration uses it. One file runs on every platform, with no native binaries
+per operating system and no install script.
 
-- The module exports three functions (`allocate`, `release` and
-  `validate_map_file`) and exchanges JSON as UTF-8. It imports nothing, so it
-  cannot reach files, the network or the environment.
+- The module exports `allocate`, `release` and one function per operation
+  (`validate_map_file`, `validate_environment_variable_name`,
+  `select_provider`, `read_map_file_config`, `read_map_file_mappings`,
+  `resolve_map_file_target`, `decide_map_file_update`, `parse_env_file`,
+  `compare_env_file_keys`, `check_env_file_values`,
+  `summarize_env_file_failures` and `summarize_value_failures`), and exchanges
+  JSON as UTF-8. It imports nothing, so it cannot reach files, the network or the
+  environment.
+- A TypeScript entity cannot call the core, so it asks for a value the core has
+  already checked: `EnvironmentVariable` takes an `EnvironmentVariableName`,
+  which only its `parse` method creates.
 - The module is embedded as base64 in a generated TypeScript file that is
   committed, like the GitHub Action bundle. The npm package and the
   single-file Action bundle need no extra asset, and contributors who do not
@@ -85,7 +107,18 @@ compares output, streams and exit code.
 | Test framework and assertions | `cargo test`, `assert_eq!` |
 | Format | `rustfmt` |
 | Lint | `clippy`, warnings are errors |
-| Dependencies | `serde`, `serde_json`, `url` in the core; `terminal_size` and `enable-ansi-support` in the CLI |
+| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in the core; `terminal_size` and `enable-ansi-support` in the CLI |
+
+A push rewrites the map file, and the result must be the one JavaScript writes:
+integer-like keys first, numbers printed as doubles and half a surrogate pair
+kept as an escape. `serde_json` cannot do the last two, so the core has its own
+reader and writer (`domain/json_document.rs`), with `ryu-js` to print numbers.
+The env file parser and the value comparison use them too, so a value that
+holds half a surrogate pair is not altered on the way.
+
+The env file parser is written by hand: dotenv defines the grammar with a
+regular expression that needs backtracking and a backreference, which the
+`regex` crate does not offer.
 
 `unsafe` is denied in the whole crate except the file that exports the
 WebAssembly functions.
@@ -111,7 +144,7 @@ with the toolchain of the runner, at the same version.
 - **Keep the copies and add a conformance suite**: finds drift, but every rule
   is still written four times.
 - **`wasm-bindgen` or `napi-rs`**: more tooling, and per-platform packages in
-  the second case, for an interface of three functions.
+  the second case, for an interface of a few functions.
 
 ## Consequences
 
@@ -128,16 +161,18 @@ with the toolchain of the runner, at the same version.
 - The generated module adds about 0.5 MB to the npm package before compression
   and to the GitHub Action bundle, and its diff cannot be reviewed: the CI
   rebuild is what proves it matches the sources.
-- During phase 1 some rules exist twice. Today those are the environment
-  variable name rule, the default provider, and the messages for an
-  unsupported provider and a missing field, still used in TypeScript to write
-  `.env` files and to create providers. They move with those use cases, and
-  tests compare both copies until then.
 - The JSON and URL parsers are no longer those of Node.js. Results are the
-  same except in edge cases: text escapes with half a surrogate pair, numbers
-  out of range and more than 128 nested levels are now invalid JSON, a URI
-  whose internationalized host has invalid encoding is rejected, and keys that
-  look like integers are reported in document order instead of first.
+  same except in edge cases. Everywhere the core reads a map file, more than
+  128 nested levels are invalid JSON. When checking a map file
+  (`envilder validate`), text escapes with half a surrogate pair and numbers out
+  of range are also invalid JSON, a rejected name with half a surrogate pair is
+  shown with U+FFFD in its place, a URI whose internationalized host has
+  invalid encoding is rejected, and keys that look like integers are reported
+  in document order instead of first.
+- Reading and updating a map file explain two mistakes that used to surface as
+  JavaScript errors: a `$config.provider` that is not text, and a
+  `$config.vaultUrl` that is not text with the `azure` provider. A map file that
+  is only `null` is reported as invalid JSON.
 
 ## When to Reconsider
 

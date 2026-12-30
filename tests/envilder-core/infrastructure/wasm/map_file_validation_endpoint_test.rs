@@ -43,6 +43,6 @@ fn Should_ReturnError_When_RequestDoesNotFollowTheContract() {
     // Assert
     assert_eq!(
         actual,
-        json!({ "error": "Invalid validation request (Data error)" })
+        json!({ "error": "Invalid core request (Data error)" })
     );
 }

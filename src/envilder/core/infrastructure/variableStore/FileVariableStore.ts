@@ -2,24 +2,25 @@ import * as fs from 'node:fs/promises';
 import { inject, injectable } from 'inversify';
 import type { EnvFileEntry } from '../../domain/EnvFileComparison.js';
 import {
-  invalidEnvironmentVariableNameMessage,
+  EnvironmentVariableName,
   isPortableEnvFileName,
-  isValidEnvironmentVariableName,
   nonPortableEnvFileNamesMessage,
 } from '../../domain/EnvironmentVariableName.js';
 import {
   DependencyMissingError,
   EnvironmentFileError,
-  InvalidArgumentError,
 } from '../../domain/errors/DomainErrors.js';
 import type {
   MapFileConfig,
   ParsedMapFile,
 } from '../../domain/MapFileConfig.js';
+import type { IEnvFileParser } from '../../domain/ports/IEnvFileParser.js';
+import type { IEnvironmentVariableNameValidator } from '../../domain/ports/IEnvironmentVariableNameValidator.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
+import type { IMapFileParser } from '../../domain/ports/IMapFileParser.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
-import { parseEnvFile, parseEnvFileEntries } from './EnvFileParser.js';
+import { RustMapFileParser } from '../rustCore/RustMapFileParser.js';
 
 /** The delimiters dotenv recognizes for quoting a `.env` value. */
 const ENV_QUOTES = ["'", '"', '`'] as const;
@@ -28,7 +29,7 @@ type EnvQuote = (typeof ENV_QUOTES)[number];
 /**
  * Follows dotenv's own `LINE` grammar rather than re-deriving it, split into
  * capture groups, with the deliberate narrowings noted at the end. The key
- * class also admits `/`, as {@link parseEnvFile} does, so an existing
+ * class also admits `/`, as {@link IEnvFileParser.parse} does, so an existing
  * `Database/Password` line is updated in place instead of duplicated:
  *
  *     /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'
@@ -80,7 +81,15 @@ const TRAILING_NEWLINE_PATTERN = /(?:\r\n|[\r\n])$/;
 export class FileVariableStore implements IVariableStore {
   private logger: ILogger;
 
-  constructor(@inject(TYPES.ILogger) logger: ILogger) {
+  constructor(
+    @inject(TYPES.ILogger) logger: ILogger,
+    @inject(TYPES.IEnvironmentVariableNameValidator)
+    private readonly nameValidator: IEnvironmentVariableNameValidator,
+    @inject(TYPES.IMapFileParser)
+    private readonly mapFileParser: IMapFileParser,
+    @inject(TYPES.IEnvFileParser)
+    private readonly envFileParser: IEnvFileParser,
+  ) {
     if (!logger) {
       throw new DependencyMissingError('Logger must be specified');
     }
@@ -93,60 +102,17 @@ export class FileVariableStore implements IVariableStore {
   }
 
   async getParsedMapping(source: string): Promise<ParsedMapFile> {
-    const raw = await this.readJsonFile(source);
-    const $config = raw.$config;
-    const config: MapFileConfig =
-      $config && typeof $config === 'object' ? $config : {};
-    // Null-prototype: map-file keys are untrusted, and a plain object literal
-    // would route `__proto__` through the Object.prototype setter, silently
-    // dropping that mapping instead of storing it as data.
-    const mappings: Record<string, string> = Object.create(null);
-    // Iterate the parsed object itself rather than an object-rest copy: below
-    // ES2018 tsc lowers `...rest` to a helper that copies by plain assignment,
-    // so an own `__proto__` key would hit the same setter and vanish before
-    // the name check below ever saw it.
-    for (const [key, value] of Object.entries(raw)) {
-      if (key.startsWith('$')) {
-        continue;
-      }
-      // Before the non-string filter, so the name rule covers every mapping
-      // key the file declares. Validating after would accept a name the
-      // published schema rejects whenever its value happened to be a number
-      // or an object. Non-string values are still skipped, not an error.
-      this.assertValidVariableName(key);
-      if (typeof value !== 'string') {
-        continue;
-      }
-      mappings[key] = value;
+    const parsed = this.mapFileParser.parse(await readMapFileText(source));
+    if (parsed.kind === 'invalidJson') {
+      this.logger.error(`Error parsing JSON from ${source}`);
+      throw invalidMapFileJson(source);
     }
-    return { config, mappings };
-  }
-
-  private assertValidVariableName(name: string): void {
-    if (!isValidEnvironmentVariableName(name)) {
-      throw new InvalidArgumentError(
-        invalidEnvironmentVariableNameMessage(name),
-      );
-    }
-  }
-
-  private async readJsonFile(source: string): Promise<Record<string, unknown>> {
-    try {
-      const content = await fs.readFile(source, 'utf-8');
-      try {
-        return JSON.parse(content);
-      } catch (_err: unknown) {
-        this.logger.error(`Error parsing JSON from ${source}`);
-        throw new EnvironmentFileError(
-          `Invalid JSON in parameter map file: ${source}`,
-        );
-      }
-    } catch (error) {
-      if (error instanceof EnvironmentFileError) {
-        throw error;
-      }
-      throw new EnvironmentFileError(`Failed to read map file: ${source}`);
-    }
+    // Null-prototype: the keys come from the file and are untrusted.
+    const mappings: Record<string, string> = Object.assign(
+      Object.create(null),
+      parsed.mappings,
+    );
+    return { config: parsed.config, mappings };
   }
 
   async readMapFileContent(source: string): Promise<string | null> {
@@ -207,7 +173,7 @@ export class FileVariableStore implements IVariableStore {
       return envVariables;
     }
     const existingEnvContent = await fs.readFile(source, 'utf-8');
-    const parsedEnv = parseEnvFile(existingEnvContent) || {};
+    const parsedEnv = this.envFileParser.parse(existingEnvContent);
     Object.assign(envVariables, parsedEnv);
 
     return envVariables;
@@ -215,7 +181,9 @@ export class FileVariableStore implements IVariableStore {
 
   async readEnvironmentEntries(source: string): Promise<EnvFileEntry[] | null> {
     try {
-      return parseEnvFileEntries(await fs.readFile(source, 'utf-8'));
+      return this.envFileParser.parseEntries(
+        await fs.readFile(source, 'utf-8'),
+      );
     } catch (error) {
       if (isErrnoCode(error, 'ENOENT')) {
         return null;
@@ -229,7 +197,7 @@ export class FileVariableStore implements IVariableStore {
     envVariables: Record<string, string>,
   ): Promise<void> {
     for (const key of Object.keys(envVariables)) {
-      this.assertValidVariableName(key);
+      EnvironmentVariableName.parse(key, this.nameValidator);
     }
     this.warnAboutNonPortableNames(Object.keys(envVariables));
 
@@ -395,7 +363,7 @@ export class FileVariableStore implements IVariableStore {
    * precisely so that none can, and every form that once did — duplicates, a
    * colon separator, a value starting on the next physical line — is claimed
    * and replaced. This is the net for the day the two drift apart, which a
-   * change to either pattern or to {@link parseEnvFile} leaves open.
+   * change to either pattern or to {@link IEnvFileParser.parse} leaves open.
    */
   private assertNoManagedAssignmentSurvives(
     merged: string,
@@ -406,7 +374,7 @@ export class FileVariableStore implements IVariableStore {
     const remainder = merged.replace(ASSIGNMENT_PATTERN, (assignment) =>
       assignment.replace(/[^\r\n]/g, ' '),
     );
-    const stale = Object.keys(parseEnvFile(remainder))
+    const stale = Object.keys(this.envFileParser.parse(remainder))
       .filter((key) => Object.hasOwn(envVariables, key))
       .map((key) => `"${key}"`);
     if (stale.length === 0) {
@@ -427,7 +395,7 @@ export class FileVariableStore implements IVariableStore {
   /**
    * Serializes a value for a single `.env` assignment. Candidate
    * representations are tried in order of preference and accepted only once
-   * {@link parseEnvFile} confirms the assignment yields exactly the intended
+   * {@link IEnvFileParser.parse} confirms the assignment yields exactly the intended
    * key/value, never by inspection alone. An existing delimiter (from
    * `originalValue`, when updating an existing assignment) is preferred but
    * only kept when it still round-trips for the new value.
@@ -529,7 +497,7 @@ export class FileVariableStore implements IVariableStore {
     candidate: string,
     expected: string,
   ): boolean {
-    const parsed = parseEnvFile(`${key}=${candidate}\n`);
+    const parsed = this.envFileParser.parse(`${key}=${candidate}\n`);
     const parsedKeys = Object.keys(parsed);
     return (
       parsedKeys.length === 1 &&
@@ -561,7 +529,7 @@ export class FileVariableStore implements IVariableStore {
 
   /**
    * The values the file already held for keys this run is not writing. Read
-   * through {@link parseEnvFile} so duplicate keys collapse the same way a consumer
+   * through {@link IEnvFileParser.parse} so duplicate keys collapse the same way a consumer
    * would see them.
    */
   private collectUnmanagedValues(
@@ -572,7 +540,9 @@ export class FileVariableStore implements IVariableStore {
       return {};
     }
     const unmanaged: Record<string, string> = {};
-    for (const [key, value] of Object.entries(parseEnvFile(existingContent))) {
+    for (const [key, value] of Object.entries(
+      this.envFileParser.parse(existingContent),
+    )) {
       if (!Object.hasOwn(envVariables, key)) {
         unmanaged[key] = value;
       }
@@ -591,7 +561,7 @@ export class FileVariableStore implements IVariableStore {
     envVariables: Record<string, string>,
     unmanagedValues: Record<string, string>,
   ): void {
-    const parsed = parseEnvFile(content);
+    const parsed = this.envFileParser.parse(content);
     const affectedKeys = new Set([
       ...this.keysThatLostTheirValue(parsed, envVariables),
       ...this.keysThatLostTheirValue(parsed, unmanagedValues),
@@ -617,21 +587,25 @@ function isErrnoCode(error: unknown, code: string): boolean {
 export async function readMapFileConfig(
   mapPath: string,
 ): Promise<MapFileConfig> {
+  const parsed = new RustMapFileParser().readConfig(
+    await readMapFileText(mapPath),
+  );
+  if (parsed.kind === 'invalidJson') {
+    throw invalidMapFileJson(mapPath);
+  }
+  return parsed.config;
+}
+
+async function readMapFileText(mapPath: string): Promise<string> {
   try {
-    const content = await fs.readFile(mapPath, 'utf-8');
-    try {
-      const raw = JSON.parse(content);
-      const config = raw.$config;
-      return config && typeof config === 'object' ? config : {};
-    } catch {
-      throw new EnvironmentFileError(
-        `Invalid JSON in parameter map file: ${mapPath}`,
-      );
-    }
-  } catch (error) {
-    if (error instanceof EnvironmentFileError) {
-      throw error;
-    }
+    return await fs.readFile(mapPath, 'utf-8');
+  } catch {
     throw new EnvironmentFileError(`Failed to read map file: ${mapPath}`);
   }
+}
+
+function invalidMapFileJson(mapPath: string): EnvironmentFileError {
+  return new EnvironmentFileError(
+    `Invalid JSON in parameter map file: ${mapPath}`,
+  );
 }

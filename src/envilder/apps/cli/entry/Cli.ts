@@ -20,11 +20,9 @@ import type { ValidateMapFileCommandHandler } from '../../../core/application/va
 import { ValidateRemoteKeysCommand } from '../../../core/application/validateRemoteKeys/ValidateRemoteKeysCommand.js';
 import type { ValidateRemoteKeysCommandHandler } from '../../../core/application/validateRemoteKeys/ValidateRemoteKeysCommandHandler.js';
 import type { CliOptions } from '../../../core/domain/CliOptions.js';
-import {
-  type EnvFileKeyComparison,
-  type EnvValueCheck,
-  summarizeEnvFileFailures,
-  summarizeValueFailures,
+import type {
+  EnvFileKeyComparison,
+  EnvValueCheck,
 } from '../../../core/domain/EnvFileComparison.js';
 import {
   EXEC_COMMAND_NOT_EXECUTABLE,
@@ -37,7 +35,6 @@ import {
   InvalidArgumentError,
 } from '../../../core/domain/errors/DomainErrors.js';
 import type { MapFileConfig } from '../../../core/domain/MapFileConfig.js';
-import { resolveMapFileTarget } from '../../../core/domain/MapFileUpdate.js';
 import { OperationMode } from '../../../core/domain/OperationMode.js';
 import type { ILogger } from '../../../core/domain/ports/ILogger.js';
 import type { MapFileViolation } from '../../../core/domain/ports/IMapFileValidator.js';
@@ -53,6 +50,8 @@ import { NoOpSecretMasker } from '../../../core/infrastructure/github/NoOpSecret
 import { ConsoleLogger } from '../../../core/infrastructure/logger/ConsoleLogger.js';
 import { StderrConsoleLogger } from '../../../core/infrastructure/logger/StderrConsoleLogger.js';
 import { PackageVersionReader } from '../../../core/infrastructure/package/PackageVersionReader.js';
+import { RustEnvFileComparer } from '../../../core/infrastructure/rustCore/RustEnvFileComparer.js';
+import { RustMapFileUpdater } from '../../../core/infrastructure/rustCore/RustMapFileUpdater.js';
 import { readMapFileConfig } from '../../../core/infrastructure/variableStore/FileVariableStore.js';
 import { TYPES } from '../../../core/types.js';
 import { SUPPORTED_PROVIDERS } from '../../shared/ContainerConfiguration.js';
@@ -75,6 +74,8 @@ import {
   type ValidationResults,
 } from '../validate/ValidationJsonReport.js';
 
+const mapFileUpdater = new RustMapFileUpdater();
+const envFileComparer = new RustEnvFileComparer();
 const DEFAULT_MAP_FILE = 'envilder.json';
 const DEFAULT_ENV_FILE = '.env';
 const EXEC_USAGE = 'envilder exec [options] [--] <command> [args...]';
@@ -269,7 +270,7 @@ export async function main() {
           envfile: resolvedEnvfile,
           ...(isPushSingle &&
             resolvedMap !== undefined && {
-              mapTarget: resolveMapFileTarget(config),
+              mapTarget: mapFileUpdater.resolveTarget(config),
             }),
         };
 
@@ -280,7 +281,7 @@ export async function main() {
 
         if (isPushSingle) {
           const logger = serviceProvider.get<ILogger>(TYPES.ILogger);
-          const providerName = config.provider?.toLowerCase() || 'aws';
+          const providerName = mapFileUpdater.resolveTarget(config).provider;
           const origin =
             providerName === 'azure' ? vaultOrigin(config.vaultUrl) : undefined;
           const vaultInfo = origin ? `, vault=${origin}` : '';
@@ -753,7 +754,7 @@ async function checkEnvFileKeys(
   return {
     path,
     comparison,
-    failures: summarizeEnvFileFailures(comparison, basename(path)),
+    failures: envFileComparer.summarizeKeyFailures(comparison, basename(path)),
   };
 }
 
@@ -887,7 +888,11 @@ async function runRemoteValidation(
   }, output.ssoRecovery);
 
   const source = describeSecretSource(config);
-  output.keysChecked(checks, config.provider?.toLowerCase() || 'aws', source);
+  output.keysChecked(
+    checks,
+    mapFileUpdater.resolveTarget(config).provider,
+    source,
+  );
 
   let valueFailures = '';
   if (envFile !== undefined) {
@@ -939,7 +944,7 @@ async function compareEnvFileValues(
     );
   }, output.ssoRecovery);
   output.valuesCompared(valueChecks, source);
-  return summarizeValueFailures(valueChecks);
+  return envFileComparer.summarizeValueFailures(valueChecks);
 }
 
 function printValueChecks(
@@ -959,7 +964,7 @@ function printValueChecks(
         `${matches ? pc.green(check.status) : pc.red(check.status)}${reason}`,
     );
   }
-  if (summarizeValueFailures(checks) === '') {
+  if (envFileComparer.summarizeValueFailures(checks) === '') {
     console.log(
       pc.green(
         checks.length === 1
@@ -1231,7 +1236,7 @@ function reportExecFailure(error: unknown): number {
 }
 
 function describeSecretSource(config: MapFileConfig): string {
-  const provider = config.provider?.toLowerCase() || 'aws';
+  const { provider } = mapFileUpdater.resolveTarget(config);
   if (provider === 'aws' && config.profile) {
     return `${provider}, profile=${config.profile}`;
   }

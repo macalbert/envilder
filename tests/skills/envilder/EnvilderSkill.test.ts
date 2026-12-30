@@ -5,8 +5,8 @@ import addFormats from 'ajv-formats';
 import { parse as parseDotenv } from 'dotenv';
 import { describe, expect, it } from 'vitest';
 import { SUPPORTED_PROVIDERS } from '../../../src/envilder/apps/shared/ContainerConfiguration';
-import { compareEnvFileKeys } from '../../../src/envilder/core/domain/EnvFileComparison';
 import type { MapFileValidationContext } from '../../../src/envilder/core/domain/ports/IMapFileValidator';
+import { RustEnvFileComparer } from '../../../src/envilder/core/infrastructure/rustCore/RustEnvFileComparer';
 import { RustMapFileValidator } from '../../../src/envilder/core/infrastructure/rustCore/RustMapFileValidator';
 
 const REPO_ROOT = resolve(__dirname, '../../..');
@@ -216,7 +216,7 @@ function compareScenarioKeys(mapFile: string, envFile: string) {
   const entries = Object.keys(
     parseDotenv(readFileSync(join(SCENARIOS_DIR, envFile), 'utf-8')),
   ).map((key) => ({ key, value: '' }));
-  return compareEnvFileKeys(declared, entries);
+  return new RustEnvFileComparer().compareKeys(declared, entries);
 }
 
 const schemaValidator = (() => {

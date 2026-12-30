@@ -6,6 +6,7 @@ import type { ILogger } from '../../../../../src/envilder/core/domain/ports/ILog
 import type { ISecretMasker } from '../../../../../src/envilder/core/domain/ports/ISecretMasker';
 import type { ISecretProvider } from '../../../../../src/envilder/core/domain/ports/ISecretProvider';
 import type { IVariableStore } from '../../../../../src/envilder/core/domain/ports/IVariableStore';
+import { RustEnvFileComparer } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileComparer';
 
 const MAP_PATH = 'envilder.json';
 const ENV_PATH = '.env';
@@ -42,6 +43,7 @@ describe('CompareEnvFileValuesCommandHandler', () => {
       variableStore,
       logger,
       secretMasker,
+      new RustEnvFileComparer(),
     );
   });
 

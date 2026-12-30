@@ -42,6 +42,7 @@ testability and modularity.
 - `AwsSsmSecretProvider`: Implements `ISecretProvider` using `@aws-sdk/client-ssm`
 - `AzureKeyVaultSecretProvider`: Implements `ISecretProvider` using `@azure/keyvault-secrets`
 - `FileVariableStore`: Implements `IVariableStore` for .env and mapping JSON files (supports `$config` section)
+- `rustCore/`: Implements the ports whose rules live in the shared Rust core (`src/envilder-core`)
 - `ConsoleLogger`: Implements `ILogger` with colored output via `picocolors`
 
 ### Apps Layer (`src/envilder/apps`)
@@ -63,17 +64,18 @@ testability and modularity.
 // Provider selection via factory registry: NOT inline construction
 const providerFactories: Record<string, ProviderFactory> = {
   aws: (config) => createAwsSecretProvider(config),
-  azure: (config, options) => createAzureSecretProvider(config, options),
+  azure: ({ vaultUrl = '' }) => createAzureSecretProvider(vaultUrl),
 };
 
 // In configureInfrastructureServices():
-const selectedProvider = config.provider?.toLowerCase() || 'aws';
-const factory = providerFactories[selectedProvider];
-if (!factory) {
-  throw new InvalidArgumentError(`Unsupported provider: ${config.provider}`);
+// The shared Rust core picks the provider and explains why it cannot be used
+const { provider, problem } = selectProvider(config, SUPPORTED_PROVIDERS);
+if (problem) {
+  throw toDomainError(problem);
 }
+const secretProvider = providerFactories[provider](config, logger);
 container.bind<ISecretProvider>(TYPES.ISecretProvider)
-  .toConstantValue(factory(config, options));
+  .toConstantValue(secretProvider);
 ```
 
 **Provider Configuration**: CLI reads `$config` from the map file and merges
