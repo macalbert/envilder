@@ -7,6 +7,7 @@ import type { ISecretMasker } from '../../../../../src/envilder/core/domain/port
 import type { ISecretProvider } from '../../../../../src/envilder/core/domain/ports/ISecretProvider';
 import type { IVariableStore } from '../../../../../src/envilder/core/domain/ports/IVariableStore';
 import { RustEnvFileComparer } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileComparer';
+import { RustSecretResolutionRules } from '../../../../../src/envilder/core/infrastructure/rustCore/RustSecretResolutionRules';
 
 const MAP_PATH = 'envilder.json';
 const ENV_PATH = '.env';
@@ -44,6 +45,7 @@ describe('CompareEnvFileValuesCommandHandler', () => {
       logger,
       secretMasker,
       new RustEnvFileComparer(),
+      new RustSecretResolutionRules(),
     );
   });
 

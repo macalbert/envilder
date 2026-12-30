@@ -7,6 +7,7 @@ import {
 } from '../../../../../src/envilder/core/domain/errors/DomainErrors';
 import { ConsoleLogger } from '../../../../../src/envilder/core/infrastructure/logger/ConsoleLogger';
 import { RustEnvFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileParser';
+import { RustEnvFileUpdater } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileUpdater';
 import { RustEnvironmentVariableNameValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvironmentVariableNameValidator';
 import { RustMapFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileParser';
 import {
@@ -162,6 +163,7 @@ describe('FileVariableStore', () => {
       new RustEnvironmentVariableNameValidator(),
       new RustMapFileParser(),
       new RustEnvFileParser(),
+      new RustEnvFileUpdater(),
     );
   });
 
@@ -183,6 +185,7 @@ describe('FileVariableStore', () => {
           new RustEnvironmentVariableNameValidator(),
           new RustMapFileParser(),
           new RustEnvFileParser(),
+          new RustEnvFileUpdater(),
         );
 
       // Assert
@@ -300,6 +303,7 @@ describe('FileVariableStore', () => {
         new RustEnvironmentVariableNameValidator(),
         new RustMapFileParser(),
         new RustEnvFileParser(),
+        new RustEnvFileUpdater(),
       );
 
       // Act
@@ -324,6 +328,7 @@ describe('FileVariableStore', () => {
         new RustEnvironmentVariableNameValidator(),
         new RustMapFileParser(),
         new RustEnvFileParser(),
+        new RustEnvFileUpdater(),
       );
 
       // Act

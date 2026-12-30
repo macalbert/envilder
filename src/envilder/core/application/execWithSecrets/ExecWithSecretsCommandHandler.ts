@@ -1,16 +1,16 @@
 import { inject, injectable } from 'inversify';
-import { buildChildEnvironment } from '../../domain/ChildEnvironment.js';
-import { exitCodeForChild } from '../../domain/ExecExitCode.js';
 import {
   ExecInterruptedError,
   ExpiredCredentialsError,
   SsoSessionExpiredError,
 } from '../../domain/errors/DomainErrors.js';
+import type { IChildProcessRules } from '../../domain/ports/IChildProcessRules.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { IProcessContext } from '../../domain/ports/IProcessContext.js';
 import type { IProcessRunner } from '../../domain/ports/IProcessRunner.js';
 import type { ISecretMasker } from '../../domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
+import type { ISecretResolutionRules } from '../../domain/ports/ISecretResolutionRules.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
 import { RequiredSecretsResolver } from '../secretResolution/RequiredSecretsResolver.js';
@@ -52,6 +52,10 @@ export class ExecWithSecretsCommandHandler {
     private readonly processRunner: IProcessRunner,
     @inject(TYPES.IProcessContext)
     private readonly processContext: IProcessContext,
+    @inject(TYPES.ISecretResolutionRules)
+    rules: ISecretResolutionRules,
+    @inject(TYPES.IChildProcessRules)
+    private readonly childProcessRules: IChildProcessRules,
   ) {
     this.requiredSecrets = new RequiredSecretsResolver(
       secretProvider,
@@ -59,6 +63,7 @@ export class ExecWithSecretsCommandHandler {
       logger,
       secretMasker,
       processContext,
+      rules,
     );
   }
 
@@ -107,7 +112,7 @@ export class ExecWithSecretsCommandHandler {
     // The child shares stdout with the mask registrations: start it only
     // once every registration has been written.
     await this.secretMasker.flush();
-    const { env, overridden } = buildChildEnvironment(
+    const { env, overridden } = this.childProcessRules.composeEnvironment(
       this.processContext.environment(),
       secrets,
       this.processContext.platform(),
@@ -131,7 +136,7 @@ export class ExecWithSecretsCommandHandler {
       env,
     });
 
-    return exitCodeForChild(exit, (signal) =>
+    return this.childProcessRules.exitCode(exit, (signal) =>
       this.processContext.signalNumber(signal),
     );
   }

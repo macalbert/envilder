@@ -4,15 +4,12 @@ import type {
   EnvValueStatus,
 } from '../../../core/domain/EnvFileComparison.js';
 import type { MapFileViolation } from '../../../core/domain/ports/IMapFileValidator.js';
-import {
-  type RemoteKeyCheck,
-  type SecretExistenceStatus,
-  summarizeFailures,
+import type {
+  RemoteKeyCheck,
+  SecretExistenceStatus,
 } from '../../../core/domain/SecretExistence.js';
 import { describeError } from '../../../core/infrastructure/describeError.js';
-import { RustEnvFileComparer } from '../../../core/infrastructure/rustCore/RustEnvFileComparer.js';
-
-const envFileComparer = new RustEnvFileComparer();
+import { callRustCoreWithExactText } from '../../../core/infrastructure/rustCore/RustCore.js';
 
 /**
  * What `envilder validate` found, step by step. A step that did not run, for
@@ -84,73 +81,8 @@ export function toValidationJson(
   results: ValidationResults,
   error?: unknown,
 ): ValidationJson {
-  const mapFile = results.mapFile && {
-    path: results.mapFile.path,
-    valid: results.mapFile.violations.length === 0,
-    errors: results.mapFile.violations.map(({ key, message }) => ({
-      key,
-      message,
-    })),
-  };
-  const keys = results.keys?.checks.map((check) =>
-    toKey(check, results.keys?.provider ?? ''),
-  );
-  const envFile = results.envFile && toEnvFile(results.envFile, results.values);
-
-  return {
-    valid:
-      error === undefined &&
-      mapFile?.valid === true &&
-      summarizeFailures(results.keys?.checks ?? []) === '' &&
-      (envFile?.valid ?? true),
-    offline: results.offline,
-    ...(mapFile !== undefined && { mapFile }),
-    ...(keys !== undefined && { keys }),
-    ...(envFile !== undefined && { envFile }),
-    ...(error !== undefined && { error: { message: describeError(error) } }),
-  };
-}
-
-function toKey(check: RemoteKeyCheck, provider: string): ValidationJsonKey {
-  return {
-    name: check.variable,
-    provider,
-    path: check.path,
-    status: check.status,
-    ...(check.reason !== undefined && { reason: check.reason }),
-  };
-}
-
-function toEnvFile(
-  envFile: NonNullable<ValidationResults['envFile']>,
-  values: readonly EnvValueCheck[] | undefined,
-): NonNullable<ValidationJson['envFile']> {
-  const { comparison } = envFile;
-  const valueChecks = new Map(values?.map((check) => [check.variable, check]));
-  const present = comparison.present.map((name) => {
-    const value = valueChecks.get(name);
-    return {
-      name,
-      status: 'present' as const,
-      ...(value !== undefined && { value: value.status }),
-      ...(value?.reason !== undefined && { reason: value.reason }),
-    };
-  });
-  const missing = comparison.missing.map((name) => ({
-    name,
-    status: 'missing' as const,
-  }));
-
-  return {
-    path: envFile.path,
-    valid:
-      envFileComparer.summarizeKeyFailures(comparison, envFile.path) === '' &&
-      envFileComparer.summarizeValueFailures(values ?? []) === '',
-    keys: [...present, ...missing],
-    duplicates: comparison.duplicates.map(({ key, count }) => ({
-      name: key,
-      count,
-    })),
-    undeclared: [...comparison.undeclared],
-  };
+  return callRustCoreWithExactText<{ report: ValidationJson }>(
+    'build_validation_report',
+    { ...results, ...(error !== undefined && { error: describeError(error) }) },
+  ).report;
 }

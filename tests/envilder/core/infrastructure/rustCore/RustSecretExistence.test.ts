@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import type { RemoteKeyCheck } from '../../../../../src/envilder/core/domain/SecretExistence';
 import {
   describeSecretExistenceStatus,
-  type RemoteKeyCheck,
   summarizeFailures,
-} from '../../../../src/envilder/core/domain/SecretExistence';
+} from '../../../../../src/envilder/core/infrastructure/rustCore/RustSecretExistence';
 
 function check(status: RemoteKeyCheck['status']): RemoteKeyCheck {
   return { variable: 'DB_URL', path: '/app/db-url', status };
 }
 
-describe('SecretExistence', () => {
+describe('RustSecretExistence', () => {
   it('Should_CountFailuresByStatus_When_SomeChecksFail', () => {
     // Arrange
     const checks = [

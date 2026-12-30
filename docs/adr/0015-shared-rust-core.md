@@ -53,8 +53,38 @@ A change that moves a rule deletes the copy it replaces. In the core so far:
 - the map file update of a single-secret push (the target it declares and the
   new content of the file);
 - reading a `.env` file (the grammar of dotenv, plus `/` in keys);
+- writing a `.env` file (which bytes change, how a value is quoted and the
+  checks that stop a write that would lose or alter another one);
 - comparing a `.env` file with a map file (the keys, the value checks and the
-  summaries of what fails).
+  summaries of what fails);
+- the remote check of each declared secret: how each status reads and the
+  summary of what fails;
+- which secrets count as missing or empty and what is said about them, and why
+  a resolved value cannot become an environment variable;
+- the environment of a command run with secrets (the map file wins, names are
+  case-insensitive on Windows and two names that only differ in case are
+  refused) and the exit code that stands for how it ended;
+- the plan of a push: one entry per secret path, the variables with no value
+  and the refusal of two values for one path;
+- what is written for GitHub Actions: the command that masks a value and the
+  log line the runner cannot read as a command;
+- the document `envilder validate --format json` prints, including whether it
+  is valid.
+
+In TypeScript stay the orchestration (which call comes first, what is written
+where), the calls to the outside, the classification of provider errors and
+the presentation in the terminal, such as colors.
+
+A few rules are still written twice, because the TypeScript side needs them in
+places where crossing into the core would only add coupling:
+
+- masking a secret path or value for a message (`EnvironmentVariable` and
+  `domain/secret_mask.rs`), which the AWS and Azure adapters and several
+  handlers call;
+- the exit codes of exec mode, 125, 126 and 127 (`ExecExitCode.ts` and
+  `domain/exec_exit_code.rs`), constants the entry points use;
+- telling a secret that does not exist from an empty one (`SecretResolver.ts`
+  and `UnresolvedReason::of`).
 
 ### 2. What Stays in Each Language
 
@@ -70,17 +100,23 @@ WebAssembly. Calls to AWS and Azure made by the SDKs stay in each language.
 
 Node.js loads the core as WebAssembly behind ports (`IMapFileValidator`,
 `IEnvironmentVariableNameValidator`, `IMapFileParser`, `IMapFileUpdater`,
-`IEnvFileParser` and `IEnvFileComparer`), so the domain and application layers do not know about
-Rust. The provider choice needs no port: only the container
-configuration uses it. One file runs on every platform, with no native binaries
+`IEnvFileParser`, `IEnvFileUpdater`, `IEnvFileComparer`,
+`IChildProcessRules`, `ISecretResolutionRules` and `ISecretPushPlanner`), so
+the domain and application layers do not know about Rust. The provider choice,
+the statuses of the remote check, the validation report and the GitHub Actions
+output need no port: only the apps and other adapters use them. One file runs on every platform, with no native binaries
 per operating system and no install script.
 
 - The module exports `allocate`, `release` and one function per operation
   (`validate_map_file`, `validate_environment_variable_name`,
   `select_provider`, `read_map_file_config`, `read_map_file_mappings`,
   `resolve_map_file_target`, `decide_map_file_update`, `parse_env_file`,
-  `compare_env_file_keys`, `check_env_file_values`,
-  `summarize_env_file_failures` and `summarize_value_failures`), and exchanges
+  `update_env_file`, `compare_env_file_keys`, `check_env_file_values`,
+  `summarize_env_file_failures`, `summarize_value_failures`,
+  `describe_secret_existence`, `find_overridden_variables`,
+  `find_case_collisions`, `find_unsettable_value`, `resolve_child_exit_code`,
+  `describe_unresolved_secret`, `plan_secret_push`, `format_mask_command`,
+  `format_log_line` and `build_validation_report`), and exchanges
   JSON as UTF-8. It imports nothing, so it cannot reach files, the network or the
   environment.
 - A TypeScript entity cannot call the core, so it asks for a value the core has
@@ -118,7 +154,9 @@ holds half a surrogate pair is not altered on the way.
 
 The env file parser is written by hand: dotenv defines the grammar with a
 regular expression that needs backtracking and a backreference, which the
-`regex` crate does not offer.
+`regex` crate does not offer. Writing needs the same grammar over the text as it
+is on disk, with the position of everything around each value
+(`domain/env_file_span.rs`).
 
 `unsafe` is denied in the whole crate except the file that exports the
 WebAssembly functions.

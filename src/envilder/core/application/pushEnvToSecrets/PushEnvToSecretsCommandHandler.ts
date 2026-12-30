@@ -2,6 +2,7 @@ import { inject, injectable } from 'inversify';
 import { EnvironmentVariable } from '../../domain/EnvironmentVariable.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
+import type { ISecretPushPlanner } from '../../domain/ports/ISecretPushPlanner.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
 import type { PushEnvToSecretsCommand } from './PushEnvToSecretsCommand.js';
@@ -14,6 +15,8 @@ export class PushEnvToSecretsCommandHandler {
     @inject(TYPES.IVariableStore)
     private readonly variableStore: IVariableStore,
     @inject(TYPES.ILogger) private readonly logger: ILogger,
+    @inject(TYPES.ISecretPushPlanner)
+    private readonly planner: ISecretPushPlanner,
   ) {}
 
   /**
@@ -67,63 +70,42 @@ export class PushEnvToSecretsCommandHandler {
   }
 
   /**
-   * Validates and groups environment variables by secret path.
-   * Ensures that all variables pointing to the same secret path have the same value.
-   * Returns a map of secret path to value.
+   * Groups the variables by secret path. Throws when two variables give one
+   * path different values.
    */
   private validateAndGroupByPath(config: {
     paramMap: Record<string, string>;
     envVariables: Record<string, string>;
-  }): Map<string, { value: string; sourceKeys: string[] }> {
+  }): Map<string, { value: string; sourceKeys: readonly string[] }> {
     const { paramMap, envVariables } = config;
-    const pathToValueMap = new Map<
-      string,
-      { value: string; sourceKeys: string[] }
-    >();
-
-    for (const [envKey, secretPath] of Object.entries(paramMap)) {
-      const envValue = envVariables[envKey];
-
-      if (envValue === undefined) {
-        this.logger.warn(
-          `Warning: Environment variable ${envKey} not found in environment file`,
-        );
-        continue;
-      }
-
-      const existing = pathToValueMap.get(secretPath);
-      if (existing) {
-        if (existing.value !== envValue) {
-          const existingMasked = EnvironmentVariable.maskSecretValue(
-            existing.value,
-          );
-          const newMasked = EnvironmentVariable.maskSecretValue(envValue);
-          throw new Error(
-            `Conflicting values for secret path '${EnvironmentVariable.maskSecretPath(secretPath)}': ` +
-              `'${existing.sourceKeys[0]}' has value '${existingMasked}' ` +
-              `but '${envKey}' has value '${newMasked}'`,
-          );
-        }
-        existing.sourceKeys.push(envKey);
-      } else {
-        pathToValueMap.set(secretPath, {
-          value: envValue,
-          sourceKeys: [envKey],
-        });
-      }
+    const { warnings, conflict, secrets } = this.planner.plan(
+      paramMap,
+      envVariables,
+    );
+    for (const warning of warnings) {
+      this.logger.warn(warning);
+    }
+    if (conflict !== undefined) {
+      throw new Error(conflict);
     }
 
-    const uniquePaths = pathToValueMap.size;
-    const totalVariables = Object.keys(paramMap).length;
     this.logger.info(
-      `Validated ${totalVariables} environment variables mapping to ${uniquePaths} unique secrets`,
+      `Validated ${Object.keys(paramMap).length} environment variables mapping to ${secrets.length} unique secrets`,
     );
 
-    return pathToValueMap;
+    return new Map(
+      secrets.map(({ path, variables }) => [
+        path,
+        { value: envVariables[variables[0]], sourceKeys: variables },
+      ]),
+    );
   }
 
   private async pushParametersToStore(
-    pathToValueMap: Map<string, { value: string; sourceKeys: string[] }>,
+    pathToValueMap: Map<
+      string,
+      { value: string; sourceKeys: readonly string[] }
+    >,
   ): Promise<void> {
     const pathsToProcess = Array.from(pathToValueMap.keys());
     this.logger.info(`Processing ${pathsToProcess.length} unique secrets`);
@@ -143,7 +125,7 @@ export class PushEnvToSecretsCommandHandler {
   private async pushParameter(
     secretPath: string,
     value: string,
-    sourceKeys: string[],
+    sourceKeys: readonly string[],
   ): Promise<void> {
     await this.secretProvider.setSecret(secretPath, value);
 
