@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeError } from '../../../../src/envilder/core/infrastructure/describeError';
+import { describeError } from '../../../../../src/envilder/core/domain/errors/describeError';
 
 describe('describeError', () => {
   it('Should_ReturnMessage_When_ErrorHasMessage', () => {
