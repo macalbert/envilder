@@ -17,10 +17,13 @@ use base64::prelude::{BASE64_STANDARD, BASE64_URL_SAFE_NO_PAD};
 use envilder_cli::infrastructure::azure::credentials::chain::{CredentialChain, Link, LinkFailure};
 use envilder_cli::infrastructure::azure::credentials::challenge_tenant::tenant_of_challenge;
 use envilder_cli::infrastructure::azure::credentials::environment::EnvironmentLink;
-use envilder_cli::infrastructure::azure::credentials::powershell::explain_powershell_failure;
+use envilder_cli::infrastructure::azure::credentials::powershell::{
+    explain_powershell_failure, read_token,
+};
 use envilder_cli::infrastructure::azure::credentials::selection::{
     Probe, Source, selected_sources,
 };
+use envilder_cli::infrastructure::azure::credentials::workload_identity::WorkloadIdentityLink;
 use fake_token_endpoint::FakeTokenEndpoint;
 
 const SCOPE: &str = "https://vault.azure.net/.default";
@@ -304,6 +307,83 @@ fn Should_UseTheNodeMessage_When_PowerShellIsNotSignedIn() {
          credential."
     );
     assert!(actual[1].starts_with("The 'Az.Account' module >= 2.2.0 is not installed."));
+}
+
+const POWERSHELL_TOKEN: &str =
+    r#"{ "ExpiresOn": "2099-01-01T00:00:00+00:00", "Token": "fake-token" }"#;
+
+#[test]
+fn Should_ReadTheToken_When_PowerShellAlsoWarns() {
+    // Arrange
+    let warned =
+        format!("WARNING: {{ShowSecrets}} changes in a {{ later version.\n{POWERSHELL_TOKEN}\n");
+
+    // Act
+    let actual = [
+        read_token(POWERSHELL_TOKEN, ""),
+        read_token(&warned, ""),
+        read_token(POWERSHELL_TOKEN, "WARNING: fake"),
+    ]
+    .map(|it| it.map(|token| token.token.secret().to_owned()));
+
+    // Assert
+    assert_eq!(actual, [(); 3].map(|()| Ok("fake-token".to_owned())));
+}
+
+#[test]
+fn Should_ReportTheErrorOutput_When_PowerShellReturnsNoToken() {
+    // Arrange
+    let empty = r#"{ "ExpiresOn": null, "Token": null }"#;
+
+    // Act
+    let actual = [
+        read_token(empty, "Run Connect-AzAccount to login"),
+        read_token(empty, " "),
+    ]
+    .map(|it| it.map(|token| token.token.secret().to_owned()));
+
+    // Assert
+    assert_eq!(
+        actual,
+        [
+            Err("Run Connect-AzAccount to login".to_owned()),
+            Err("PowerShell returned no access token".to_owned()),
+        ]
+    );
+}
+
+fn workload_token(variables: &[(&str, &str)]) -> Result<String, LinkFailure> {
+    let variables: HashMap<&str, &str> = variables.iter().copied().collect();
+    let sut = WorkloadIdentityLink::new(
+        |name| variables.get(name).map(|it| (*it).to_owned()),
+        Arc::new(FakeTokenEndpoint::default()),
+    );
+    run(sut.token(&[SCOPE])).map(|token| token.token.secret().to_owned())
+}
+
+#[test]
+fn Should_NameTheTokenFile_When_ItCannotBeRead() {
+    // Act
+    let actual = workload_token(&[
+        ("AZURE_TENANT_ID", "fake-tenant"),
+        ("AZURE_CLIENT_ID", "fake-client"),
+        ("AZURE_FEDERATED_TOKEN_FILE", "/fake/missing-token"),
+    ]);
+
+    // Assert
+    let Err(LinkFailure::Unavailable(message)) = actual else {
+        panic!("{actual:?}");
+    };
+    assert!(message.contains("/fake/missing-token"), "{message}");
+}
+
+#[test]
+fn Should_BeSkipped_When_WorkloadIdentityIsNotConfigured() {
+    // Act
+    let actual = workload_token(&[("AZURE_TENANT_ID", "fake-tenant")]);
+
+    // Assert
+    assert_eq!(actual, Err(LinkFailure::Skipped));
 }
 
 #[test]

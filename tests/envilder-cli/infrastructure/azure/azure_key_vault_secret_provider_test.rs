@@ -4,12 +4,14 @@
 mod fake_vault;
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use azure_core::credentials::{AccessToken, TokenCredential, TokenRequestOptions};
 use azure_core::error::ErrorKind;
 use envilder_cli::domain::ports::secret_provider::{ProviderError, SecretProvider};
 use envilder_cli::infrastructure::azure::azure_key_vault_secret_provider::AzureKeyVaultSecretProvider;
+use envilder_cli::infrastructure::azure::credentials::chain::{CredentialChain, Link, LinkFailure};
 use envilder_core::domain::secret_existence::SecretExistenceStatus;
 use fake_vault::{FakeCredential, FakeVault, VAULT_URL};
 
@@ -35,6 +37,17 @@ impl TokenCredential for NoCredential {
             ErrorKind::Credential,
             "nobody is signed in",
         ))
+    }
+}
+
+#[derive(Debug, Default)]
+struct CountingLink(Arc<AtomicUsize>);
+
+#[async_trait]
+impl Link for CountingLink {
+    async fn token(&self, _scopes: &[&str]) -> Result<AccessToken, LinkFailure> {
+        self.0.fetch_add(1, Ordering::SeqCst);
+        Err(LinkFailure::Unavailable("nobody is signed in".to_owned()))
     }
 }
 
@@ -215,4 +228,53 @@ fn Should_ReportAuthenticationFailed_When_NoCredentialIsAvailable() {
         SecretExistenceStatus::AuthenticationFailed
     );
     assert_eq!(actual["a"].reason.as_deref(), Some("nobody is signed in"));
+}
+
+#[test]
+fn Should_AuthenticateOnce_When_EverySecretIsRefused() {
+    // Arrange
+    let attempts = Arc::new(AtomicUsize::new(0));
+    let chain = CredentialChain::new(vec![Box::new(CountingLink(attempts.clone()))]);
+    let vault = FakeVault::with(&[]);
+    let sut = AzureKeyVaultSecretProvider::new(VAULT_URL, Arc::new(chain), vault.clone());
+
+    // Act
+    let actual = sut.get_secrets(&paths(&["a", "b", "c"]));
+
+    // Assert
+    let refused = ProviderError::Failed(
+        "ChainedTokenCredential authentication failed.\n\
+         CredentialUnavailableError: nobody is signed in"
+            .to_owned(),
+    );
+    assert_eq!(actual, vec![Err(refused); 3]);
+    assert_eq!(attempts.load(Ordering::SeqCst), 1);
+}
+
+#[test]
+fn Should_NotRepeatTheVaultUrl_When_ItIsNotHttps() {
+    // Arrange
+    let vault = FakeVault::with(&[]);
+    let urls = [
+        "ftp://fake-user:fake-password@example.test?sig=fake-signature",
+        "http://fake-user:fake-password@example.test",
+        "fake-user:fake-password@example.test",
+        "not a url",
+    ];
+
+    // Act
+    let actual = urls.map(|url| {
+        AzureKeyVaultSecretProvider::new(url, Arc::new(FakeCredential), vault.clone())
+            .get_secrets(&paths(&["a"]))
+    });
+
+    // Assert
+    let message = "Invalid vault URL: it must be an https address, such as \
+                   https://my-vault.vault.azure.net.";
+    for results in actual {
+        assert_eq!(
+            results,
+            vec![Err(ProviderError::Failed(message.to_owned()))]
+        );
+    }
 }
