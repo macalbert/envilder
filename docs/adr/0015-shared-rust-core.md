@@ -24,7 +24,7 @@ on its own as a CLI, without asking users to install another runtime.
 
 ## Decision
 
-Write the rules once, in a Rust crate (`src/envilder-core`), and call it from
+Write the rules once, in a Rust crate (`src/core`), and call it from
 every component. There is only ever one CLI: `envilder`.
 
 ### 1. Phases
@@ -92,7 +92,7 @@ The core receives text and options and returns results: it does no I/O, reads
 no environment and holds no state.
 
 The rules stay in the core. The I/O of the command line (AWS, Azure, processes
-and files) lives in a second crate, `src/envilder-cli`, with its own use cases,
+and files) lives in a second crate, `src/cli`, with its own use cases,
 ports and adapters. It depends on the core and is never compiled to
 WebAssembly. Calls to AWS and Azure made by the SDKs stay in each language.
 
@@ -136,11 +136,15 @@ How Python and .NET load the core is decided in phase 3.
 ### 4. Same Architecture and Conventions
 
 Both crates follow the layers of the TypeScript code
-(`domain` / `application` / `infrastructure`, plus `apps` in the CLI), and their
-tests follow `common-testing-conventions` in mirrored folders
-(`tests/envilder-core`, `tests/envilder-cli`). While both command lines exist,
-`tests/envilder-cli` also runs the same arguments through each of them and
+(`domain` / `application` / `infrastructure`), with the command line itself at
+the root of the CLI crate, and their tests follow `common-testing-conventions` in mirrored folders
+(`tests/core`, `tests/cli`). While both command lines exist,
+`e2e/native-cli` also runs the same arguments through each of them and
 compares output, streams and exit code.
+
+The layers and `lib.rs` sit next to `Cargo.toml`, without the `src` folder Cargo
+expects ([ADR-0016](./0016-repository-layout.md)), so every target declares its
+`path`.
 
 | Category | Tool |
 | -------- | ---- |
@@ -219,7 +223,7 @@ publishes nothing.
 - **npm layout** (`scripts/npm-packages.mjs`): `@envilder/cli-<os>-<cpu>` holds
   one binary and declares `os` and `cpu`. `envilder` lists the six as
   `optionalDependencies` at its exact version, so npm installs only the one that
-  matches, and its `bin` is a launcher (`src/envilder-cli/npm/launcher.js`) that
+  matches, and its `bin` is a launcher (`src/cli/npm/launcher.js`) that
   runs it with the same arguments, streams, signals and exit code. There is no
   install script and nothing is downloaded after the install, so
   `--ignore-scripts`, `npx envilder` and `pnpm dlx envilder` work. When the

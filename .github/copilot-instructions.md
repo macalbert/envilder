@@ -42,7 +42,7 @@ testability and modularity.
 - `AwsSsmSecretProvider`: Implements `ISecretProvider` using `@aws-sdk/client-ssm`
 - `AzureKeyVaultSecretProvider`: Implements `ISecretProvider` using `@azure/keyvault-secrets`
 - `FileVariableStore`: Implements `IVariableStore` for .env and mapping JSON files (supports `$config` section)
-- `rustCore/`: Implements the ports whose rules live in the shared Rust core (`src/envilder-core`)
+- `rustCore/`: Implements the ports whose rules live in the shared Rust core (`src/core`)
 - `ConsoleLogger`: Implements `ILogger` with colored output via `picocolors`
 
 ### Apps Layer (`src/envilder/apps`)

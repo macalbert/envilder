@@ -1,5 +1,5 @@
 /**
- * Checks and builds the native CLI (`src/envilder-cli`) in the official Rust
+ * Checks and builds the native CLI (`src/cli`) in the official Rust
  * image.
  *
  *   node scripts/cli.mjs check    formatting, lints and tests
@@ -10,7 +10,7 @@
  */
 import { RUST_MUSL_IMAGE, runCommand, runInRustImage } from './rust-docker.mjs';
 
-const CRATE = 'src/envilder-cli';
+const CRATE = 'src/cli';
 
 runCommand(
   {

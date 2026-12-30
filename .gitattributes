@@ -22,7 +22,7 @@
 *.js linguist-vendored
 *.ts linguist-language=TypeScript
 
-# Built from src/envilder-core: checked by a rebuild in CI, not by reading it
+# Built from src/core: checked by a rebuild in CI, not by reading it
 src/envilder/core/infrastructure/rustCore/envilderCoreWasm.generated.ts linguist-generated -diff
 
 ###############################################################################

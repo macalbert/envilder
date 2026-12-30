@@ -44,8 +44,8 @@ envilder/
 ├── src/envilder/          # CLI + GitHub Action (TypeScript core)
 │   ├── core/              # Domain, Application, Infrastructure
 │   └── apps/              # CLI, GHA, shared DI
-├── src/envilder-core/     # Shared rules in Rust, embedded as WebAssembly
-├── src/envilder-cli/      # Native CLI in Rust, not published yet
+├── src/core/              # Shared rules in Rust, embedded as WebAssembly
+├── src/cli/               # Native CLI in Rust, not published yet
 ├── src/sdks/
 │   ├── nodejs/            # Node.js SDK (@envilder/sdk)
 │   ├── dotnet/            # .NET SDK (Envilder NuGet)
@@ -80,8 +80,9 @@ reasons.
 5. A test helper (fake, container, fixture) goes in the `support` folder of its
    package under `tests`. Only helpers go there, never tests.
 
-CI runs `e2e/` only with the root Vitest configuration today. The native CLI
-jobs and the Python and .NET SDK jobs do not read that folder. The pull request
+CI runs `e2e/` with the root Vitest configuration, and the native CLI jobs run
+`e2e/native-cli/` again with the binary they build. The Python and .NET SDK jobs
+do not read that folder. The pull request
 that puts the first of their tests there also adds it to the runner and to the
 path filter of its job, so that no test stops running.
 
@@ -99,10 +100,10 @@ request that moves a component updates its row.
 
 | What you add | Code | Tests | Moves to | Example |
 |--------------|------|-------|----------|---------|
-| Rule shared by several components | `src/envilder-core/src/` | `tests/envilder-core/` | `src/core/`, `tests/core/` | `domain/map_file.rs` |
-| CLI behaviour | `src/envilder-cli/src/`, and the same change in `src/envilder/` until the native CLI replaces it | `tests/envilder-cli/`, `tests/envilder/` | `src/cli/`, `tests/cli/`; `src/envilder/` does not move | `domain/map_file_path.rs` |
+| Rule shared by several components | `src/core/` | `tests/core/` | Does not move | `domain/map_file.rs` |
+| CLI behaviour | `src/cli/`, and the same change in `src/envilder/` until the native CLI replaces it | `tests/cli/`, `tests/envilder/` | Does not move | `domain/map_file_path.rs` |
 | GitHub Action behaviour | `src/envilder/` | `tests/envilder/` | Does not move | `apps/gha/entry/Gha.ts` |
-| CLI packaging (npm) | `src/envilder-cli/npm/` | `tests/envilder-cli/npm/` | `src/cli/npm/`, `tests/cli/npm/` | `launcher.js` |
+| CLI packaging (npm) | `src/cli/npm/` | `tests/cli/npm/` | Does not move | `launcher.js` |
 | .NET SDK | `src/sdks/dotnet/` | `tests/sdks/dotnet/` | Does not move | `Application/MapFileParser.cs` |
 | Node.js SDK | `src/sdks/nodejs/src/` | `tests/sdks/nodejs/` | `src/sdks/nodejs/`; tests do not move | `application/map-file-parser.ts` |
 | Python SDK | `src/sdks/python/envilder/` | `tests/sdks/python/envilder/` | Code does not move; existing tests move into `envilder/` | `application/map_file_parser.py` |
@@ -113,7 +114,7 @@ request that moves a component updates its row.
 | Script of a single project | `scripts/` of that project, such as `src/website/scripts/` | The same path under `tests`, such as `tests/website/scripts/` | With its project | `indexnow.mjs` |
 | Test of one file | n/a | The path of that file under `tests`, without any inner `src` | With its source file | `tests/envilder/apps/cli/entry/Cli.test.ts` |
 | Test that covers no single file | n/a | `e2e/` | Does not move | `e2e/validate.test.ts` |
-| Test helper | n/a | `support` folder of its package under `tests` | With its package | `tests/envilder-cli/support/fake_vault.rs` |
+| Test helper | n/a | `support` folder of its package under `tests` | With its package | `tests/cli/support/fake_vault.rs` |
 | Documentation | `docs/` | n/a | Does not move | `docs/exec-command.md` |
 | Architecture decision (ADR) | `docs/adr/`, with the next free number | n/a | Does not move | `docs/adr/0016-repository-layout.md` |
 
@@ -163,7 +164,7 @@ pnpm dev:run                   # Run CLI via tsx (dev mode)
 ### Rust core
 
 The map file validation of the CLI and the GitHub Action lives in
-`src/envilder-core` ([ADR-0015](docs/adr/0015-shared-rust-core.md)). The SDKs
+`src/core` ([ADR-0015](docs/adr/0015-shared-rust-core.md)). The SDKs
 still have their own copy of these rules until phase 2 of that ADR, so change
 them too when a rule changes.
 
