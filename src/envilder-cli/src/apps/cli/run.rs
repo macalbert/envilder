@@ -6,7 +6,8 @@ use super::output::Output;
 use super::style::strip_color_codes;
 use super::style::{ColorSupport, Environment, Palette, Terminal};
 use super::{exec, root, validate};
-use crate::domain::ports::map_file_reader::MapFileReader;
+use crate::domain::ports::file_store::FileStore;
+use crate::domain::ports::secret_provider::SecretProviderFactory;
 
 pub use super::output::Streams;
 
@@ -16,7 +17,8 @@ pub struct Host<'a> {
     pub arguments: &'a [String],
     pub terminal: Terminal,
     pub environment: Environment<'a>,
-    pub map_files: &'a dyn MapFileReader,
+    pub files: &'a dyn FileStore,
+    pub providers: &'a dyn SecretProviderFactory,
 }
 
 pub fn run(host: &Host, streams: Streams) -> u8 {
@@ -55,8 +57,8 @@ fn colored_as_help(help: String, colors: ColorSupport) -> String {
 
 fn dispatch(host: &Host, output: &mut Output, invocation: Invocation) -> u8 {
     match invocation.command {
-        CommandKind::Root => root::run(output, invocation),
+        CommandKind::Root => root::run(host, output, invocation),
         CommandKind::Exec => exec::run(output, &invocation),
-        CommandKind::Validate => validate::run(host.map_files, output, &invocation),
+        CommandKind::Validate => validate::run(host, output, &invocation),
     }
 }

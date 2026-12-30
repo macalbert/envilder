@@ -11,10 +11,27 @@ name = "envilder"
 path = "src/apps/cli/entry/main.rs"
 
 [dependencies]
+aws-config = { version = "1.15.1", default-features = false, features = [
+    "behavior-version-latest",
+    "credentials-login",
+    "credentials-process",
+    "default-https-client",
+    "rt-tokio",
+    "sso",
+] }
+aws-credential-types = "1.4.0"
+aws-sdk-ssm = { version = "1.145.0", default-features = false, features = [
+    "default-https-client",
+    "rt-tokio",
+] }
+aws-sdk-sts = { version = "1.136.0", default-features = false, features = [
+    "default-https-client",
+    "rt-tokio",
+] }
 envilder-core = { path = "../envilder-core" }
-serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 terminal_size = "0.4.4"
+tokio = { version = "1.55.1", features = ["net", "rt", "time"] }
 
 [target.'cfg(windows)'.dependencies]
 enable-ansi-support = "0.3.1"
@@ -57,3 +74,15 @@ path = "../../tests/envilder-cli/application/validate_map_file/validate_map_file
 [[test]]
 name = "command_line_formatter"
 path = "../../tests/envilder-cli/application/exec_with_secrets/command_line_formatter_test.rs"
+
+[[test]]
+name = "pull"
+path = "../../tests/envilder-cli/apps/cli/pull_test.rs"
+
+[[test]]
+name = "push"
+path = "../../tests/envilder-cli/apps/cli/push_test.rs"
+
+[[test]]
+name = "validate_remote"
+path = "../../tests/envilder-cli/apps/cli/validate_remote_test.rs"

@@ -4,7 +4,8 @@ use std::process::ExitCode;
 
 use envilder_cli::apps::cli::run::{Host, Streams, run};
 use envilder_cli::apps::cli::style::Terminal;
-use envilder_cli::infrastructure::file_map_file_reader::FileMapFileReader;
+use envilder_cli::infrastructure::aws::aws_secret_provider_factory::AwsSecretProviderFactory;
+use envilder_cli::infrastructure::local_files::LocalFiles;
 
 fn main() -> ExitCode {
     enable_colors();
@@ -21,7 +22,8 @@ fn main() -> ExitCode {
             is_windows: cfg!(windows),
         },
         environment: &environment,
-        map_files: &FileMapFileReader,
+        files: &LocalFiles,
+        providers: &AwsSecretProviderFactory,
     };
     ExitCode::from(run(
         &host,
