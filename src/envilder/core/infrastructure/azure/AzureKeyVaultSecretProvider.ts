@@ -5,9 +5,9 @@ import {
   InvalidArgumentError,
   SecretOperationError,
 } from '../../domain/errors/DomainErrors.js';
+import { describeError } from '../../domain/errors/describeError.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
 import type { SecretExistence } from '../../domain/SecretExistence.js';
-import { describeError } from '../describeError.js';
 
 @injectable()
 export class AzureKeyVaultSecretProvider implements ISecretProvider {
