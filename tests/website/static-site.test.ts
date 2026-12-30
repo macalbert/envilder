@@ -833,7 +833,7 @@ describe('Static website SEO', () => {
     const homePages = ['index.html', 'ca/index.html', 'es/index.html'];
     const expected = homePages.map(() => ({
       preload: 'none',
-      publishesVideo: true,
+      videoUrl: 'https://files.envilder.com/envilder-demo-v1.mp4',
       publishesPoster: true,
       autoplays: false,
     }));
@@ -844,7 +844,7 @@ describe('Static website SEO', () => {
 
       return {
         preload: getAttribute(video, 'preload'),
-        publishesVideo: isPublished(getAttribute(video, 'src')),
+        videoUrl: getAttribute(video, 'src'),
         publishesPoster: isPublished(getAttribute(video, 'poster')),
         autoplays: video.includes('autoplay'),
       };
