@@ -20,11 +20,9 @@ import type { ValidateMapFileCommandHandler } from '../../../core/application/va
 import { ValidateRemoteKeysCommand } from '../../../core/application/validateRemoteKeys/ValidateRemoteKeysCommand.js';
 import type { ValidateRemoteKeysCommandHandler } from '../../../core/application/validateRemoteKeys/ValidateRemoteKeysCommandHandler.js';
 import type { CliOptions } from '../../../core/domain/CliOptions.js';
-import {
-  type EnvFileKeyComparison,
-  type EnvValueCheck,
-  summarizeEnvFileFailures,
-  summarizeValueFailures,
+import type {
+  EnvFileKeyComparison,
+  EnvValueCheck,
 } from '../../../core/domain/EnvFileComparison.js';
 import {
   EXEC_COMMAND_NOT_EXECUTABLE,
@@ -52,6 +50,7 @@ import { NoOpSecretMasker } from '../../../core/infrastructure/github/NoOpSecret
 import { ConsoleLogger } from '../../../core/infrastructure/logger/ConsoleLogger.js';
 import { StderrConsoleLogger } from '../../../core/infrastructure/logger/StderrConsoleLogger.js';
 import { PackageVersionReader } from '../../../core/infrastructure/package/PackageVersionReader.js';
+import { RustEnvFileComparer } from '../../../core/infrastructure/rustCore/RustEnvFileComparer.js';
 import { RustMapFileUpdater } from '../../../core/infrastructure/rustCore/RustMapFileUpdater.js';
 import { readMapFileConfig } from '../../../core/infrastructure/variableStore/FileVariableStore.js';
 import { TYPES } from '../../../core/types.js';
@@ -76,6 +75,7 @@ import {
 } from '../validate/ValidationJsonReport.js';
 
 const mapFileUpdater = new RustMapFileUpdater();
+const envFileComparer = new RustEnvFileComparer();
 const DEFAULT_MAP_FILE = 'envilder.json';
 const DEFAULT_ENV_FILE = '.env';
 const EXEC_USAGE = 'envilder exec [options] [--] <command> [args...]';
@@ -754,7 +754,7 @@ async function checkEnvFileKeys(
   return {
     path,
     comparison,
-    failures: summarizeEnvFileFailures(comparison, basename(path)),
+    failures: envFileComparer.summarizeKeyFailures(comparison, basename(path)),
   };
 }
 
@@ -944,7 +944,7 @@ async function compareEnvFileValues(
     );
   }, output.ssoRecovery);
   output.valuesCompared(valueChecks, source);
-  return summarizeValueFailures(valueChecks);
+  return envFileComparer.summarizeValueFailures(valueChecks);
 }
 
 function printValueChecks(
@@ -964,7 +964,7 @@ function printValueChecks(
         `${matches ? pc.green(check.status) : pc.red(check.status)}${reason}`,
     );
   }
-  if (summarizeValueFailures(checks) === '') {
+  if (envFileComparer.summarizeValueFailures(checks) === '') {
     console.log(
       pc.green(
         checks.length === 1

@@ -16,6 +16,11 @@ type RustCoreOperations = {
   readonly read_map_file_mappings: Operation;
   readonly resolve_map_file_target: Operation;
   readonly decide_map_file_update: Operation;
+  readonly parse_env_file: Operation;
+  readonly compare_env_file_keys: Operation;
+  readonly check_env_file_values: Operation;
+  readonly summarize_env_file_failures: Operation;
+  readonly summarize_value_failures: Operation;
 };
 
 type RustCoreExports = RustCoreOperations & {
@@ -30,9 +35,20 @@ export function callRustCore<Response extends object>(
   operation: keyof RustCoreOperations,
   request: object,
 ): Response {
-  const response: Response | { readonly error: string } = JSON.parse(
+  return readResponse(
     exchange(operation, JSON.stringify(request, toWellFormed)),
   );
+}
+
+export function callRustCoreWithExactText<Response extends object>(
+  operation: keyof RustCoreOperations,
+  request: object,
+): Response {
+  return readResponse(exchange(operation, JSON.stringify(request)));
+}
+
+function readResponse<Response extends object>(json: string): Response {
+  const response: Response | { readonly error: string } = JSON.parse(json);
   if ('error' in response) {
     throw new Error(response.error);
   }

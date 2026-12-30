@@ -1,3 +1,5 @@
+pub mod env_file_comparison_endpoint;
+pub mod env_file_reading_endpoint;
 pub mod environment_variable_name_endpoint;
 #[cfg(target_arch = "wasm32")]
 mod exports;

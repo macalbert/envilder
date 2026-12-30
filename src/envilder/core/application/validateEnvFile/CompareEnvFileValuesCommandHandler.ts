@@ -1,6 +1,10 @@
 import { inject, injectable } from 'inversify';
-import type { EnvValueCheck } from '../../domain/EnvFileComparison.js';
+import type {
+  EnvValueCheck,
+  RemoteReading,
+} from '../../domain/EnvFileComparison.js';
 import { EnvironmentFileError } from '../../domain/errors/DomainErrors.js';
+import type { IEnvFileComparer } from '../../domain/ports/IEnvFileComparer.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { ISecretMasker } from '../../domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
@@ -17,8 +21,7 @@ import type { CompareEnvFileValuesCommand } from './CompareEnvFileValuesCommand.
  * and reports only `matches`, `differs` or `unreadable`. Remote values are
  * read through the same resolver pull and exec use, so they reach the secret
  * masker, and are dropped as soon as they are compared. Neither value ever
- * reaches the result. When a key repeats in the env file, the last assignment
- * is compared, as dotenv would load it.
+ * reaches the result.
  */
 @injectable()
 export class CompareEnvFileValuesCommandHandler {
@@ -30,6 +33,8 @@ export class CompareEnvFileValuesCommandHandler {
     private readonly variableStore: IVariableStore,
     @inject(TYPES.ILogger) logger: ILogger,
     @inject(TYPES.ISecretMasker) secretMasker: ISecretMasker,
+    @inject(TYPES.IEnvFileComparer)
+    private readonly envFileComparer: IEnvFileComparer,
   ) {
     this.secretResolver = new SecretResolver(
       secretProvider,
@@ -48,39 +53,30 @@ export class CompareEnvFileValuesCommandHandler {
         `Env file not found: ${command.envFilePath}`,
       );
     }
-    const localValues = new Map(entries.map(({ key, value }) => [key, value]));
     const requested = new Set(command.variables);
     const selected = Object.fromEntries(
       Object.entries(mapping).filter(([variable]) => requested.has(variable)),
     );
 
     const { outcomes } = await this.secretResolver.resolve(selected);
-    return outcomes.map((outcome) =>
-      toValueCheck(
-        outcome,
-        selected[outcome.envVar],
-        localValues.get(outcome.envVar),
+    return this.envFileComparer.compareValues(
+      entries,
+      outcomes.map((outcome) =>
+        toRemoteReading(outcome, selected[outcome.envVar]),
       ),
     );
   }
 }
 
-function toValueCheck(
-  outcome: SecretOutcome,
-  path: string,
-  localValue: string | undefined,
-): EnvValueCheck {
+function toRemoteReading(outcome: SecretOutcome, path: string): RemoteReading {
   const variable = outcome.envVar;
   if (outcome.status === 'error') {
-    return { variable, path, status: 'unreadable', reason: outcome.reason };
+    const { reason } = outcome;
+    return { variable, path, remote: { status: 'failed', reason } };
   }
   if (outcome.status === 'warning' && outcome.reason === 'not-found') {
-    return { variable, path, status: 'unreadable', reason: 'not found' };
+    return { variable, path, remote: { status: 'absent' } };
   }
-  const remoteValue = outcome.status === 'resolved' ? outcome.value : '';
-  return {
-    variable,
-    path,
-    status: localValue === remoteValue ? 'matches' : 'differs',
-  };
+  const value = outcome.status === 'resolved' ? outcome.value : '';
+  return { variable, path, remote: { status: 'read', value } };
 }

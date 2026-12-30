@@ -1,9 +1,7 @@
 import { inject, injectable } from 'inversify';
-import {
-  compareEnvFileKeys,
-  type EnvFileKeyComparison,
-} from '../../domain/EnvFileComparison.js';
+import type { EnvFileKeyComparison } from '../../domain/EnvFileComparison.js';
 import { EnvironmentFileError } from '../../domain/errors/DomainErrors.js';
+import type { IEnvFileComparer } from '../../domain/ports/IEnvFileComparer.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
 import type { ValidateEnvFileKeysCommand } from './ValidateEnvFileKeysCommand.js';
@@ -19,6 +17,8 @@ export class ValidateEnvFileKeysCommandHandler {
   constructor(
     @inject(TYPES.IVariableStore)
     private readonly variableStore: IVariableStore,
+    @inject(TYPES.IEnvFileComparer)
+    private readonly envFileComparer: IEnvFileComparer,
   ) {}
 
   async handle(
@@ -33,6 +33,6 @@ export class ValidateEnvFileKeysCommandHandler {
         `Env file not found: ${command.envFilePath}`,
       );
     }
-    return compareEnvFileKeys(Object.keys(mapping), entries);
+    return this.envFileComparer.compareKeys(Object.keys(mapping), entries);
   }
 }

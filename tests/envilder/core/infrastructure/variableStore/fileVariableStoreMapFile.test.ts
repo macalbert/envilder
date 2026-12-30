@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EnvironmentFileError } from '../../../../../src/envilder/core/domain/errors/DomainErrors';
 import type { MapFileUpdateDecision } from '../../../../../src/envilder/core/domain/ports/IMapFileUpdater';
 import { ConsoleLogger } from '../../../../../src/envilder/core/infrastructure/logger/ConsoleLogger';
+import { RustEnvFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileParser';
 import { RustEnvironmentVariableNameValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvironmentVariableNameValidator';
 import { RustMapFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileParser';
 import { RustMapFileUpdater } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileUpdater';
@@ -28,6 +29,7 @@ describe('FileVariableStore map file persistence', () => {
       new ConsoleLogger(),
       new RustEnvironmentVariableNameValidator(),
       new RustMapFileParser(),
+      new RustEnvFileParser(),
     );
   });
 

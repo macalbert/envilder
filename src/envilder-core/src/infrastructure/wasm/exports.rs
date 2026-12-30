@@ -3,8 +3,9 @@
 use std::ptr::slice_from_raw_parts_mut;
 
 use super::{
-    environment_variable_name_endpoint, map_file_reading_endpoint, map_file_update_endpoint,
-    map_file_validation_endpoint, provider_selection_endpoint,
+    env_file_comparison_endpoint, env_file_reading_endpoint, environment_variable_name_endpoint,
+    map_file_reading_endpoint, map_file_update_endpoint, map_file_validation_endpoint,
+    provider_selection_endpoint,
 };
 
 #[unsafe(no_mangle)]
@@ -107,6 +108,75 @@ pub unsafe extern "C" fn decide_map_file_update(pointer: *mut u8, length: usize)
             pointer,
             length,
             map_file_update_endpoint::respond_with_decision,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn parse_env_file(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe { exchange(pointer, length, env_file_reading_endpoint::respond) }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn compare_env_file_keys(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            env_file_comparison_endpoint::respond_with_key_comparison,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn check_env_file_values(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            env_file_comparison_endpoint::respond_with_value_checks,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn summarize_env_file_failures(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            env_file_comparison_endpoint::respond_with_key_summary,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn summarize_value_failures(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            env_file_comparison_endpoint::respond_with_value_summary,
         )
     }
 }
