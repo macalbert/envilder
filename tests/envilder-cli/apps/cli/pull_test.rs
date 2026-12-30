@@ -56,3 +56,23 @@ fn Should_ShowTheExpiredScreen_When_TheCredentialsExpired() {
     assert_eq!(actual.exit_code, 1);
     assert!(actual.stderr.contains("AWS credentials expired"));
 }
+
+#[test]
+fn Should_RejectTheProvider_When_ItIsNotText() {
+    for provider in ["false", "0", "7", "[]"] {
+        // Arrange
+        let map = format!(r#"{{"$config":{{"provider":{provider}}},"TOKEN":"/fake/token"}}"#);
+        let sut = CliRun::with_map_file(&map).with_secret("/fake/token", "fake-token-value");
+
+        // Act
+        let actual = sut.run(&[]);
+
+        // Assert
+        assert_eq!(actual.exit_code, 1, "{provider}");
+        assert_eq!(sut.files.get(".env"), None, "{provider}");
+        assert!(
+            actual.stderr.contains("$config.provider must be a string"),
+            "{provider}"
+        );
+    }
+}

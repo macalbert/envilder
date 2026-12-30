@@ -77,12 +77,10 @@ impl Configuration {
     }
 
     fn requested_provider(&self) -> Result<Option<String>, CliError> {
-        let is_truthy = self.0.get("provider").is_some_and(JsonValue::is_truthy);
-        let text = self.text("provider");
-        if text.is_none() && is_truthy {
+        if !matches!(self.0.get("provider"), None | Some(JsonValue::Text(_))) {
             self.target_provider()?;
         }
-        Ok(text)
+        Ok(self.text("provider"))
     }
 
     /// A map file can hold any JSON type here, and aws ignores the field.
