@@ -4,7 +4,7 @@
 mod fake_token_endpoint;
 
 use std::collections::HashMap;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use async_trait::async_trait;
 use aws_lc_rs::encoding::AsDer;
@@ -88,6 +88,39 @@ fn Should_Stop_When_AConfiguredCredentialFails() {
 
     // Assert
     assert_eq!(actual, Err("bad secret".to_owned()));
+}
+
+#[derive(Debug)]
+struct ScriptedLink(Mutex<Vec<FixedLink>>);
+
+#[async_trait]
+impl Link for ScriptedLink {
+    async fn token(&self, scopes: &[&str]) -> Result<AccessToken, LinkFailure> {
+        let next = self.0.lock().unwrap().remove(0);
+        next.token(scopes).await
+    }
+}
+
+#[test]
+fn Should_TryAgain_When_AFailureFollowsAToken() {
+    // Arrange
+    let script = vec![
+        FixedLink(Ok("first-token")),
+        unavailable("offline"),
+        FixedLink(Ok("second-token")),
+    ];
+    let sut = CredentialChain::new(vec![Box::new(ScriptedLink(Mutex::new(script)))]);
+
+    // Act
+    let actual = [(); 3].map(|()| {
+        run(sut.get_token(&[SCOPE], None))
+            .ok()
+            .map(|token| token.token.secret().to_owned())
+    });
+
+    // Assert
+    let expected = [Some("first-token"), None, Some("second-token")];
+    assert_eq!(actual, expected.map(|it| it.map(str::to_owned)));
 }
 
 #[test]
