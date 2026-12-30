@@ -7,6 +7,9 @@ export const DOMAIN = {
   IMapFileParser: Symbol.for('IMapFileParser'),
   IEnvFileParser: Symbol.for('IEnvFileParser'),
   IEnvFileUpdater: Symbol.for('IEnvFileUpdater'),
+  IChildProcessRules: Symbol.for('IChildProcessRules'),
+  ISecretPushPlanner: Symbol.for('ISecretPushPlanner'),
+  ISecretResolutionRules: Symbol.for('ISecretResolutionRules'),
   IEnvFileComparer: Symbol.for('IEnvFileComparer'),
   IMapFileUpdater: Symbol.for('IMapFileUpdater'),
   IEnvironmentVariableNameValidator: Symbol.for(

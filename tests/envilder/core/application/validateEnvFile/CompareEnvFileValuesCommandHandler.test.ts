@@ -7,6 +7,7 @@ import type { IEnvFileComparer } from '../../../../../src/envilder/core/domain/p
 import type { ILogger } from '../../../../../src/envilder/core/domain/ports/ILogger';
 import type { ISecretMasker } from '../../../../../src/envilder/core/domain/ports/ISecretMasker';
 import type { ISecretProvider } from '../../../../../src/envilder/core/domain/ports/ISecretProvider';
+import type { ISecretResolutionRules } from '../../../../../src/envilder/core/domain/ports/ISecretResolutionRules';
 import type { IVariableStore } from '../../../../../src/envilder/core/domain/ports/IVariableStore';
 
 const MAP_PATH = 'envilder.json';
@@ -20,6 +21,7 @@ describe('CompareEnvFileValuesCommandHandler', () => {
   let logger: ILogger;
   let secretMasker: ISecretMasker;
   let envFileComparer: IEnvFileComparer;
+  let secretResolutionRules: ISecretResolutionRules;
   let sut: CompareEnvFileValuesCommandHandler;
 
   beforeEach(() => {
@@ -46,12 +48,18 @@ describe('CompareEnvFileValuesCommandHandler', () => {
       summarizeKeyFailures: vi.fn(),
       summarizeValueFailures: vi.fn(),
     };
+    secretResolutionRules = {
+      describeUnresolved: vi.fn(),
+      findCaseCollisionProblem: vi.fn(),
+      findUnsettableValueProblem: vi.fn(),
+    };
     sut = new CompareEnvFileValuesCommandHandler(
       secretProvider,
       variableStore,
       logger,
       secretMasker,
       envFileComparer,
+      secretResolutionRules,
     );
   });
 

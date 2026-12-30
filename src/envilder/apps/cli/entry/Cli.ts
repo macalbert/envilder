@@ -39,11 +39,7 @@ import { OperationMode } from '../../../core/domain/OperationMode.js';
 import type { ILogger } from '../../../core/domain/ports/ILogger.js';
 import type { MapFileViolation } from '../../../core/domain/ports/IMapFileValidator.js';
 import type { ISecretMasker } from '../../../core/domain/ports/ISecretMasker.js';
-import {
-  describeSecretExistenceStatus,
-  type RemoteKeyCheck,
-  summarizeFailures,
-} from '../../../core/domain/SecretExistence.js';
+import type { RemoteKeyCheck } from '../../../core/domain/SecretExistence.js';
 import { GitHubActionsLogger } from '../../../core/infrastructure/github/GitHubActionsLogger.js';
 import { GitHubActionsSecretMasker } from '../../../core/infrastructure/github/GitHubActionsSecretMasker.js';
 import { NoOpSecretMasker } from '../../../core/infrastructure/github/NoOpSecretMasker.js';
@@ -52,6 +48,10 @@ import { StderrConsoleLogger } from '../../../core/infrastructure/logger/StderrC
 import { PackageVersionReader } from '../../../core/infrastructure/package/PackageVersionReader.js';
 import { RustEnvFileComparer } from '../../../core/infrastructure/rustCore/RustEnvFileComparer.js';
 import { RustMapFileUpdater } from '../../../core/infrastructure/rustCore/RustMapFileUpdater.js';
+import {
+  describeSecretExistenceStatus,
+  summarizeFailures,
+} from '../../../core/infrastructure/rustCore/RustSecretExistence.js';
 import { readMapFileConfig } from '../../../core/infrastructure/variableStore/FileVariableStore.js';
 import { TYPES } from '../../../core/types.js';
 import { SUPPORTED_PROVIDERS } from '../../shared/ContainerConfiguration.js';

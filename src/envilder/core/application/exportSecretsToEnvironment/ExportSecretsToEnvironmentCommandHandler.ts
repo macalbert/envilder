@@ -4,6 +4,7 @@ import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { IProcessContext } from '../../domain/ports/IProcessContext.js';
 import type { ISecretMasker } from '../../domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
+import type { ISecretResolutionRules } from '../../domain/ports/ISecretResolutionRules.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
 import { RequiredSecretsResolver } from '../secretResolution/RequiredSecretsResolver.js';
@@ -33,6 +34,8 @@ export class ExportSecretsToEnvironmentCommandHandler {
     processContext: IProcessContext,
     @inject(TYPES.IEnvironmentExporter)
     private readonly environmentExporter: IEnvironmentExporter,
+    @inject(TYPES.ISecretResolutionRules)
+    rules: ISecretResolutionRules,
   ) {
     this.requiredSecrets = new RequiredSecretsResolver(
       secretProvider,
@@ -40,6 +43,7 @@ export class ExportSecretsToEnvironmentCommandHandler {
       logger,
       secretMasker,
       processContext,
+      rules,
     );
   }
 

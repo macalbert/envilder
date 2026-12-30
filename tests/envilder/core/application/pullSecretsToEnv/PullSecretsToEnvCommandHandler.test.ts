@@ -12,6 +12,7 @@ import type { ILogger } from '../../../../../src/envilder/core/domain/ports/ILog
 import type { ISecretMasker } from '../../../../../src/envilder/core/domain/ports/ISecretMasker';
 import type { ISecretProvider } from '../../../../../src/envilder/core/domain/ports/ISecretProvider';
 import type { IVariableStore } from '../../../../../src/envilder/core/domain/ports/IVariableStore';
+import { RustSecretResolutionRules } from '../../../../../src/envilder/core/infrastructure/rustCore/RustSecretResolutionRules';
 
 const ANSI_PATTERN = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g');
 
@@ -78,6 +79,7 @@ describe('PullSecretsToEnvCommandHandler', () => {
       mockEnvFileManager,
       mockLogger,
       mockSecretMasker,
+      new RustSecretResolutionRules(),
     );
   });
 

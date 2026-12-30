@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use super::document_fields::{items, text};
 use super::json_endpoint::{respond_with, respond_with_document};
 use crate::domain::env_file::EnvFileEntry;
 use crate::domain::env_file_comparison::{
@@ -118,15 +119,10 @@ fn check(entries: &[EnvFileEntry], reading: &JsonValue) -> Option<JsonValue> {
     let variable = text(reading, "variable")?;
     let remote = read_remote(reading.get("remote")?)?;
     let comparison = compare_env_value(entries, &String::from_utf16_lossy(variable), &remote);
-    let status = match comparison.status {
-        EnvValueStatus::Matches => "matches",
-        EnvValueStatus::Differs => "differs",
-        EnvValueStatus::Unreadable => "unreadable",
-    };
     let mut check = vec![
         ("variable", reading.get("variable")?.clone()),
         ("path", reading.get("path")?.clone()),
-        ("status", status.into()),
+        ("status", comparison.status.code().into()),
     ];
     check.extend(
         comparison
@@ -150,18 +146,4 @@ fn read_remote(remote: &JsonValue) -> Option<RemoteReading> {
         "failed" => Some(RemoteReading::Failed(text(remote, "reason")?.to_vec())),
         _ => None,
     }
-}
-
-fn items<'a>(document: &'a JsonValue, field: &str) -> Option<&'a [JsonValue]> {
-    let JsonValue::Array(items) = document.get(field)? else {
-        return None;
-    };
-    Some(items)
-}
-
-fn text<'a>(document: &'a JsonValue, field: &str) -> Option<&'a [u16]> {
-    let JsonValue::Text(text) = document.get(field)? else {
-        return None;
-    };
-    Some(text)
 }

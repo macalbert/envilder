@@ -3,9 +3,11 @@
 use std::ptr::slice_from_raw_parts_mut;
 
 use super::{
-    env_file_comparison_endpoint, env_file_reading_endpoint, env_file_update_endpoint,
-    environment_variable_name_endpoint, map_file_reading_endpoint, map_file_update_endpoint,
-    map_file_validation_endpoint, provider_selection_endpoint,
+    child_process_endpoint, env_file_comparison_endpoint, env_file_reading_endpoint,
+    env_file_update_endpoint, environment_variable_name_endpoint, github_actions_endpoint,
+    map_file_reading_endpoint, map_file_update_endpoint, map_file_validation_endpoint,
+    provider_selection_endpoint, secret_existence_endpoint, secret_push_endpoint,
+    secret_resolution_endpoint, validation_report_endpoint,
 };
 
 #[unsafe(no_mangle)]
@@ -188,6 +190,132 @@ pub unsafe extern "C" fn summarize_value_failures(pointer: *mut u8, length: usiz
             env_file_comparison_endpoint::respond_with_value_summary,
         )
     }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn describe_secret_existence(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe { exchange(pointer, length, secret_existence_endpoint::respond) }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn find_overridden_variables(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            child_process_endpoint::respond_with_overridden_variables,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn find_case_collisions(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            child_process_endpoint::respond_with_case_collisions,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn find_unsettable_value(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            child_process_endpoint::respond_with_unsettable_value,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn resolve_child_exit_code(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            child_process_endpoint::respond_with_exit_code,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn describe_unresolved_secret(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe { exchange(pointer, length, secret_resolution_endpoint::respond) }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn plan_secret_push(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe { exchange(pointer, length, secret_push_endpoint::respond) }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn format_mask_command(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            github_actions_endpoint::respond_with_mask_command,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn format_log_line(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe {
+        exchange(
+            pointer,
+            length,
+            github_actions_endpoint::respond_with_log_line,
+        )
+    }
+}
+
+/// # Safety
+///
+/// Same contract as `exchange`.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn build_validation_report(pointer: *mut u8, length: usize) -> u64 {
+    // SAFETY: the caller follows the contract of `exchange`.
+    unsafe { exchange(pointer, length, validation_report_endpoint::respond) }
 }
 
 /// Returns the response pointer in the high 32 bits and its length in the low

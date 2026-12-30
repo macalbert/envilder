@@ -24,6 +24,16 @@ pub enum EnvValueStatus {
     Unreadable,
 }
 
+impl EnvValueStatus {
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::Matches => "matches",
+            Self::Differs => "differs",
+            Self::Unreadable => "unreadable",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum RemoteReading {
     Read(Vec<u16>),

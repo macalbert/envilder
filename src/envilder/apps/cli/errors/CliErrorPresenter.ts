@@ -5,7 +5,7 @@ import {
   SecretsFetchError,
   SsoSessionExpiredError,
 } from '../../../core/domain/errors/DomainErrors.js';
-import { describeError } from '../../../core/infrastructure/describeError.js';
+import { describeError } from '../../../core/domain/errors/describeError.js';
 
 export function presentError(error: unknown): string {
   if (error instanceof SsoSessionExpiredError) {

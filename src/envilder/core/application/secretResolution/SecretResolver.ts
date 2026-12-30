@@ -5,10 +5,11 @@ import {
   type SecretFetchFailure,
   SsoSessionExpiredError,
 } from '../../domain/errors/DomainErrors.js';
+import { describeError } from '../../domain/errors/describeError.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { ISecretMasker } from '../../domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
-import { describeError } from '../../infrastructure/describeError.js';
+import type { ISecretResolutionRules } from '../../domain/ports/ISecretResolutionRules.js';
 
 export type ResolvedSecret = {
   status: 'resolved';
@@ -58,6 +59,7 @@ export class SecretResolver {
     private readonly secretProvider: ISecretProvider,
     private readonly logger: ILogger,
     private readonly secretMasker: ISecretMasker,
+    private readonly rules: ISecretResolutionRules,
   ) {}
 
   /**
@@ -92,9 +94,7 @@ export class SecretResolver {
    * did not resolve. Missing and empty secrets use the reasons `not found`
    * and `empty`.
    */
-  static toFailure(
-    outcome: UnresolvedSecret | FailedSecret,
-  ): SecretFetchFailure {
+  toFailure(outcome: UnresolvedSecret | FailedSecret): SecretFetchFailure {
     if (outcome.status === 'error') {
       return {
         envVar: outcome.envVar,
@@ -102,10 +102,11 @@ export class SecretResolver {
         reason: outcome.reason,
       };
     }
+    const description = this.rules.describeUnresolved(outcome);
     return {
       envVar: outcome.envVar,
-      path: EnvironmentVariable.maskSecretPath(outcome.path),
-      reason: outcome.reason === 'not-found' ? 'not found' : 'empty',
+      path: description.maskedPath,
+      reason: description.failureReason,
     };
   }
 
@@ -135,18 +136,18 @@ export class SecretResolver {
 
   private logSkippedWarnings(warnings: UnresolvedSecret[]): void {
     for (const outcome of warnings) {
-      const maskedPath = EnvironmentVariable.maskSecretPath(outcome.path);
+      const { skippedNote } = this.rules.describeUnresolved(outcome);
       if (outcome.reason === 'not-found') {
         this.logger.warn(
           `  ${pc.red('\u2717 ')}${pc.bold(
             pc.red(pad(outcome.envVar)),
-          )} ${pc.red(`secret not found (path: ${maskedPath}) \u2014 skipped`)}`,
+          )} ${pc.red(skippedNote)}`,
         );
         continue;
       }
       this.logger.warn(
         `  ${pc.yellow('\u26A0 ')}${pc.bold(pad(outcome.envVar))} ${pc.dim(
-          `no value found (path: ${maskedPath}) \u2014 skipped`,
+          skippedNote,
         )}`,
       );
     }
