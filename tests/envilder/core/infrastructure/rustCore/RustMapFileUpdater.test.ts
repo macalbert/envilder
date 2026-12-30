@@ -18,20 +18,53 @@ describe('RustMapFileUpdater', () => {
     expect(actual).toEqual({ provider: 'azure', vaultUrl: VAULT_URL });
   });
 
-  it('Should_ThrowInvalidArgument_When_ProviderIsNotText', () => {
+  it('Should_IgnoreTheVault_When_AwsConfigHoldsOneTheCoreCannotRead', () => {
     // Arrange
-    const config = { provider: 5 as unknown as string };
+    const vaultUrl = { '\ud800': 1 } as unknown as string;
 
     // Act
-    const action = () => sut.resolveTarget(config);
+    const actual = sut.resolveTarget({ provider: 'aws', vaultUrl });
+
+    // Assert
+    expect(actual).toEqual({ provider: 'aws' });
+  });
+
+  it.each([
+    [{ '\ud800': 1 }, 'an object'],
+    [[{ '\ud800': 1 }], 'an array'],
+    [Number.POSITIVE_INFINITY, 'a number'],
+  ])('Should_NameTheType_When_AzureVaultIsNotText_%#', (value, type) => {
+    // Arrange
+    const vaultUrl = value as unknown as string;
+
+    // Act
+    const action = () => sut.resolveTarget({ provider: 'azure', vaultUrl });
 
     // Assert
     expect(action).toThrow(
       new InvalidArgumentError(
-        '$config.provider must be a string, not a number.',
+        `$config.vaultUrl must be a string, not ${type}.`,
       ),
     );
   });
+
+  it.each([5, Number.POSITIVE_INFINITY])(
+    'Should_ThrowInvalidArgument_When_ProviderIsTheNumber_%s',
+    (provider) => {
+      // Arrange
+      const config = { provider: provider as unknown as string };
+
+      // Act
+      const action = () => sut.resolveTarget(config);
+
+      // Assert
+      expect(action).toThrow(
+        new InvalidArgumentError(
+          '$config.provider must be a string, not a number.',
+        ),
+      );
+    },
+  );
 
   it('Should_ReturnFileTarget_When_FileTargetsAnotherStore', () => {
     // Arrange
