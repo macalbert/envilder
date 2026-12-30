@@ -21,6 +21,7 @@ pub struct AwsFailure {
     code: Option<String>,
     reason: String,
     is_authentication: bool,
+    expired_session: Option<Option<String>>,
 }
 
 impl AwsFailure {
@@ -34,6 +35,7 @@ impl AwsFailure {
                 code: None,
                 reason: root_cause(&error),
                 is_authentication: false,
+                expired_session: None,
             };
         };
         let code = service.code().map(str::to_owned);
@@ -50,10 +52,11 @@ impl AwsFailure {
             code,
             reason,
             is_authentication,
+            expired_session: None,
         }
     }
 
-    pub fn of_credentials(error: &CredentialsError) -> Self {
+    pub fn of_credentials(error: &CredentialsError, profile: Option<&str>) -> Self {
         let reason = match error {
             CredentialsError::CredentialsNotLoaded(_) => {
                 "Could not load credentials from any providers".to_owned()
@@ -64,6 +67,7 @@ impl AwsFailure {
             code: None,
             reason,
             is_authentication: true,
+            expired_session: is_sso_token_failure(error).then(|| profile.map(str::to_owned)),
         }
     }
 
@@ -72,6 +76,9 @@ impl AwsFailure {
     }
 
     pub fn into_provider_error(self) -> ProviderError {
+        if let Some(profile) = self.expired_session {
+            return ProviderError::SsoSessionExpired { profile };
+        }
         if self.is_expired() {
             return ProviderError::CredentialsExpired;
         }
@@ -79,8 +86,8 @@ impl AwsFailure {
     }
 
     pub fn into_existence(self) -> Result<SecretExistence, ProviderError> {
-        if self.is_expired() {
-            return Err(ProviderError::CredentialsExpired);
+        if self.is_expired() || self.expired_session.is_some() {
+            return Err(self.into_provider_error());
         }
         let status = self.existence_status();
         Ok(SecretExistence {
@@ -104,6 +111,16 @@ impl AwsFailure {
             .as_deref()
             .is_some_and(|code| EXPIRED_CODES.contains(&code))
     }
+}
+
+/// The SDK keeps its SSO token errors private: only their names can recognise them.
+fn is_sso_token_failure(error: &(dyn Error + 'static)) -> bool {
+    std::iter::successors(Some(error), |cause| (*cause).source()).any(|cause| {
+        let shape = format!("{cause:?}");
+        let is_missing_cache =
+            shape.starts_with("IoError {") && shape.contains("sso") && shape.contains("cache");
+        shape == "ExpiredToken" || shape.starts_with("FailedToLoadToken {") || is_missing_cache
+    })
 }
 
 fn root_cause(error: &(dyn Error + 'static)) -> String {

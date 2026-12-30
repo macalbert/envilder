@@ -43,6 +43,7 @@ async function observe(
       AWS_SECRET_ACCESS_KEY: 'fake-secret-access-key',
       AWS_REGION: 'eu-west-1',
       AWS_ENDPOINT_URL: fake.url,
+      ...parityCase.env,
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

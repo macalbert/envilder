@@ -5,6 +5,7 @@ use envilder_core::domain::secret_existence::SecretExistenceStatus;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProviderError {
     CredentialsExpired,
+    SsoSessionExpired { profile: Option<String> },
     Failed(String),
     Reported(String),
 }

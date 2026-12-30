@@ -2,16 +2,18 @@ use envilder_core::domain::environment_variable_name::is_ecmascript_whitespace;
 use envilder_core::domain::map_file_target::resolve_map_file_target;
 
 use super::command_line::parser::{Invocation, Options};
-use super::error_presenter::present_error;
+use super::error_presenter::{FAILURE, present_error};
 use super::identity_banner::identity_banner;
 use super::output::Output;
 use super::provider_setup::{Configuration, Stop, create_provider};
+use super::recovery::sso_login_recovery::{Attempt, SsoRecovery, with_sso_recovery};
 use super::run::Host;
 use super::{pull, push, push_single};
 use crate::application::map_file::read_map_file::read_map_file_config;
 use crate::application::push_single::push_single_command_handler::PushSingleCommand;
 use crate::domain::cli_error::CliError;
 use crate::domain::map_file_path::{DEFAULT_MAP_FILE, resolve_map_file_path};
+use crate::domain::ports::secret_provider::SecretProvider;
 
 const DEFAULT_ENV_FILE: &str = ".env";
 
@@ -29,6 +31,7 @@ pub fn run(host: &Host, output: &mut Output, mut invocation: Invocation) -> u8 {
     match dispatch(host, output, &invocation.root) {
         Ok(()) => 0,
         Err(Stop::Error(error)) => present_error(output, &error),
+        Err(Stop::Reported) => FAILURE,
     }
 }
 
@@ -51,7 +54,7 @@ fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), S
         (Some(_), Some(_)) => Some(target_of(&configuration)?),
         _ => None,
     };
-    let provider = create_provider(output, host.providers, &configuration)?;
+    let mut provider = create_provider(output, host.providers, &configuration)?;
 
     if single.is_some() {
         let name = configuration.target_provider()?;
@@ -63,29 +66,63 @@ fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), S
         output.line(&format!("Using {source}: provider={name}{vault}"));
     }
     let profile = configuration.profile();
-    if let Some(banner) = identity_banner(output, provider.as_ref(), profile.as_deref()) {
-        output.line(&banner);
-    }
+    let action = match single {
+        Some(single) => {
+            let target = match target {
+                Some(target) => target,
+                None => target_of(&configuration)?,
+            };
+            Action::PushSingle(PushSingleCommand {
+                key: single.key.to_owned(),
+                value: single.value.to_owned(),
+                secret_path: single.secret_path.to_owned(),
+                map_file,
+                target,
+            })
+        }
+        None => env_file_action(options, map_file, env_file),
+    };
+    let recovery = SsoRecovery::on_standard_streams(host);
+    with_sso_recovery(output, &recovery, |output, attempt| {
+        if attempt == Attempt::Retry {
+            provider = create_provider(output, host.providers, &configuration)?;
+        }
+        if let Some(banner) = identity_banner(output, provider.as_ref(), profile.as_deref()) {
+            output.line(&banner);
+        }
+        perform(host, output, provider.as_ref(), &action)
+    })
+}
 
-    if let Some(single) = single {
-        let target = match target {
-            Some(target) => target,
-            None => target_of(&configuration)?,
-        };
-        let command = PushSingleCommand {
-            key: single.key.to_owned(),
-            value: single.value.to_owned(),
-            secret_path: single.secret_path.to_owned(),
-            map_file,
-            target,
-        };
-        return push_single::run(output, host.files, provider.as_ref(), &command);
-    }
+enum Action {
+    PushSingle(PushSingleCommand),
+    Push { map_file: String, env_file: String },
+    Pull { map_file: String, env_file: String },
+}
+
+fn env_file_action(options: &Options, map_file: Option<String>, env_file: String) -> Action {
     let map_file = map_file.unwrap_or_else(|| DEFAULT_MAP_FILE.to_owned());
     if options.is_set("--push") {
-        return push::run(output, host.files, provider.as_ref(), &map_file, &env_file);
+        return Action::Push { map_file, env_file };
     }
-    pull::run(output, host.files, provider.as_ref(), &map_file, &env_file)
+    Action::Pull { map_file, env_file }
+}
+
+fn perform(
+    host: &Host,
+    output: &mut Output,
+    provider: &dyn SecretProvider,
+    action: &Action,
+) -> Result<(), Stop> {
+    match action {
+        Action::PushSingle(command) => push_single::run(output, host.files, provider, command),
+        Action::Push { map_file, env_file } => {
+            push::run(output, host.files, provider, map_file, env_file)
+        }
+        Action::Pull { map_file, env_file } => {
+            pull::run(output, host.files, provider, map_file, env_file)
+        }
+    }
 }
 
 /// The origin only: a vault URL may carry credentials.

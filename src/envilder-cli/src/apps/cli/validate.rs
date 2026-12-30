@@ -19,6 +19,7 @@ use super::error_presenter::{FAILURE, present_error};
 use super::identity_banner::identity_banner;
 use super::output::Output;
 use super::provider_setup::{Configuration, Stop, create_provider};
+use super::recovery::sso_login_recovery::{Attempt, SsoRecovery, with_sso_recovery};
 use super::root::resolve_env_file;
 use super::run::Host;
 use crate::application::map_file::read_map_file::{read_map_file_config, read_map_file_mappings};
@@ -32,6 +33,7 @@ use crate::application::validate_remote_keys::validate_remote_keys_command_handl
 use crate::domain::cli_error::CliError;
 use crate::domain::map_file_path::resolve_map_file_path;
 use crate::domain::ports::secret_provider::SecretProvider;
+use crate::domain::secret_source::describe_secret_source;
 use crate::domain::utf16::{text, units};
 
 const ROOT_OPTIONS: [&str; 10] = [
@@ -86,6 +88,9 @@ pub fn run(host: &Host, output: &mut Output, invocation: &Invocation) -> u8 {
     let outcome = validate(host, output, options, &mut report);
     let error = match &outcome {
         Err(Outcome::Stopped(Stop::Error(error))) => Some(error.message()),
+        Err(Outcome::Stopped(Stop::Reported)) => {
+            Some("Validation stopped before every check finished.")
+        }
         Ok(()) | Err(Outcome::Failed) => None,
     };
     report.print(output, error);
@@ -95,27 +100,9 @@ pub fn run(host: &Host, output: &mut Output, invocation: &Invocation) -> u8 {
 fn finish(output: &mut Output, outcome: Result<(), Outcome>) -> u8 {
     match outcome {
         Ok(()) => 0,
-        Err(Outcome::Failed) => FAILURE,
+        Err(Outcome::Failed | Outcome::Stopped(Stop::Reported)) => FAILURE,
         Err(Outcome::Stopped(Stop::Error(error))) => present_error(output, &error),
     }
-}
-
-/// The host only: a vault URL may carry credentials.
-fn secret_source(provider: &str, profile: Option<&str>, vault_url: Option<&str>) -> String {
-    if let Some(profile) = profile.filter(|_| provider == "aws") {
-        return format!("{provider}, profile={profile}");
-    }
-    let vault = vault_url
-        .filter(|_| provider == "azure")
-        .and_then(|it| url::Url::parse(it).ok());
-    let Some(vault) = vault else {
-        return provider.to_owned();
-    };
-    let host = vault.host_str().unwrap_or_default();
-    let port = vault
-        .port()
-        .map_or_else(String::new, |port| format!(":{port}"));
-    format!("{provider}, vault={host}{port}")
 }
 
 fn find_usage_error(invocation: &Invocation) -> Option<String> {
@@ -172,6 +159,13 @@ fn validate(
     })
 }
 
+fn recovery_of<'a>(host: &Host<'a>, options: &Options) -> SsoRecovery<'a> {
+    if options.value("--format") == Some("json") {
+        return SsoRecovery::keeping_stdout(host);
+    }
+    SsoRecovery::on_standard_streams(host)
+}
+
 fn check_remote(
     host: &Host,
     output: &mut Output,
@@ -182,55 +176,80 @@ fn check_remote(
 ) -> Result<[String; 2], Outcome> {
     let file_config = read_map_file_config(host.files, map_path)?;
     let configuration = Configuration::merge(Some(&file_config), options);
-    let provider = create_provider(output, host.providers, &configuration)?;
+    let mut provider = create_provider(output, host.providers, &configuration)?;
     let mappings = read_map_file_mappings(host.files, map_path)?;
     let profile = configuration.profile();
     if let Some(banner) = identity_banner(output, provider.as_ref(), profile.as_deref()) {
         report.log(output, &banner);
     }
-    let checks = validate_remote_keys(provider.as_ref(), mappings)?;
+    let recovery = recovery_of(host, options);
+    let checks = with_sso_recovery(output, &recovery, |output, attempt| {
+        if attempt == Attempt::Retry {
+            provider = create_provider(output, host.providers, &configuration)?;
+        }
+        Ok(validate_remote_keys(provider.as_ref(), mappings.clone())?)
+    })?;
 
     let provider_name = configuration.target_provider()?;
-    let vault_url = configuration.vault_url();
-    let source = secret_source(&provider_name, profile.as_deref(), vault_url.as_deref());
+    let source = describe_secret_source(
+        &provider_name,
+        profile.as_deref(),
+        configuration.vault_url().as_deref(),
+    );
     report.keys_checked(output, &checks, &provider_name, &source);
     let values = match env_file {
-        Some(env_file) => compare_values(
-            host,
-            output,
-            report,
-            provider.as_ref(),
-            (map_path, env_file),
-            (&checks, &source),
-        )?,
+        Some(env_file) => {
+            let variables = comparable_variables(&checks, env_file);
+            let values = with_sso_recovery(output, &recovery, |output, attempt| {
+                if attempt == Attempt::Retry {
+                    provider = create_provider(output, host.providers, &configuration)?;
+                }
+                compare_values(host, provider.as_ref(), map_path, env_file, &variables)
+            })?;
+            summarize_values(output, report, values, &source)
+        }
         None => String::new(),
     };
     let statuses: Vec<SecretExistenceStatus> = checks.iter().map(|it| it.status).collect();
     Ok([summarize_failures(&statuses), values])
 }
 
-fn compare_values(
-    host: &Host,
-    output: &mut Output,
-    report: &mut dyn ValidationReport,
-    provider: &dyn SecretProvider,
-    (map_path, env_file): (&str, &EnvFileCheck),
-    (checks, source): (&[RemoteKeyCheck], &str),
-) -> Result<String, Outcome> {
-    let variables: Vec<String> = checks
+fn comparable_variables(checks: &[RemoteKeyCheck], env_file: &EnvFileCheck) -> Vec<String> {
+    checks
         .iter()
         .filter(|check| check.status == SecretExistenceStatus::Exists)
         .map(|check| text(&check.variable))
         .filter(|variable| env_file.comparison.present.contains(variable))
-        .collect();
+        .collect()
+}
+
+fn compare_values(
+    host: &Host,
+    provider: &dyn SecretProvider,
+    map_path: &str,
+    env_file: &EnvFileCheck,
+    variables: &[String],
+) -> Result<Vec<ValueCheck>, Stop> {
     if variables.is_empty() {
-        return Ok(String::new());
+        return Ok(Vec::new());
     }
-    let values: Vec<ValueCheck> =
-        compare_env_file_values(host.files, provider, map_path, &env_file.path, &variables)?;
+    let values =
+        compare_env_file_values(host.files, provider, map_path, &env_file.path, variables)?;
+    Ok(values)
+}
+
+fn summarize_values(
+    output: &mut Output,
+    report: &mut dyn ValidationReport,
+    values: Vec<ValueCheck>,
+    source: &str,
+) -> String {
+    if values.is_empty() {
+        return String::new();
+    }
     report.values_compared(output, &values, source);
     let statuses: Vec<EnvValueStatus> = values.iter().map(|it| it.comparison.status).collect();
-    Ok(summarize_value_failures(&statuses))
+    summarize_value_failures(&statuses)
 }
 
 fn conclude(

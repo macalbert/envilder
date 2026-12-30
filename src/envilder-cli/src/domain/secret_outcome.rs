@@ -36,6 +36,9 @@ impl SecretOutcome {
         let value = match fetched {
             Ok(value) => value,
             Err(ProviderError::CredentialsExpired) => return Err(CliError::ExpiredCredentials),
+            Err(ProviderError::SsoSessionExpired { profile }) => {
+                return Err(CliError::sso_session_expired(profile));
+            }
             Err(ProviderError::Failed(reason) | ProviderError::Reported(reason)) => {
                 return Ok(Self::Failed(FetchFailure {
                     variable,

@@ -3,6 +3,7 @@ use envilder_core::domain::secret_resolution::{UnresolvedReason, describe_unreso
 use super::error_presenter::pad;
 use super::output::Output;
 use super::provider_setup::Stop;
+use super::style::Palette;
 use crate::application::pull_secrets_to_env::pull_secrets_to_env_command_handler::{
     PullEvent, pull_secrets_to_env,
 };
@@ -54,15 +55,25 @@ fn secrets_section(output: &mut Output, outcomes: &[SecretOutcome]) {
     {
         return;
     }
-    let palette = output.palette;
+    for line in resolved_lines(output.palette, outcomes) {
+        output.line(&line);
+    }
+    for outcome in outcomes {
+        skipped_warning(output, outcome);
+    }
+}
+
+pub fn resolved_lines(palette: Palette, outcomes: &[SecretOutcome]) -> Vec<String> {
     let title = palette.bold(&palette.yellow("\u{1FA99}  RESOLVING SECRETS"));
-    output.line(&format!("\n{title}"));
-    output.line(&palette.yellow(&"\u{2501}".repeat(RULE_WIDTH)));
+    let mut lines = vec![
+        format!("\n{title}"),
+        palette.yellow(&"\u{2501}".repeat(RULE_WIDTH)),
+    ];
     for outcome in outcomes {
         let SecretOutcome::Resolved { variable, value } = outcome else {
             continue;
         };
-        output.line(&format!(
+        lines.push(format!(
             "  {}{}{}{}",
             palette.green("\u{2713} "),
             palette.bold(&pad(variable, LABEL_WIDTH)),
@@ -70,9 +81,7 @@ fn secrets_section(output: &mut Output, outcomes: &[SecretOutcome]) {
             palette.dim(&masked_value(value))
         ));
     }
-    for outcome in outcomes {
-        skipped_warning(output, outcome);
-    }
+    lines
 }
 
 fn skipped_warning(output: &mut Output, outcome: &SecretOutcome) {

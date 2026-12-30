@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type { FakeAccount } from './fakeAws.js';
 
 export type CloudParityCase = {
@@ -5,6 +7,7 @@ export type CloudParityCase = {
   readonly args: readonly string[];
   readonly account: FakeAccount;
   readonly files?: Readonly<Record<string, string>>;
+  readonly env?: Readonly<Record<string, string>>;
 };
 
 const MAP = '{"API_KEY":"/fake/key-1","DB_URL":"/fake/key-2"}';
@@ -206,8 +209,110 @@ const PUSH: readonly CloudParityCase[] = [
   },
 ];
 
+const exec = (...command: string[]) => ['exec', '--', ...command];
+const PRINT_AND_FAIL = exec(
+  'node',
+  '-e',
+  'process.stdout.write(process.env.API_KEY + "|" + process.env.DB_URL); process.exit(3)',
+);
+const GITHUB_ACTIONS = { GITHUB_ACTIONS: 'true' };
+// Masks are written as each value arrives: one secret keeps their order stable.
+const ONE_SECRET_MAP = '{"API_KEY":"/fake/key-1"}';
+
+const EXEC: readonly CloudParityCase[] = [
+  {
+    name: 'ExecGivesTheCommandTheSecrets',
+    args: PRINT_AND_FAIL,
+    account: { parameters: BOTH },
+    files: { 'envilder.json': MAP },
+  },
+  {
+    name: 'ExecOverridesAnInheritedVariable',
+    args: PRINT_AND_FAIL,
+    account: { parameters: BOTH },
+    files: { 'envilder.json': MAP },
+    env: { API_KEY: 'fake-inherited' },
+  },
+  {
+    name: 'ExecMasksSecretsOnGitHubActions',
+    args: PRINT_AND_FAIL,
+    account: { parameters: { '/fake/key-1': 'fake%line\nfake-second' } },
+    files: { 'envilder.json': ONE_SECRET_MAP },
+    env: GITHUB_ACTIONS,
+  },
+  {
+    name: 'ExecMissesASecret',
+    args: PRINT_AND_FAIL,
+    account: { parameters: ONE },
+    files: { 'envilder.json': MAP },
+  },
+  {
+    name: 'ExecMissesASecretOnGitHubActions',
+    args: PRINT_AND_FAIL,
+    account: { parameters: ONE },
+    files: { 'envilder.json': MAP },
+    env: GITHUB_ACTIONS,
+  },
+  {
+    name: 'ExecIsDenied',
+    args: PRINT_AND_FAIL,
+    account: { parameters: BOTH, denied: ['/fake/key-2'] },
+    files: { 'envilder.json': MAP },
+  },
+  {
+    name: 'ExecMeetsExpiredCredentials',
+    args: PRINT_AND_FAIL,
+    account: { expired: true },
+    files: { 'envilder.json': MAP },
+  },
+  {
+    name: 'ExecCannotFindTheCommand',
+    args: exec('envilder-no-such-command', 'fake-argument'),
+    account: { parameters: BOTH },
+    files: { 'envilder.json': MAP },
+  },
+  {
+    name: 'ExecCannotFindTheCommandOnGitHubActions',
+    args: exec('envilder-no-such-command\n::stop-commands::fake'),
+    account: { parameters: ONE },
+    files: { 'envilder.json': ONE_SECRET_MAP },
+    env: GITHUB_ACTIONS,
+  },
+  {
+    name: 'ExecRunsACommandKilledByASignal',
+    args: exec('node', '-e', "process.kill(process.pid, 'SIGKILL')"),
+    account: { parameters: BOTH },
+    files: { 'envilder.json': MAP },
+  },
+  {
+    name: 'ExecRunsNpm',
+    args: exec('npm', 'pkg', 'get', 'name'),
+    account: { parameters: BOTH },
+    files: { 'envilder.json': MAP, 'package.json': '{"name":"fake-name"}' },
+    env: { npm_config_cache: join(tmpdir(), 'envilder-parity-npm') },
+  },
+  {
+    name: 'ExecHasNoVariables',
+    args: exec('node', '-e', ''),
+    account: {},
+    files: { 'envilder.json': '{}' },
+  },
+  {
+    name: 'ExecHasNoMapFile',
+    args: exec('node', '-v'),
+    account: {},
+  },
+  {
+    name: 'ExecReadsAnInvalidMapFile',
+    args: exec('node', '-v'),
+    account: {},
+    files: { 'envilder.json': '{' },
+  },
+];
+
 export const CLOUD_PARITY_CASES: readonly CloudParityCase[] = [
   ...PULL,
   ...VALIDATE,
   ...PUSH,
+  ...EXEC,
 ];

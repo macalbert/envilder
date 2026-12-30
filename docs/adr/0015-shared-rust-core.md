@@ -96,6 +96,10 @@ and files) lives in a second crate, `src/envilder-cli`, with its own use cases,
 ports and adapters. It depends on the core and is never compiled to
 WebAssembly. Calls to AWS and Azure made by the SDKs stay in each language.
 
+The native `exec` supervises the command as Node.js does, on every platform.
+Replacing its own process with `execvp` is rejected: it exists only on Unix,
+and signals, exit codes and messages would differ between platforms.
+
 ### 3. WebAssembly for Node.js
 
 Node.js loads the core as WebAssembly behind ports (`IMapFileValidator`,
@@ -143,7 +147,7 @@ compares output, streams and exit code.
 | Test framework and assertions | `cargo test`, `assert_eq!` |
 | Format | `rustfmt` |
 | Lint | `clippy`, warnings are errors |
-| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in the core; the AWS and Azure SDKs, `terminal_size` and `enable-ansi-support` in the CLI |
+| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in the core; the AWS and Azure SDKs, `terminal_size` and `enable-ansi-support` in the CLI; `rustix` (Unix) and `win32job` (Windows) to stop the child of `exec` |
 
 A push rewrites the map file, and the result must be the one JavaScript writes:
 integer-like keys first, numbers printed as doubles and half a surrogate pair

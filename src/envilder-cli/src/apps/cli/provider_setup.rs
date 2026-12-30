@@ -18,6 +18,7 @@ const OVERRIDES: [(&str, &str); 3] = [
 
 pub enum Stop {
     Error(CliError),
+    Reported,
 }
 
 impl From<CliError> for Stop {
@@ -108,6 +109,15 @@ pub fn create_provider(
     providers: &dyn SecretProviderFactory,
     configuration: &Configuration,
 ) -> Result<Box<dyn SecretProvider>, Stop> {
+    let mut warn = |message: &str| output.error_line(message);
+    create_provider_warning_with(&mut warn, providers, configuration)
+}
+
+pub fn create_provider_warning_with(
+    warn: &mut dyn FnMut(&str),
+    providers: &dyn SecretProviderFactory,
+    configuration: &Configuration,
+) -> Result<Box<dyn SecretProvider>, Stop> {
     let supported = SUPPORTED_PROVIDERS.map(str::to_owned);
     let selection = select_provider(
         configuration.requested_provider()?.as_deref(),
@@ -115,7 +125,7 @@ pub fn create_provider(
         &supported,
     );
     if configuration.has_profile() && selection.provider != "aws" {
-        output.error_line(&format!(
+        warn(&format!(
             "--profile is only supported with the aws provider and will be ignored \
              (current provider: {}).",
             selection.provider

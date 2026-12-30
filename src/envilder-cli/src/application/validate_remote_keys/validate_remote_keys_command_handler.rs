@@ -3,7 +3,7 @@ use envilder_core::domain::validation_report::RemoteKeyCheck;
 
 use crate::application::map_file::read_map_file::Mapping;
 use crate::domain::cli_error::CliError;
-use crate::domain::ports::secret_provider::{SecretExistence, SecretProvider};
+use crate::domain::ports::secret_provider::{ProviderError, SecretExistence, SecretProvider};
 use crate::domain::utf16::units;
 
 pub fn validate_remote_keys(
@@ -18,7 +18,10 @@ pub fn validate_remote_keys(
     }
     let existence = provider
         .check_secrets_exist(&distinct)
-        .map_err(|_| CliError::ExpiredCredentials)?;
+        .map_err(|error| match error {
+            ProviderError::SsoSessionExpired { profile } => CliError::sso_session_expired(profile),
+            _ => CliError::ExpiredCredentials,
+        })?;
     Ok(mappings
         .into_iter()
         .map(|mapping| {

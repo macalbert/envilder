@@ -9,14 +9,56 @@ const RULE_WIDTH: usize = 60;
 const LABEL_WIDTH: usize = 20;
 
 pub fn present_error(output: &mut Output, error: &CliError) -> u8 {
-    let palette = output.palette;
+    output.error_line(&render_error(output.palette, error));
+    FAILURE
+}
+
+pub fn render_error(palette: Palette, error: &CliError) -> String {
     let lines = match error {
+        CliError::SsoSessionExpired { profile, .. } => {
+            sso_session_expired(palette, profile.as_deref())
+        }
         CliError::ExpiredCredentials => expired_credentials(palette),
         CliError::SecretsFetch(failures) => secrets_fetch(palette, failures),
         _ => fallback(palette, error.message()),
     };
-    output.error_line(&lines.join("\n"));
-    FAILURE
+    lines.join("\n")
+}
+
+pub fn sso_login_command(profile: Option<&str>) -> String {
+    match profile {
+        Some(profile) => format!("aws sso login --profile {profile}"),
+        None => "aws sso login".to_owned(),
+    }
+}
+
+fn sso_session_expired(palette: Palette, profile: Option<&str>) -> Vec<String> {
+    let body = match profile {
+        Some(profile) => format!(
+            "  {}{}{}",
+            palette.dim("Your AWS SSO session for profile "),
+            palette.magenta(&format!("\"{profile}\"")),
+            palette.dim(" ran out of lives.")
+        ),
+        None => format!(
+            "  {}",
+            palette.dim("Your AWS SSO session ran out of lives.")
+        ),
+    };
+    vec![
+        game_over(palette, "SSO session expired"),
+        String::new(),
+        body,
+        String::new(),
+        format!("  {}", palette.bold(&palette.yellow("\u{2b95} CONTINUE?"))),
+        format!(
+            "  {}{}",
+            palette.dim("   Run:  "),
+            palette.cyan(&sso_login_command(profile))
+        ),
+        format!("  {}", palette.dim("   then re-run your envilder command.")),
+        String::new(),
+    ]
 }
 
 fn game_over(palette: Palette, title: &str) -> String {

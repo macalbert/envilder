@@ -62,22 +62,6 @@ fn Should_NotEchoTheValue_When_AnOptionIsMistyped() {
 }
 
 #[test]
-fn Should_ExitWith125_When_ExecIsNotAvailable() {
-    // Arrange
-    let sut = CliRun::with_map_file("{}");
-
-    // Act
-    let actual = sut.run(&["exec", "--", "node"]);
-
-    // Assert
-    assert_eq!(actual.exit_code, 125);
-    assert_eq!(
-        actual.stderr,
-        "error: exec is not available in this build yet.\n"
-    );
-}
-
-#[test]
 fn Should_PrintNoIdentityBanner_When_PullingFromAzure() {
     // Arrange
     let sut = CliRun::with_map_file(

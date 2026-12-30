@@ -11,15 +11,39 @@ pub enum CliError {
     SecretOperation(String),
     ExpiredCredentials,
     SecretsFetch(Vec<FetchFailure>),
+    CommandNotFound(String),
+    CommandNotExecutable(String),
+    ProcessStart(String),
+    SsoSessionExpired {
+        profile: Option<String>,
+        message: String,
+    },
 }
 
 impl CliError {
+    pub fn sso_session_expired(profile: Option<String>) -> Self {
+        let message = match &profile {
+            Some(name) => format!(
+                "Your AWS SSO session for profile '{name}' could not be loaded or has expired. \
+                 Run: aws sso login --profile {name} and then re-run this command."
+            ),
+            None => "Your AWS SSO session could not be loaded or has expired. Run: aws sso login \
+                     and then re-run this command."
+                .to_owned(),
+        };
+        Self::SsoSessionExpired { profile, message }
+    }
+
     pub fn message(&self) -> &str {
         match self {
             Self::InvalidArgument(message)
             | Self::EnvironmentFile(message)
             | Self::DependencyMissing(message)
-            | Self::SecretOperation(message) => message,
+            | Self::SecretOperation(message)
+            | Self::CommandNotFound(message)
+            | Self::CommandNotExecutable(message)
+            | Self::ProcessStart(message)
+            | Self::SsoSessionExpired { message, .. } => message,
             Self::ExpiredCredentials => EXPIRED_CREDENTIALS,
             Self::SecretsFetch(_) => "Some secrets could not be fetched",
         }
