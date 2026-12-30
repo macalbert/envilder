@@ -1,5 +1,6 @@
 //! The only place that knows what this build cannot do yet.
 
+use super::command_line::commands::ENVILDER_FAILURE;
 use super::output::Output;
 
 pub enum Unavailable {
@@ -17,7 +18,7 @@ impl Unavailable {
 
     pub fn report(self, output: &mut Output) -> u8 {
         let exit_code = match self {
-            Self::Exec => 125,
+            Self::Exec => ENVILDER_FAILURE,
             Self::Azure => 1,
         };
         let message = output.palette.red(&format!("error: {}", self.message()));

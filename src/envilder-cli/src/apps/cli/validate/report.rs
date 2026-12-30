@@ -1,14 +1,8 @@
 use envilder_core::domain::env_file_comparison::EnvFileKeyComparison;
-use envilder_core::domain::map_file_validator::MapFileViolation;
+use envilder_core::domain::validation_report::{CheckedMapFile, RemoteKeyCheck};
 
 use crate::application::validate_env_file::compare_env_file_values::ValueCheck;
 use crate::apps::cli::output::Output;
-use crate::domain::secret_existence::RemoteKeyCheck;
-
-pub struct CheckedMapFile {
-    pub path: String,
-    pub violations: Vec<MapFileViolation>,
-}
 
 /// Where each step of a validation is reported.
 pub trait ValidationReport {

@@ -1,12 +1,14 @@
 use std::collections::HashMap;
 
 use envilder_core::domain::env_file::parse_env_file_entries;
+use envilder_core::domain::secret_push::{PushCandidate, SecretPush, plan_secret_push};
 
 use crate::application::map_file::read_map_file::{Mapping, read_map_file_mappings};
 use crate::domain::cli_error::CliError;
+use crate::domain::masked::{masked_path, masked_value};
 use crate::domain::ports::file_store::{FileError, FileStore};
 use crate::domain::ports::secret_provider::{ProviderError, SecretProvider};
-use crate::domain::secret_mask::{mask_secret_path, mask_secret_value};
+use crate::domain::utf16::{text, units};
 
 /// What happened, in order. Paths and values are already masked.
 pub enum PushEnvEvent<'a> {
@@ -17,7 +19,7 @@ pub enum PushEnvEvent<'a> {
         mappings: usize,
         variables: usize,
     },
-    MissingVariable(&'a str),
+    Warning(&'a str),
     Validated {
         variables: usize,
         secrets: usize,
@@ -30,12 +32,6 @@ pub enum PushEnvEvent<'a> {
         value: String,
         path: String,
     },
-}
-
-struct Push {
-    path: String,
-    value: String,
-    variables: Vec<String>,
 }
 
 /// Pushes the env file value of every mapping to its secret, one write per
@@ -56,7 +52,7 @@ pub fn push_env_to_secrets(
         mappings: mappings.len(),
         variables: variables.len(),
     });
-    let pushes = group_by_path(&mappings, &variables, report)?;
+    let pushes = plan(&mappings, &variables, report)?;
     report(PushEnvEvent::Validated {
         variables: mappings.len(),
         secrets: pushes.len(),
@@ -81,66 +77,51 @@ fn read_variables(files: &dyn FileStore, path: &str) -> Result<HashMap<String, S
         .collect())
 }
 
-fn group_by_path(
+fn plan(
     mappings: &[Mapping],
     variables: &HashMap<String, String>,
     report: &mut dyn FnMut(PushEnvEvent),
-) -> Result<Vec<Push>, CliError> {
-    let mut pushes: Vec<Push> = Vec::new();
-    for mapping in mappings {
-        let Some(value) = variables.get(&mapping.variable) else {
-            report(PushEnvEvent::MissingVariable(&mapping.variable));
-            continue;
-        };
-        let Some(existing) = pushes.iter_mut().find(|it| it.path == mapping.path) else {
-            pushes.push(Push {
-                path: mapping.path.clone(),
-                value: value.clone(),
-                variables: vec![mapping.variable.clone()],
-            });
-            continue;
-        };
-        if existing.value != *value {
-            return Err(conflicting_values(existing, mapping, value));
-        }
-        existing.variables.push(mapping.variable.clone());
+) -> Result<Vec<SecretPush>, CliError> {
+    let candidates: Vec<PushCandidate> = mappings
+        .iter()
+        .map(|mapping| PushCandidate {
+            variable: units(&mapping.variable),
+            path: units(&mapping.path),
+            value: variables.get(&mapping.variable).map(|it| units(it)),
+        })
+        .collect();
+    let plan = plan_secret_push(&candidates);
+    for warning in &plan.warnings {
+        report(PushEnvEvent::Warning(&text(warning)));
     }
-    Ok(pushes)
-}
-
-fn conflicting_values(existing: &Push, mapping: &Mapping, value: &str) -> CliError {
-    CliError::InvalidArgument(format!(
-        "Conflicting values for secret path '{}': '{}' has value '{}' but '{}' has value '{}'",
-        mask_secret_path(&mapping.path),
-        existing.variables[0],
-        mask_secret_value(&existing.value),
-        mapping.variable,
-        mask_secret_value(value),
-    ))
+    plan.secrets
+        .map_err(|conflict| CliError::InvalidArgument(text(&conflict)))
 }
 
 /// Every write runs; the ones that succeeded are reported before the first
 /// failure is returned.
 fn push(
     provider: &dyn SecretProvider,
-    pushes: &[Push],
+    pushes: &[SecretPush],
     report: &mut dyn FnMut(PushEnvEvent),
 ) -> Result<(), CliError> {
     let secrets: Vec<(String, String)> = pushes
         .iter()
-        .map(|it| (it.path.clone(), it.value.clone()))
+        .map(|it| (text(&it.path), text(&it.value)))
         .collect();
     let mut first_failure = None;
     for (push, written) in pushes.iter().zip(provider.set_secrets(&secrets)) {
+        let path = text(&push.path);
         let Err(error) = written else {
+            let variables: Vec<String> = push.variables.iter().map(|it| text(it)).collect();
             report(PushEnvEvent::Pushed {
-                variables: &push.variables,
-                value: mask_secret_value(&push.value),
-                path: mask_secret_path(&push.path),
+                variables: &variables,
+                value: masked_value(&text(&push.value)),
+                path: masked_path(&path),
             });
             continue;
         };
-        first_failure.get_or_insert_with(|| write_failure(&push.path, error));
+        first_failure.get_or_insert_with(|| write_failure(&path, error));
     }
     first_failure.map_or(Ok(()), Err)
 }
@@ -149,7 +130,7 @@ pub(crate) fn write_failure(path: &str, error: ProviderError) -> CliError {
     match error {
         ProviderError::CredentialsExpired => CliError::ExpiredCredentials,
         ProviderError::Failed(reason) => {
-            CliError::SecretOperation(format!("{}: {reason}", mask_secret_path(path)))
+            CliError::SecretOperation(format!("{}: {reason}", masked_path(path)))
         }
     }
 }

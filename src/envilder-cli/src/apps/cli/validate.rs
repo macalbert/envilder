@@ -8,9 +8,11 @@ use envilder_core::domain::env_file_comparison::{
     EnvFileKeyComparison, EnvValueStatus, summarize_env_file_failures, summarize_value_failures,
 };
 use envilder_core::domain::map_file_validator::ProviderOverrides;
+use envilder_core::domain::secret_existence::{SecretExistenceStatus, summarize_failures};
+use envilder_core::domain::validation_report::{CheckedMapFile, RemoteKeyCheck};
 
 use self::json_report::JsonReport;
-use self::report::{CheckedMapFile, ValidationReport};
+use self::report::ValidationReport;
 use self::text_report::TextReport;
 use super::command_line::parser::{Invocation, Options};
 use super::error_presenter::{FAILURE, present_error};
@@ -30,7 +32,7 @@ use crate::application::validate_remote_keys::validate_remote_keys_command_handl
 use crate::domain::cli_error::CliError;
 use crate::domain::map_file_path::resolve_map_file_path;
 use crate::domain::ports::secret_provider::SecretProvider;
-use crate::domain::secret_existence::{RemoteKeyCheck, SecretExistenceStatus, summarize_failures};
+use crate::domain::utf16::{text, units};
 
 const ROOT_OPTIONS: [&str; 10] = [
     "--map",
@@ -133,7 +135,7 @@ fn validate(
     if !checked.violations.is_empty() {
         return Err(Outcome::Failed);
     }
-    let env_file = check_env_file_keys(host, options, &checked.path)?;
+    let env_file = check_env_file_keys(host, options, &text(&checked.path))?;
     if let Some(env_file) = &env_file {
         report.env_file_checked(output, &env_file.path, &env_file.comparison);
     }
@@ -149,7 +151,7 @@ fn validate(
         output,
         options,
         report,
-        &checked.path,
+        &text(&checked.path),
         env_file.as_ref(),
     )
     .and_then(|remote| {
@@ -193,7 +195,8 @@ fn check_remote(
         )?,
         None => String::new(),
     };
-    Ok([summarize_failures(&checks), values])
+    let statuses: Vec<SecretExistenceStatus> = checks.iter().map(|it| it.status).collect();
+    Ok([summarize_failures(&statuses), values])
 }
 
 /// Only the variables whose secret exists and that the env file assigns.
@@ -207,9 +210,9 @@ fn compare_values(
 ) -> Result<String, Outcome> {
     let variables: Vec<String> = checks
         .iter()
-        .filter(|check| check.existence.status == SecretExistenceStatus::Exists)
-        .filter(|check| env_file.comparison.present.contains(&check.variable))
-        .map(|check| check.variable.clone())
+        .filter(|check| check.status == SecretExistenceStatus::Exists)
+        .map(|check| text(&check.variable))
+        .filter(|variable| env_file.comparison.present.contains(variable))
         .collect();
     if variables.is_empty() {
         return Ok(String::new());
@@ -250,7 +253,10 @@ fn check_map_file(host: &Host, options: &Options) -> Result<CheckedMapFile, CliE
                 vault_url: owned("--vault-url"),
             },
         })?;
-    Ok(CheckedMapFile { path, violations })
+    Ok(CheckedMapFile {
+        path: units(&path),
+        violations,
+    })
 }
 
 fn check_env_file_keys(

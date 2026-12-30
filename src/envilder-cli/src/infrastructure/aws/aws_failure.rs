@@ -3,8 +3,9 @@ use std::error::Error;
 use aws_credential_types::provider::error::CredentialsError;
 use aws_sdk_ssm::error::{ProvideErrorMetadata, SdkError};
 
-use crate::domain::ports::secret_provider::ProviderError;
-use crate::domain::secret_existence::{SecretExistence, SecretExistenceStatus};
+use envilder_core::domain::secret_existence::SecretExistenceStatus;
+
+use crate::domain::ports::secret_provider::{ProviderError, SecretExistence};
 
 const EXPIRED_CODES: [&str; 2] = ["ExpiredToken", "ExpiredTokenException"];
 

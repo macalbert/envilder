@@ -1,6 +1,7 @@
 use envilder_core::domain::env_file_comparison::{
     EnvValueComparison, RemoteReading, compare_env_value,
 };
+use envilder_core::domain::secret_resolution::UnresolvedReason;
 
 use super::env_file::read_env_file_entries;
 use crate::application::map_file::read_map_file::{Mapping, read_map_file_mappings};
@@ -9,6 +10,7 @@ use crate::domain::cli_error::CliError;
 use crate::domain::ports::file_store::FileStore;
 use crate::domain::ports::secret_provider::SecretProvider;
 use crate::domain::secret_outcome::SecretOutcome;
+use crate::domain::utf16::units;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ValueCheck {
@@ -44,11 +46,16 @@ pub fn compare_env_file_values(
 }
 
 fn remote_reading(outcome: SecretOutcome) -> RemoteReading {
-    let units = |text: String| text.encode_utf16().collect();
     match outcome {
-        SecretOutcome::Resolved { value, .. } => RemoteReading::Read(units(value)),
-        SecretOutcome::Empty { .. } => RemoteReading::Read(Vec::new()),
-        SecretOutcome::NotFound { .. } => RemoteReading::Absent,
-        SecretOutcome::Failed(failure) => RemoteReading::Failed(units(failure.reason)),
+        SecretOutcome::Resolved { value, .. } => RemoteReading::Read(units(&value)),
+        SecretOutcome::Unresolved {
+            reason: UnresolvedReason::Empty,
+            ..
+        } => RemoteReading::Read(Vec::new()),
+        SecretOutcome::Unresolved {
+            reason: UnresolvedReason::NotFound,
+            ..
+        } => RemoteReading::Absent,
+        SecretOutcome::Failed(failure) => RemoteReading::Failed(units(&failure.reason)),
     }
 }

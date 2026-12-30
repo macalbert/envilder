@@ -1,11 +1,13 @@
 use envilder_core::domain::env_file_comparison::{EnvFileKeyComparison, EnvValueStatus};
+use envilder_core::domain::secret_existence::SecretExistenceStatus;
+use envilder_core::domain::validation_report::{CheckedMapFile, RemoteKeyCheck};
 
 use super::file_name;
-use super::report::{CheckedMapFile, ValidationReport};
+use super::report::ValidationReport;
 use crate::application::validate_env_file::compare_env_file_values::ValueCheck;
 use crate::apps::cli::error_presenter::pad;
 use crate::apps::cli::output::Output;
-use crate::domain::secret_existence::{RemoteKeyCheck, SecretExistenceStatus};
+use crate::domain::utf16::text;
 
 /// Prints each step as it happens.
 pub struct TextReport;
@@ -14,14 +16,18 @@ impl ValidationReport for TextReport {
     fn map_file_checked(&mut self, output: &mut Output, checked: &CheckedMapFile) {
         let palette = output.palette;
         if checked.violations.is_empty() {
-            output.line(&palette.green(&format!("\u{2713} Map file valid: {}", checked.path)));
+            output
+                .line(&palette.green(&format!("\u{2713} Map file valid: {}", text(&checked.path))));
             return;
         }
         let count = match checked.violations.len() {
             1 => "1 problem".to_owned(),
             several => format!("{several} problems"),
         };
-        let summary = format!("\u{2717} Map file invalid: {} ({count})", checked.path);
+        let summary = format!(
+            "\u{2717} Map file invalid: {} ({count})",
+            text(&checked.path)
+        );
         output.error_line(&palette.red(&summary));
         for violation in &checked.violations {
             let bullet = palette.red("\u{2022}");
@@ -103,10 +109,12 @@ impl ValidationReport for TextReport {
         };
         let title = palette.bold(&format!("Checking {count} in {source}"));
         output.line(&format!("\n{title}"));
-        let width = widest(checks.iter().map(|it| &it.variable));
-        let path_width = widest(checks.iter().map(|it| &it.path));
-        for check in checks {
-            let status = check.existence.status;
+        let variables: Vec<String> = checks.iter().map(|it| text(&it.variable)).collect();
+        let paths: Vec<String> = checks.iter().map(|it| text(&it.path)).collect();
+        let width = widest(variables.iter());
+        let path_width = widest(paths.iter());
+        for ((check, variable), path) in checks.iter().zip(&variables).zip(&paths) {
+            let status = check.status;
             let description = status.description();
             let (mark, description) = match status {
                 SecretExistenceStatus::Exists => {
@@ -115,19 +123,18 @@ impl ValidationReport for TextReport {
                 _ => (palette.red("\u{2717}"), palette.red(&description)),
             };
             let reason = check
-                .existence
                 .reason
                 .as_ref()
-                .map_or_else(String::new, |it| palette.dim(&format!(" ({it})")));
+                .map_or_else(String::new, |it| palette.dim(&format!(" ({})", text(it))));
             output.line(&format!(
                 "  {mark} {}  {}  {description}{reason}",
-                palette.bold(&pad(&check.variable, width)),
-                palette.dim(&pad(&check.path, path_width))
+                palette.bold(&pad(variable, width)),
+                palette.dim(&pad(path, path_width))
             ));
         }
         if checks
             .iter()
-            .any(|it| it.existence.status != SecretExistenceStatus::Exists)
+            .any(|it| it.status != SecretExistenceStatus::Exists)
         {
             return;
         }
@@ -157,9 +164,7 @@ impl ValidationReport for TextReport {
                 .comparison
                 .reason
                 .as_ref()
-                .map_or_else(String::new, |it| {
-                    palette.dim(&format!(" ({})", String::from_utf16_lossy(it)))
-                });
+                .map_or_else(String::new, |it| palette.dim(&format!(" ({})", text(it))));
             output.line(&format!(
                 "  {mark} {}  {status}{reason}",
                 palette.bold(&pad(&check.variable, width))

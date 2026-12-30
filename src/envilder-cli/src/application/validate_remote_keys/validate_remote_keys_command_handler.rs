@@ -1,7 +1,10 @@
+use envilder_core::domain::secret_existence::SecretExistenceStatus;
+use envilder_core::domain::validation_report::RemoteKeyCheck;
+
 use crate::application::map_file::read_map_file::Mapping;
 use crate::domain::cli_error::CliError;
-use crate::domain::ports::secret_provider::SecretProvider;
-use crate::domain::secret_existence::{RemoteKeyCheck, SecretExistence, SecretExistenceStatus};
+use crate::domain::ports::secret_provider::{SecretExistence, SecretProvider};
+use crate::domain::utf16::units;
 
 /// Whether the secret of every mapping exists, without reading any value.
 pub fn validate_remote_keys(
@@ -19,13 +22,17 @@ pub fn validate_remote_keys(
         .map_err(|_| CliError::ExpiredCredentials)?;
     Ok(mappings
         .into_iter()
-        .map(|mapping| RemoteKeyCheck {
-            existence: existence
+        .map(|mapping| {
+            let found = existence
                 .get(&mapping.path)
                 .cloned()
-                .unwrap_or_else(no_result),
-            variable: mapping.variable,
-            path: mapping.path,
+                .unwrap_or_else(no_result);
+            RemoteKeyCheck {
+                variable: units(&mapping.variable),
+                path: units(&mapping.path),
+                status: found.status,
+                reason: found.reason.as_deref().map(units),
+            }
         })
         .collect())
 }

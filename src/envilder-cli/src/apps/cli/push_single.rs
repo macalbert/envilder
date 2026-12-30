@@ -5,9 +5,9 @@ use super::provider_setup::Stop;
 use crate::application::push_single::push_single_command_handler::{
     MapFileRecord, PushSingleCommand, push_single,
 };
+use crate::domain::masked::{masked_path, masked_value};
 use crate::domain::ports::file_store::FileStore;
 use crate::domain::ports::secret_provider::SecretProvider;
-use crate::domain::secret_mask::{mask_secret_path, mask_secret_value};
 
 const RULE_WIDTH: usize = 60;
 
@@ -18,7 +18,7 @@ pub fn run(
     command: &PushSingleCommand,
 ) -> Result<(), Stop> {
     let palette = output.palette;
-    let masked_path = mask_secret_path(&command.secret_path);
+    let path = masked_path(&command.secret_path);
     let title = palette.bold(&palette.magenta("\u{1F4E4} PUSHING SECRET"));
     output.line(&format!("\n{title}"));
     output.line(&palette.magenta(&"\u{2501}".repeat(RULE_WIDTH)));
@@ -27,7 +27,7 @@ pub fn run(
         palette.dim("\u{2192} "),
         palette.bold(&command.key),
         palette.dim(" \u{2192} "),
-        palette.dim(&masked_path)
+        palette.dim(&path)
     ));
     let pushed = push_single(files, provider, command, &mut |message| {
         output.error_line(message)
@@ -48,9 +48,9 @@ pub fn run(
         palette.dim("  \u{2014}  "),
         palette.bold(&command.key),
         palette.dim("="),
-        mask_secret_value(&command.value),
+        masked_value(&command.value),
         palette.dim(" \u{2192} "),
-        palette.dim(&masked_path)
+        palette.dim(&path)
     ));
     report_map_file(output, command, record);
     Ok(())

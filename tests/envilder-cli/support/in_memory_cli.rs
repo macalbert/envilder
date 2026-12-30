@@ -9,9 +9,9 @@ use envilder_cli::apps::cli::style::Terminal;
 use envilder_cli::domain::ports::file_store::{FileError, FileStore};
 use envilder_cli::domain::ports::map_file_reader::MapFileReader;
 use envilder_cli::domain::ports::secret_provider::{
-    ProviderError, ProviderIdentity, SecretProvider, SecretProviderFactory,
+    ProviderError, ProviderIdentity, SecretExistence, SecretProvider, SecretProviderFactory,
 };
-use envilder_cli::domain::secret_existence::{SecretExistence, SecretExistenceStatus};
+use envilder_core::domain::secret_existence::SecretExistenceStatus;
 
 #[derive(Default)]
 pub struct InMemoryFiles(pub RefCell<HashMap<String, String>>);

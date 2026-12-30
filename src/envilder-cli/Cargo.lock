@@ -789,7 +789,6 @@ dependencies = [
  "aws-sdk-sts",
  "enable-ansi-support",
  "envilder-core",
- "serde",
  "serde_json",
  "terminal_size",
  "tokio",

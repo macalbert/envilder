@@ -1,12 +1,18 @@
 use std::collections::HashMap;
 
-use crate::domain::secret_existence::SecretExistence;
+use envilder_core::domain::secret_existence::SecretExistenceStatus;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProviderError {
     CredentialsExpired,
     /// Why one operation failed, without the secret path or value.
     Failed(String),
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SecretExistence {
+    pub status: SecretExistenceStatus,
+    pub reason: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

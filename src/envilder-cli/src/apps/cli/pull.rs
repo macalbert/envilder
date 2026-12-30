@@ -1,13 +1,16 @@
+use envilder_core::domain::secret_resolution::{UnresolvedReason, describe_unresolved_secret};
+
 use super::error_presenter::pad;
 use super::output::Output;
 use super::provider_setup::Stop;
 use crate::application::pull_secrets_to_env::pull_secrets_to_env_command_handler::{
     PullEvent, pull_secrets_to_env,
 };
+use crate::domain::masked::masked_value;
 use crate::domain::ports::file_store::FileStore;
 use crate::domain::ports::secret_provider::SecretProvider;
-use crate::domain::secret_mask::{mask_secret_path, mask_secret_value};
 use crate::domain::secret_outcome::SecretOutcome;
+use crate::domain::utf16::{text, units};
 
 const RULE_WIDTH: usize = 60;
 const LABEL_WIDTH: usize = 20;
@@ -65,7 +68,7 @@ fn secrets_section(output: &mut Output, outcomes: &[SecretOutcome]) {
             palette.green("\u{2713} "),
             palette.bold(&pad(variable, LABEL_WIDTH)),
             palette.dim("\u{2192} "),
-            palette.dim(&mask_secret_value(value))
+            palette.dim(&masked_value(value))
         ));
     }
     for outcome in outcomes {
@@ -74,33 +77,30 @@ fn secrets_section(output: &mut Output, outcomes: &[SecretOutcome]) {
 }
 
 fn skipped_warning(output: &mut Output, outcome: &SecretOutcome) {
+    let SecretOutcome::Unresolved {
+        variable,
+        path,
+        reason,
+    } = outcome
+    else {
+        return;
+    };
     let palette = output.palette;
-    let line = match outcome {
-        SecretOutcome::NotFound { variable, path } => {
-            let reason = format!(
-                "secret not found (path: {}) \u{2014} skipped",
-                mask_secret_path(path)
-            );
-            format!(
-                "  {}{} {}",
-                palette.red("\u{2717} "),
-                palette.bold(&palette.red(&pad(variable, LABEL_WIDTH))),
-                palette.red(&reason)
-            )
-        }
-        SecretOutcome::Empty { variable, path } => {
-            let reason = format!(
-                "no value found (path: {}) \u{2014} skipped",
-                mask_secret_path(path)
-            );
-            format!(
-                "  {}{} {}",
-                palette.yellow("\u{26a0} "),
-                palette.bold(&pad(variable, LABEL_WIDTH)),
-                palette.dim(&reason)
-            )
-        }
-        SecretOutcome::Resolved { .. } | SecretOutcome::Failed(_) => return,
+    let note = text(&describe_unresolved_secret(&units(path), *reason).skipped_note);
+    let name = pad(variable, LABEL_WIDTH);
+    let line = match reason {
+        UnresolvedReason::NotFound => format!(
+            "  {}{} {}",
+            palette.red("\u{2717} "),
+            palette.bold(&palette.red(&name)),
+            palette.red(&note)
+        ),
+        UnresolvedReason::Empty => format!(
+            "  {}{} {}",
+            palette.yellow("\u{26a0} "),
+            palette.bold(&name),
+            palette.dim(&note)
+        ),
     };
     output.error_line(&line);
 }

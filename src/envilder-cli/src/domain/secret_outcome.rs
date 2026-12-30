@@ -1,14 +1,23 @@
+use envilder_core::domain::secret_resolution::UnresolvedReason;
+
 use super::cli_error::CliError;
+use super::masked::masked_path;
 use super::ports::secret_provider::ProviderError;
-use super::secret_mask::mask_secret_path;
+use super::utf16::units;
 
 /// What fetching one variable of the map file gave. A missing or empty secret
 /// is skipped by a pull and compared as such by validate.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum SecretOutcome {
-    Resolved { variable: String, value: String },
-    NotFound { variable: String, path: String },
-    Empty { variable: String, path: String },
+    Resolved {
+        variable: String,
+        value: String,
+    },
+    Unresolved {
+        variable: String,
+        path: String,
+        reason: UnresolvedReason,
+    },
     Failed(FetchFailure),
 }
 
@@ -28,25 +37,33 @@ impl SecretOutcome {
         fetched: Result<Option<String>, ProviderError>,
     ) -> Result<Self, CliError> {
         let variable = variable.to_owned();
-        let path = path.to_owned();
-        match fetched {
-            Ok(None) => Ok(Self::NotFound { variable, path }),
-            Ok(Some(value)) if value.is_empty() => Ok(Self::Empty { variable, path }),
-            Ok(Some(value)) => Ok(Self::Resolved { variable, value }),
-            Err(ProviderError::CredentialsExpired) => Err(CliError::ExpiredCredentials),
-            Err(ProviderError::Failed(reason)) => Ok(Self::Failed(FetchFailure {
+        let value = match fetched {
+            Ok(value) => value,
+            Err(ProviderError::CredentialsExpired) => return Err(CliError::ExpiredCredentials),
+            Err(ProviderError::Failed(reason)) => {
+                return Ok(Self::Failed(FetchFailure {
+                    variable,
+                    masked_path: masked_path(path),
+                    reason,
+                }));
+            }
+        };
+        if let Some(reason) = UnresolvedReason::of(value.as_deref().map(units).as_deref()) {
+            return Ok(Self::Unresolved {
                 variable,
-                masked_path: mask_secret_path(&path),
+                path: path.to_owned(),
                 reason,
-            })),
+            });
         }
+        Ok(Self::Resolved {
+            variable,
+            value: value.unwrap_or_default(),
+        })
     }
 
     pub fn variable(&self) -> &str {
         match self {
-            Self::Resolved { variable, .. }
-            | Self::NotFound { variable, .. }
-            | Self::Empty { variable, .. } => variable,
+            Self::Resolved { variable, .. } | Self::Unresolved { variable, .. } => variable,
             Self::Failed(failure) => &failure.variable,
         }
     }

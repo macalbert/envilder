@@ -43,10 +43,8 @@ fn report(output: &mut Output, event: PushEnvEvent, map_file: &str, env_file: &s
             "Found {mappings} parameter mappings in map file\n\
              Found {variables} environment variables in env file"
         ),
-        PushEnvEvent::MissingVariable(variable) => {
-            output.error_line(&format!(
-                "Warning: Environment variable {variable} not found in environment file"
-            ));
+        PushEnvEvent::Warning(warning) => {
+            output.error_line(warning);
             return;
         }
         PushEnvEvent::Validated { variables, secrets } => format!(

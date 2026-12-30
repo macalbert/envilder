@@ -1,4 +1,4 @@
-use super::command_line::commands::CommandKind;
+use super::command_line::commands::{CommandKind, ENVILDER_FAILURE};
 use super::command_line::parser::{Invocation, Options};
 use super::not_available::Unavailable;
 use super::output::Output;
@@ -6,7 +6,6 @@ use crate::application::exec_with_secrets::command_line_formatter::{
     format_argument, format_program,
 };
 
-const ENVILDER_FAILURE: u8 = 125;
 const COMPATIBLE_ROOT_OPTIONS: [&str; 4] = ["--map", "--profile", "--provider", "--vault-url"];
 const INCOMPATIBLE_ROOT_OPTIONS: [&str; 6] = [
     "--envfile",
