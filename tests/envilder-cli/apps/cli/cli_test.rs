@@ -94,3 +94,35 @@ fn Should_ExitWithOne_When_TheAzureProviderIsNotAvailable() {
         "error: the azure provider is not available in this build yet.\n"
     );
 }
+
+#[test]
+fn Should_PrintOneJsonDocument_When_TheValidationIsUnavailable() {
+    let cases: [(&[&str], bool, &str); 2] = [
+        (&[], false, "validate without --offline is"),
+        (
+            &["--offline", "--envfile=.env"],
+            true,
+            "validate --envfile is",
+        ),
+    ];
+    for (options, offline, feature) in cases {
+        // Arrange
+        let sut = CliRun::with_map_file(r#"{"A":"/fake/a"}"#);
+        let args = [&["validate", "--format=json"], options].concat();
+
+        // Act
+        let actual = sut.run(&args);
+
+        // Assert
+        let message = format!("{feature} not available in this build yet.");
+        assert_eq!(actual.exit_code, 1);
+        assert_eq!(actual.stderr, format!("error: {message}\n"));
+        assert_eq!(
+            actual.stdout,
+            format!(
+                "{{\n  \"valid\": false,\n  \"offline\": {offline},\n  \"error\": {{\n    \
+                 \"message\": \"{message}\"\n  }}\n}}\n"
+            )
+        );
+    }
+}
