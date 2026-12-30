@@ -1,5 +1,3 @@
-//! The JSON contract the WebAssembly host speaks: a request in, violations out.
-
 use serde::{Deserialize, Serialize};
 
 use crate::application::validate_map_file::validate_map_file_command::ValidateMapFileCommand;
@@ -37,12 +35,10 @@ struct Violation {
     message: String,
 }
 
-/// Answers `{"violations": [...]}`, or `{"error": "..."}` when the host sent a
-/// request that does not follow the contract.
 pub fn respond(request: &[u8]) -> Vec<u8> {
     let response = match serde_json::from_slice::<Request>(request) {
         Ok(request) => Response::Violations(validate(request)),
-        // The category only: the parser's message can quote the request.
+        // Never the parser message: it can quote the request.
         Err(error) => Response::Error(format!(
             "Invalid validation request ({:?} error)",
             error.classify()

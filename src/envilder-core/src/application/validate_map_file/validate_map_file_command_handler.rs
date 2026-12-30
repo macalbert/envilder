@@ -3,9 +3,6 @@ use serde_json::Error;
 use super::validate_map_file_command::ValidateMapFileCommand;
 use crate::domain::map_file_validator::{MapFileViolation, validate_map_file};
 
-/// Checks a map file without calling any provider: the JSON parses, the
-/// document matches `spec/map-file.v1.json`, and the provider configuration it
-/// resolves to (flags over `$config`) is coherent.
 pub struct ValidateMapFileCommandHandler;
 
 impl ValidateMapFileCommandHandler {
@@ -24,34 +21,36 @@ impl ValidateMapFileCommandHandler {
     }
 }
 
-/// Where parsing stopped, never what it found there: the surrounding text can
-/// be a mapped value or a secret pasted into the file. An empty file has no
-/// location worth showing.
 fn describe_parse_location(content: &str, error: &Error) -> String {
     if content.trim().is_empty() {
         return String::new();
     }
-    let lines: Vec<&str> = content.split('\n').collect();
-    let (line, column) = if error.is_eof() {
-        (lines.len(), after_last_character(lines[lines.len() - 1]))
-    } else if error.column() == 0 {
-        // The line break itself is the error: a text left open on the line above.
-        let line = error.line() - 1;
-        (line, after_last_character(lines[line - 1]))
-    } else {
-        let line = error.line();
-        (line, count_characters(lines[line - 1], error.column()))
-    };
+    let (line, column) = locate_parse_error(content, error);
     format!(" (line {line}, column {column})")
 }
 
-fn after_last_character(line: &str) -> usize {
-    line.chars().count() + 1
+fn locate_parse_error(content: &str, error: &Error) -> (usize, usize) {
+    let lines: Vec<&str> = content.split('\n').collect();
+    if error.is_eof() {
+        return end_of_line(&lines, lines.len());
+    }
+    let stopped_at_line_break = error.column() == 0;
+    if stopped_at_line_break {
+        return end_of_line(&lines, error.line() - 1);
+    }
+    let line = error.line();
+    (
+        line,
+        byte_to_character_column(lines[line - 1], error.column()),
+    )
 }
 
-/// The parser counts bytes; an editor counts characters.
-fn count_characters(line: &str, byte_count: usize) -> usize {
+fn end_of_line(lines: &[&str], line: usize) -> (usize, usize) {
+    (line, lines[line - 1].chars().count() + 1)
+}
+
+fn byte_to_character_column(line: &str, byte_column: usize) -> usize {
     line.char_indices()
-        .take_while(|(offset, _)| *offset < byte_count)
+        .take_while(|(offset, _)| *offset < byte_column)
         .count()
 }

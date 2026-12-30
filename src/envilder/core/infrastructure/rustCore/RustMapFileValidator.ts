@@ -5,13 +5,12 @@ import type {
 } from '../../domain/ports/IMapFileValidator.js';
 import { ENVILDER_CORE_WASM_BASE64 } from './envilderCoreWasm.generated.js';
 
-/** The part of the Node.js global this file uses: `lib` has no DOM types. */
+// `lib` has no DOM types, where TypeScript declares this Node.js global.
 declare const WebAssembly: {
   readonly Module: new (bytes: Uint8Array) => object;
   readonly Instance: new (module: object) => { readonly exports: unknown };
 };
 
-/** What `src/envilder-core` exports: see its `infrastructure/wasm` module. */
 type EnvilderCoreExports = {
   readonly memory: { readonly buffer: ArrayBuffer };
   allocate(length: number): number;
@@ -23,7 +22,6 @@ type ValidationResponse =
   | { readonly violations: MapFileViolation[] }
   | { readonly error: string };
 
-/** Checks map files with the rules of the shared Rust core. */
 export class RustMapFileValidator implements IMapFileValidator {
   private core: EnvilderCoreExports | undefined;
 

@@ -28,11 +28,6 @@ const MAP_PATH = 'envilder.json';
 const VAULT_URL = 'https://my-vault.vault.azure.net';
 const SECRET_LOOKING_VALUE = 'fake-secret-value-9Zq4Rt7Wm2Lp';
 
-/**
- * Documents on both sides of every rule in `spec/map-file.v1.json`. The
- * validator must reach the same verdict as the schema itself on each one, so
- * the schema stays the source of truth.
- */
 const SCHEMA_CASES: ReadonlyArray<readonly [string, unknown]> = [
   ['EmptyObject', {}],
   ['OnlyMappings', { DB_URL: '/app/db', API_KEY: '/app/key' }],
@@ -385,8 +380,6 @@ describe('RustMapFileValidator', () => {
     expect(JSON.stringify(actual)).not.toContain(SECRET_LOOKING_VALUE);
   });
 
-  // The .env writer and the provider wiring still use the TypeScript copy of
-  // these rules: both must agree until they use the core as well.
   it.each(['DB_URL', 'a.b-c', 'Database/Password'])(
     'Should_AcceptSameNamesAsEnvFileWriter_When_NameIs_%j',
     (name) => {

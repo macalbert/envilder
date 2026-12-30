@@ -1,22 +1,15 @@
-//! Checks a parsed map file against `spec/map-file.v1.json` and against the
-//! provider configuration it resolves to.
-
 use serde_json::{Map, Value};
 use url::Url;
 
 use super::environment_variable_name::{
-    invalid_environment_variable_name_message, is_valid_environment_variable_name, is_whitespace,
-    quote_name,
+    invalid_environment_variable_name_message, is_ecmascript_whitespace,
+    is_valid_environment_variable_name, quote_name,
 };
 use super::provider_configuration::{
     DEFAULT_PROVIDER, PROVIDER_SPECIFIC_FIELDS, field_outside_provider_message, required_field,
     required_field_message, unsupported_provider_message,
 };
 
-/// One reason a map file cannot be used. `key` names the offending entry
-/// (`DB_URL`, `$config.profile`, `--provider`, or `(root)` for the document
-/// itself), and `message` describes it on its own. Neither ever carries a
-/// mapped value.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MapFileViolation {
     pub key: String,
@@ -32,7 +25,6 @@ impl MapFileViolation {
     }
 }
 
-/// Provider options given as flags. An empty one counts as not given.
 #[derive(Debug, Clone, Default)]
 pub struct ProviderOverrides {
     pub provider: Option<String>,
@@ -40,9 +32,6 @@ pub struct ProviderOverrides {
     pub vault_url: Option<String>,
 }
 
-/// What the map file is checked against besides the schema: the provider
-/// options given outside the file, which take precedence over `$config` as
-/// they do on a run, and the providers the caller can actually use.
 #[derive(Debug, Clone, Default)]
 pub struct MapFileValidationContext {
     pub overrides: ProviderOverrides,
@@ -62,9 +51,6 @@ const CONFIG_FIELDS: [&str; 10] = [
     "environment",
 ];
 
-/// Returns every violation found, an empty list when the file is usable. The
-/// cross-provider rules run on the configuration a run would use, so a flag
-/// can both fix and break it.
 pub fn validate_map_file(
     document: &Value,
     context: &MapFileValidationContext,
@@ -106,7 +92,7 @@ fn validate_mapping(key: &str, value: &Value) -> Vec<MapFileViolation> {
         ));
     }
     if !value.is_string() {
-        // The type only: the value itself may be a secret pasted by mistake.
+        // Never the value: it may be a secret pasted by mistake.
         violations.push(MapFileViolation::new(
             key,
             format!(
@@ -169,22 +155,17 @@ fn validate_uri(key: &str, value: &Value) -> Option<MapFileViolation> {
     }
 }
 
-/// A configuration field with the key that named it, for the report.
 struct Setting {
     field: &'static str,
     value: String,
     source: String,
 }
 
-/// Resolves the configuration a run would use (flags over `$config`, `aws`
-/// when no provider is named) and applies the cross-provider rules to it.
-/// Fields with the wrong type are left to the schema checks above.
 fn validate_provider_configuration(
     file_config: Option<&Map<String, Value>>,
     context: &MapFileValidationContext,
 ) -> Vec<MapFileViolation> {
     let supported_providers = &context.supported_providers;
-    let is_supported = |name: &str| supported_providers.iter().any(|it| it == name);
     let effective = resolve_effective_config(file_config, &context.overrides);
     let find = |field: &str| effective.iter().find(|setting| setting.field == field);
 
@@ -192,7 +173,7 @@ fn validate_provider_configuration(
         Some(setting) => (setting.value.as_str(), setting.source.as_str()),
         None => (DEFAULT_PROVIDER, "$config.provider"),
     };
-    if !is_supported(provider) {
+    if !is_supported(provider, supported_providers) {
         let message = unsupported_provider_message(&format_key(provider), supported_providers);
         return vec![MapFileViolation::new(
             provider_source,
@@ -208,19 +189,10 @@ fn validate_provider_configuration(
         if valid_providers.contains(&provider) {
             continue;
         }
-        let usable: Vec<&str> = valid_providers
-            .iter()
-            .copied()
-            .filter(|name| is_supported(name))
-            .collect();
-        let suggested = if usable.is_empty() {
-            valid_providers
-        } else {
-            &usable
-        };
+        let suggested = suggest_providers(valid_providers, supported_providers);
         violations.push(MapFileViolation::new(
             &setting.source,
-            field_outside_provider_message(&setting.source, suggested, provider),
+            field_outside_provider_message(&setting.source, &suggested, provider),
         ));
     }
 
@@ -233,6 +205,25 @@ fn validate_provider_configuration(
         ));
     }
     violations
+}
+
+fn suggest_providers<'a>(
+    valid_providers: &[&'a str],
+    supported_providers: &[String],
+) -> Vec<&'a str> {
+    let usable: Vec<&str> = valid_providers
+        .iter()
+        .copied()
+        .filter(|name| is_supported(name, supported_providers))
+        .collect();
+    if usable.is_empty() {
+        return valid_providers.to_vec();
+    }
+    usable
+}
+
+fn is_supported(provider: &str, supported_providers: &[String]) -> bool {
+    supported_providers.iter().any(|it| it == provider)
 }
 
 fn resolve_effective_config(
@@ -259,7 +250,6 @@ fn resolve_effective_config(
         .collect()
 }
 
-/// Empty flags are ignored, as they are on a run.
 fn given_flag(field: &str, overrides: &ProviderOverrides) -> Option<(&'static str, String)> {
     let (flag, value) = match field {
         "provider" => (
@@ -283,7 +273,7 @@ fn is_uri(value: &str) -> bool {
         && scheme
             .chars()
             .all(|it| it.is_ascii_alphanumeric() || matches!(it, '+' | '.' | '-'))
-        && !rest.chars().any(is_whitespace)
+        && !rest.chars().any(is_ecmascript_whitespace)
         && Url::parse(value).is_ok()
 }
 
@@ -298,16 +288,13 @@ fn describe_type(value: &Value) -> &'static str {
     }
 }
 
-/// Keys are untrusted input: anything outside a plain identifier is quoted, so
-/// a key carrying a line break cannot split the report.
 fn format_key(key: &str) -> String {
     let is_plain = !key.is_empty()
         && key
             .chars()
             .all(|it| it.is_ascii_alphanumeric() || matches!(it, '_' | '$' | '.' | '/' | '-'));
     if is_plain {
-        key.to_owned()
-    } else {
-        quote_name(key)
+        return key.to_owned();
     }
+    quote_name(key)
 }
