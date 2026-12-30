@@ -17,7 +17,6 @@ where
     respond_with_text(request, |request| to_json(&handle(request)))
 }
 
-/// For responses serde cannot write, such as text holding half a surrogate pair.
 pub fn respond_with_text<Request>(request: &[u8], handle: impl FnOnce(Request) -> String) -> Vec<u8>
 where
     Request: DeserializeOwned,
