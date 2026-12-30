@@ -77,7 +77,6 @@ export class RequiredSecretsResolver {
     return secrets;
   }
 
-  /** Refuses before resolving: one value would be silently dropped. */
   private assertNoCaseCollisions(names: string[]): void {
     const problem = this.rules.findCaseCollisionProblem(
       names,

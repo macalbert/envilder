@@ -9,9 +9,6 @@ use crate::domain::validation_report::{
     validation_report,
 };
 
-/// Read and written as a document: paths and reasons may hold half a
-/// surrogate pair, which the report keeps escaped. The report is wrapped
-/// because its own `error` field would read as a failed call.
 pub fn respond(request: &[u8]) -> Vec<u8> {
     respond_with_document(request, |document| {
         read_results(document)

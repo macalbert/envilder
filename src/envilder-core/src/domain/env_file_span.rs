@@ -1,7 +1,3 @@
-//! Where each assignment of an env file sits, in the text as it is on disk.
-//! The reading grammar of [`super::env_file`] over unnormalized line breaks,
-//! split so that everything around a value can be put back.
-
 use std::ops::Range;
 
 use super::env_file::{
@@ -9,8 +5,6 @@ use super::env_file::{
     skip_export, skip_while,
 };
 
-/// `prefix key separator value padding comment`, contiguous. The blanks before
-/// an inline comment belong to the padding, never to the value.
 pub(super) struct AssignmentSpan {
     pub(super) start: usize,
     pub(super) key: Range<usize>,
@@ -32,8 +26,6 @@ pub(super) fn find_assignment_spans(text: &[u16]) -> Vec<AssignmentSpan> {
     spans
 }
 
-/// The blanks before the key stop at a line break, so a span starts on the
-/// line of its key and a file of blank lines is read once.
 fn read_span_at_line_start(text: &[u16], start: usize) -> Option<AssignmentSpan> {
     if !is_line_start(text, start) {
         return None;
@@ -58,8 +50,6 @@ fn read_span(text: &[u16], start: usize, key_start: usize) -> Option<AssignmentS
     })
 }
 
-/// The first and last positions where the separator may end: the blanks after
-/// it go to the value unless the value cannot start there.
 fn find_separator_ends(text: &[u16], key_end: usize) -> Option<(usize, usize)> {
     let equals = skip_while(text, key_end, is_whitespace);
     if is_at(text, equals, b'=') {
@@ -72,7 +62,6 @@ fn find_separator_ends(text: &[u16], key_end: usize) -> Option<(usize, usize)> {
     is_colon.then(|| (key_end + 2, skip_while(text, key_end + 1, is_whitespace)))
 }
 
-/// Where the value starts and ends, and where the assignment ends.
 fn find_value(text: &[u16], (first, last): (usize, usize)) -> Option<(usize, usize, usize)> {
     if let Some((value_end, end)) = find_quoted_value(text, last) {
         return Some((first, value_end, end));
@@ -83,8 +72,7 @@ fn find_value(text: &[u16], (first, last): (usize, usize)) -> Option<(usize, usi
     })
 }
 
-/// A quote preceded by a backslash may close the value or be part of it: the
-/// furthest one that leaves a valid rest of line wins.
+/// An escaped quote may close the value: the furthest that leaves a valid line wins.
 fn find_quoted_value(text: &[u16], opening: usize) -> Option<(usize, usize)> {
     let quote = *text.get(opening).filter(|&&unit| is_quote(unit))?;
     let mut closings = Vec::new();
@@ -103,7 +91,6 @@ fn find_quoted_value(text: &[u16], opening: usize) -> Option<(usize, usize)> {
     })
 }
 
-/// The shortest run of words after which the line can end.
 fn find_unquoted_value(text: &[u16], start: usize) -> Option<(usize, usize)> {
     let mut value_end = start;
     loop {
@@ -119,8 +106,7 @@ fn find_unquoted_value(text: &[u16], start: usize) -> Option<(usize, usize)> {
     }
 }
 
-/// Padding and an optional comment, then the end of a line. A position between
-/// a CR and its LF is not one, or the rest of a value could be left behind.
+/// Between a CR and its LF is not an end, or the rest of a value could be left behind.
 fn find_end_of_assignment(text: &[u16], value_end: usize) -> Option<usize> {
     let after_padding = skip_while(text, value_end, is_padding);
     if is_at(text, after_padding, b'#') {

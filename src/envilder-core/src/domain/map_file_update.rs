@@ -38,11 +38,7 @@ const NEW_FILE_LAYOUT: Layout<'static> = Layout {
     has_trailing_newline: true,
 };
 
-/// How recording `key` -> `secret_path` changes a map file.
-///
-/// A file that targets somewhere else than the push is left alone, and that
-/// outranks a conflicting mapping, because the mapping then describes another
-/// secret store.
+/// A file with another target is left alone, even when its mapping also conflicts.
 pub fn decide_map_file_update(
     existing_content: Option<&str>,
     update: &MapFileUpdate,
@@ -98,8 +94,7 @@ fn new_config(target: &MapFileTarget) -> JsonValue {
     JsonValue::from([("provider", provider), ("vaultUrl", vault_url.into())])
 }
 
-// SchemaStore associates `envilder.json` and `envilder.*.json` with the schema,
-// so editors validate those without a `$schema` key.
+// SchemaStore already gives these file names the schema.
 fn is_covered_by_schema_store(map_file: &str) -> bool {
     let file_name = map_file.rsplit(['\\', '/']).next().unwrap_or(map_file);
     let Some(middle) = file_name

@@ -1,6 +1,5 @@
 use super::secret_mask::mask_secret_path;
 
-/// Why a secret the provider answered for still did not resolve.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum UnresolvedReason {
     NotFound,
@@ -8,7 +7,6 @@ pub enum UnresolvedReason {
 }
 
 impl UnresolvedReason {
-    /// `None` when the value resolves the secret.
     pub fn of(value: Option<&[u16]>) -> Option<Self> {
         match value {
             None => Some(Self::NotFound),
@@ -21,9 +19,7 @@ impl UnresolvedReason {
 #[derive(Debug, Clone, PartialEq)]
 pub struct UnresolvedSecretDescription {
     pub masked_path: Vec<u16>,
-    /// The reason listed when the run fails because of this secret.
     pub failure_reason: &'static str,
-    /// The line shown when the run goes on without this secret.
     pub skipped_note: Vec<u16>,
 }
 
@@ -49,7 +45,6 @@ pub fn describe_unresolved_secret(
     }
 }
 
-/// An environment variable cannot hold a NUL byte.
 pub fn find_unsettable_value_problem<'a>(
     secrets: impl IntoIterator<Item = (&'a str, &'a str)>,
 ) -> Option<String> {
