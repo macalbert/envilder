@@ -96,6 +96,10 @@ and files) lives in a second crate, `src/envilder-cli`, with its own use cases,
 ports and adapters. It depends on the core and is never compiled to
 WebAssembly. Calls to AWS and Azure made by the SDKs stay in each language.
 
+The native `exec` supervises the command as Node.js does, on every platform.
+Replacing its own process with `execvp` is rejected: it exists only on Unix,
+and signals, exit codes and messages would differ between platforms.
+
 ### 3. WebAssembly for Node.js
 
 Node.js loads the core as WebAssembly behind ports (`IMapFileValidator`,
@@ -143,7 +147,7 @@ compares output, streams and exit code.
 | Test framework and assertions | `cargo test`, `assert_eq!` |
 | Format | `rustfmt` |
 | Lint | `clippy`, warnings are errors |
-| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in the core; `terminal_size` and `enable-ansi-support` in the CLI |
+| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in the core; the AWS and Azure SDKs, `terminal_size` and `enable-ansi-support` in the CLI; `rustix` (Unix) and `win32job` (Windows) to stop the child of `exec` |
 
 A push rewrites the map file, and the result must be the one JavaScript writes:
 integer-like keys first, numbers printed as doubles and half a surrogate pair
@@ -172,7 +176,25 @@ the package and its version. CI rebuilds the module on both architectures.
 The image only builds for Linux, so CI also builds and tests the CLI on Windows
 with the toolchain of the runner, at the same version.
 
-### 5. Packaging the Native CLI
+### 5. Azure Sign-in in the Native CLI
+
+The Rust Azure SDK has no `DefaultAzureCredential`, so the CLI builds the chain
+of `@azure/identity` in the same order, with the same `AZURE_TOKEN_CREDENTIALS`
+values: environment (client secret or certificate), workload identity, managed
+identity, Azure CLI, Azure PowerShell and Azure Developer CLI.
+
+It does not support these, which the Node.js CLI does:
+
+- a certificate with an encrypted key, or `AZURE_CLIENT_CERTIFICATE_PASSWORD`
+- sign-in with `AZURE_USERNAME` and `AZURE_PASSWORD`
+- `AZURE_ADDITIONALLY_ALLOWED_TENANTS`
+- managed identity of Azure Arc, Cloud Shell, Service Fabric and Azure Machine
+  Learning, or token exchange through `ManagedIdentityCredential` alone
+
+On a machine without CA certificates, as a slim container, both providers trust
+the roots bundled in the binary.
+
+### 6. Packaging the Native CLI
 
 `native-cli-packaging.yml` builds the CLI for six platforms, each on a runner of
 its own architecture, runs the parity suite and an install of the assembled
@@ -190,13 +212,10 @@ publishes nothing.
   would need a second package per architecture and a minimum glibc version.
 - **TLS**: the default stacks of the AWS SDK (rustls with `aws-lc-rs`) and of
   `azure_core` (rustls through `reqwest`) need a C compiler for the target and
-  nothing else. Native runners avoid cross compilers. A static Linux build with
-  those crates was tried on arm64 and completed TLS handshakes; x64, Windows
-  and macOS with them are not verified yet.
-- **Certificates**: those stacks read the system store (or `SSL_CERT_FILE`).
-  In an image without one, such as `debian:*-slim`, every HTTPS call fails and
-  `azure_core` panics while creating its HTTP client, where Node.js would use
-  its own roots.
+  nothing else. Native runners avoid cross compilers.
+- **Certificates**: the CLI reads the system store (or `SSL_CERT_FILE`) and falls
+  back to the roots bundled in the binary when there is none, as in
+  `debian:*-slim`.
 - **npm layout** (`scripts/npm-packages.mjs`): `@envilder/cli-<os>-<cpu>` holds
   one binary and declares `os` and `cpu`. `envilder` lists the six as
   `optionalDependencies` at its exact version, so npm installs only the one that
@@ -209,7 +228,7 @@ publishes nothing.
 - With npm the launcher is a Node.js process in front of the binary. Running
   without Node.js needs the binary from somewhere else, which is not decided.
 
-### 6. The GitHub Action Stays on Node.js
+### 7. The GitHub Action Stays on Node.js
 
 The action runs `github-action/dist/index.js`, built from the TypeScript core.
 Switching it needs:
@@ -226,7 +245,7 @@ Switching it needs:
 Until then the TypeScript code the action is built from stays, whatever happens
 to the Node.js CLI.
 
-### 7. Cutover Checklist
+### 8. Cutover Checklist
 
 Before the Node.js CLI (`src/envilder/apps/cli`) is deleted:
 
@@ -236,7 +255,7 @@ Before the Node.js CLI (`src/envilder/apps/cli`) is deleted:
   users rely on (environment keys, profiles, SSO, roles, managed identity,
   Azure CLI).
 - [ ] Certificates and proxies are decided: Node.js ships its own roots and
-  reads `NODE_EXTRA_CA_CERTS`, the native CLI trusts the system store.
+  reads `NODE_EXTRA_CA_CERTS`, the native CLI prefers the system store.
 - [ ] The packages ship the licence notices of the crates compiled into them.
 - [ ] It is accepted that `envilder` no longer exports a JavaScript entry point
   (`main`, `lib/`).

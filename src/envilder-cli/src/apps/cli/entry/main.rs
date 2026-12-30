@@ -1,10 +1,14 @@
 use std::env;
-use std::io::{self, IsTerminal};
-use std::process::ExitCode;
+use std::io::{self, IsTerminal, Write};
+use std::process::{self, ExitCode};
 
 use envilder_cli::apps::cli::run::{Host, Streams, run};
 use envilder_cli::apps::cli::style::Terminal;
-use envilder_cli::infrastructure::file_map_file_reader::FileMapFileReader;
+use envilder_cli::infrastructure::cloud_secret_provider_factory::CloudSecretProviderFactory;
+use envilder_cli::infrastructure::local_files::LocalFiles;
+use envilder_cli::infrastructure::process::aws_cli_login::AwsCliLogin;
+use envilder_cli::infrastructure::process::system_process_runner::SystemProcessRunner;
+use envilder_cli::infrastructure::terminal_console::TerminalConsole;
 
 fn main() -> ExitCode {
     enable_colors();
@@ -21,15 +25,30 @@ fn main() -> ExitCode {
             is_windows: cfg!(windows),
         },
         environment: &environment,
-        map_files: &FileMapFileReader,
+        files: &LocalFiles,
+        providers: &CloudSecretProviderFactory,
+        processes: &SystemProcessRunner,
+        console: &TerminalConsole,
+        sign_in: &AwsCliLogin::of("aws".into()),
     };
-    ExitCode::from(run(
+    let exit_code = run(
         &host,
         Streams {
             out: &mut io::stdout().lock(),
             err: &mut io::stderr().lock(),
         },
-    ))
+    );
+    exit_with(exit_code)
+}
+
+/// `ExitCode` carries one byte, and the exit code of a command can be wider.
+fn exit_with(exit_code: i32) -> ExitCode {
+    if let Ok(exit_code) = u8::try_from(exit_code) {
+        return ExitCode::from(exit_code);
+    }
+    let _ = io::stdout().flush();
+    let _ = io::stderr().flush();
+    process::exit(exit_code)
 }
 
 /// Consoles that predate virtual terminals need it switched on; a failure only

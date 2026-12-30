@@ -26,6 +26,11 @@ impl<'a> Output<'a> {
         let _ = self.streams.err.write_all(text.as_bytes());
     }
 
+    pub fn flush(&mut self) {
+        let _ = self.streams.out.flush();
+        let _ = self.streams.err.flush();
+    }
+
     pub fn line(&mut self, text: &str) {
         self.write_out(&format!("{text}\n"));
     }
