@@ -8,6 +8,44 @@ pub const PROVIDER_SPECIFIC_FIELDS: [(&str, &[&str]); 5] = [
     ("path", &["file"]),
 ];
 
+#[derive(Debug, PartialEq)]
+pub enum ProviderProblem {
+    Unsupported(String),
+    MissingField(String),
+}
+
+#[derive(Debug, PartialEq)]
+pub struct ProviderSelection {
+    pub provider: String,
+    pub problem: Option<ProviderProblem>,
+}
+
+pub fn select_provider(
+    requested: Option<&str>,
+    vault_url: Option<&str>,
+    supported_providers: &[String],
+) -> ProviderSelection {
+    let requested = requested
+        .filter(|name| !name.is_empty())
+        .unwrap_or(DEFAULT_PROVIDER);
+    let provider = requested.to_lowercase();
+    if !is_supported(&provider, supported_providers) {
+        let message = unsupported_provider_message(requested, supported_providers);
+        return ProviderSelection {
+            provider,
+            problem: Some(ProviderProblem::Unsupported(message)),
+        };
+    }
+    let problem = required_field(&provider)
+        .filter(|field| *field != "vaultUrl" || vault_url.is_none_or(str::is_empty))
+        .map(|field| ProviderProblem::MissingField(required_field_message(field, &provider)));
+    ProviderSelection { provider, problem }
+}
+
+pub fn is_supported(provider: &str, supported_providers: &[String]) -> bool {
+    supported_providers.iter().any(|it| it == provider)
+}
+
 pub fn required_field(provider: &str) -> Option<&'static str> {
     match provider {
         "azure" | "hashicorp" => Some("vaultUrl"),

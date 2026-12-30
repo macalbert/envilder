@@ -6,8 +6,8 @@ use super::environment_variable_name::{
     is_valid_environment_variable_name, quote_name,
 };
 use super::provider_configuration::{
-    DEFAULT_PROVIDER, PROVIDER_SPECIFIC_FIELDS, field_outside_provider_message, required_field,
-    required_field_message, unsupported_provider_message,
+    DEFAULT_PROVIDER, PROVIDER_SPECIFIC_FIELDS, field_outside_provider_message, is_supported,
+    required_field, required_field_message, unsupported_provider_message,
 };
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -220,10 +220,6 @@ fn suggest_providers<'a>(
         return valid_providers.to_vec();
     }
     usable
-}
-
-fn is_supported(provider: &str, supported_providers: &[String]) -> bool {
-    supported_providers.iter().any(|it| it == provider)
 }
 
 fn resolve_effective_config(

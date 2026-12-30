@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest';
-import { DependencyMissingError } from '../../../../../src/envilder/core/domain/errors/DomainErrors.js';
 import { createAzureSecretProvider } from '../../../../../src/envilder/core/infrastructure/azure/AzureSecretProviderFactory.js';
 
 vi.mock('@azure/identity', () => ({
@@ -11,26 +10,12 @@ vi.mock('@azure/keyvault-secrets', () => ({
 }));
 
 describe('createAzureSecretProvider', () => {
-  it('Should_ThrowDependencyMissingError_When_VaultUrlMissing', () => {
+  it('Should_ReturnAzureProvider_When_VaultUrlProvided', () => {
     // Arrange
-    const config = { provider: 'azure' };
+    const vaultUrl = 'https://my-vault.vault.azure.net';
 
     // Act
-    const act = () => createAzureSecretProvider(config);
-
-    // Assert
-    expect(act).toThrowError(DependencyMissingError);
-  });
-
-  it('Should_ReturnAzureProvider_When_ValidConfigProvided', () => {
-    // Arrange
-    const config = {
-      provider: 'azure',
-      vaultUrl: 'https://my-vault.vault.azure.net',
-    };
-
-    // Act
-    const result = createAzureSecretProvider(config);
+    const result = createAzureSecretProvider(vaultUrl);
 
     // Assert
     expect(result).toBeDefined();

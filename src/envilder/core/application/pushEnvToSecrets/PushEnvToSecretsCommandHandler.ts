@@ -94,14 +94,10 @@ export class PushEnvToSecretsCommandHandler {
       const existing = pathToValueMap.get(secretPath);
       if (existing) {
         if (existing.value !== envValue) {
-          const existingMasked = EnvironmentVariable.secret(
-            existing.sourceKeys[0],
+          const existingMasked = EnvironmentVariable.maskSecretValue(
             existing.value,
-          ).maskedValue;
-          const newMasked = EnvironmentVariable.secret(
-            envKey,
-            envValue,
-          ).maskedValue;
+          );
+          const newMasked = EnvironmentVariable.maskSecretValue(envValue);
           throw new Error(
             `Conflicting values for secret path '${EnvironmentVariable.maskSecretPath(secretPath)}': ` +
               `'${existing.sourceKeys[0]}' has value '${existingMasked}' ` +
@@ -149,14 +145,13 @@ export class PushEnvToSecretsCommandHandler {
     value: string,
     sourceKeys: string[],
   ): Promise<void> {
-    const envVariable = EnvironmentVariable.secret(sourceKeys[0], value);
     await this.secretProvider.setSecret(secretPath, value);
 
     const keysDescription =
       sourceKeys.length > 1 ? sourceKeys.join(', ') : sourceKeys[0];
 
     this.logger.info(
-      `Pushed ${keysDescription}=${envVariable.maskedValue} to secret store at path ${EnvironmentVariable.maskSecretPath(secretPath)}`,
+      `Pushed ${keysDescription}=${EnvironmentVariable.maskSecretValue(value)} to secret store at path ${EnvironmentVariable.maskSecretPath(secretPath)}`,
     );
   }
 

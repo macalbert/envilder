@@ -6,6 +6,7 @@ import {
   InvalidArgumentError,
 } from '../../../../../src/envilder/core/domain/errors/DomainErrors';
 import { ConsoleLogger } from '../../../../../src/envilder/core/infrastructure/logger/ConsoleLogger';
+import { RustEnvironmentVariableNameValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvironmentVariableNameValidator';
 import {
   FileVariableStore,
   readMapFileConfig,
@@ -154,7 +155,10 @@ describe('FileVariableStore', () => {
   const invalidJsonPath = './tests/invalid-map.json';
 
   beforeEach(() => {
-    sut = new FileVariableStore(new ConsoleLogger());
+    sut = new FileVariableStore(
+      new ConsoleLogger(),
+      new RustEnvironmentVariableNameValidator(),
+    );
   });
 
   afterEach(async () => {
@@ -170,7 +174,10 @@ describe('FileVariableStore', () => {
     it('Should_ThrowError_When_LoggerIsMissing', () => {
       // Act
       const action = () =>
-        new FileVariableStore(undefined as unknown as ConsoleLogger);
+        new FileVariableStore(
+          undefined as unknown as ConsoleLogger,
+          new RustEnvironmentVariableNameValidator(),
+        );
 
       // Assert
       expect(action).toThrow('Logger must be specified');
@@ -282,7 +289,10 @@ describe('FileVariableStore', () => {
       // Arrange
       const logger = new ConsoleLogger();
       const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
-      const store = new FileVariableStore(logger);
+      const store = new FileVariableStore(
+        logger,
+        new RustEnvironmentVariableNameValidator(),
+      );
 
       // Act
       await store.saveEnvironment(mockEnvFilePath, {
@@ -301,7 +311,10 @@ describe('FileVariableStore', () => {
       // Arrange
       const logger = new ConsoleLogger();
       const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
-      const store = new FileVariableStore(logger);
+      const store = new FileVariableStore(
+        logger,
+        new RustEnvironmentVariableNameValidator(),
+      );
 
       // Act
       await store.saveEnvironment(mockEnvFilePath, {

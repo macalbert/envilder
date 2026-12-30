@@ -1,6 +1,7 @@
 // JavaScript .env readers lose it: assigning it hits the Object.prototype accessor.
 const UNSUPPORTED_NAME: &str = "__proto__";
 
+// An allowlist, so a name cannot open a second assignment when read back from .env (#511).
 pub fn is_valid_environment_variable_name(name: &str) -> bool {
     !name.is_empty() && name.chars().all(is_name_character) && name != UNSUPPORTED_NAME
 }

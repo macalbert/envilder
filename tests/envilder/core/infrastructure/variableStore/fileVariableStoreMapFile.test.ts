@@ -9,6 +9,7 @@ import {
   type MapFileUpdateDecision,
 } from '../../../../../src/envilder/core/domain/MapFileUpdate';
 import { ConsoleLogger } from '../../../../../src/envilder/core/infrastructure/logger/ConsoleLogger';
+import { RustEnvironmentVariableNameValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvironmentVariableNameValidator';
 import { FileVariableStore } from '../../../../../src/envilder/core/infrastructure/variableStore/FileVariableStore';
 
 function contentOf(decision: MapFileUpdateDecision): string {
@@ -24,7 +25,10 @@ describe('FileVariableStore map file persistence', () => {
 
   beforeEach(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'envilder-map-file-'));
-    sut = new FileVariableStore(new ConsoleLogger());
+    sut = new FileVariableStore(
+      new ConsoleLogger(),
+      new RustEnvironmentVariableNameValidator(),
+    );
   });
 
   afterEach(async () => {
