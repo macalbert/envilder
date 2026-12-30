@@ -5,7 +5,7 @@ use super::command_line::commands::{CommandKind, ENVILDER_FAILURE};
 use super::command_line::parser::{Invocation, Options};
 use super::error_presenter::render_error;
 use super::output::Output;
-use super::provider_setup::{Configuration, Stop, create_provider};
+use super::provider_setup::{Configuration, Stop, create_provider_warning_with};
 use super::pull::resolved_lines;
 use super::recovery::sso_login_recovery::{SsoRecovery, with_sso_recovery};
 use super::run::Host;
@@ -117,7 +117,8 @@ fn execute(
     let file_config = read_map_file_config(host.files, &map_path)?;
     let configuration = Configuration::merge(Some(&file_config), options);
     let profile = configuration.profile();
-    let provider = create_provider(output, host.providers, &configuration)?;
+    let mut warn = |message: &str| log.message(output, message);
+    let provider = create_provider_warning_with(&mut warn, host.providers, &configuration)?;
     let source = describe_secret_source(
         &configuration.target_provider()?,
         profile.as_deref(),
