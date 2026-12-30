@@ -6,8 +6,7 @@ const MAX_DEPTH: usize = 128;
 const MAX_INDENT: usize = 10;
 const MAX_ARRAY_INDEX: u32 = u32::MAX - 1;
 
-/// A JSON document read and written the way JavaScript does: text is UTF-16,
-/// numbers are doubles and integer-like keys are listed first.
+/// As in JavaScript: UTF-16 text, double numbers and integer-like keys first.
 #[derive(Debug, Clone, PartialEq)]
 pub enum JsonValue {
     Null,
@@ -93,7 +92,6 @@ impl JsonValue {
         JsonValue::Object(object)
     }
 
-    /// `None` when the content is not JSON or nests more than 128 levels.
     pub fn parse(content: &str) -> Option<Self> {
         let mut parser = Parser {
             content,
@@ -132,14 +130,12 @@ impl JsonValue {
         }
     }
 
-    /// The output of `JSON.stringify(value)`.
     pub fn to_compact_string(&self) -> String {
         let mut output = String::new();
         Writer { indent: "" }.write(&mut output, self, 0);
         output
     }
 
-    /// The output of `JSON.stringify(value, null, indent)`.
     pub fn to_pretty_string(&self, indent: &str) -> String {
         let indent: String = indent.chars().take(MAX_INDENT).collect();
         let mut output = String::new();

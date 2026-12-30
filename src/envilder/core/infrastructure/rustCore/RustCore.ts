@@ -40,7 +40,6 @@ export function callRustCore<Response extends object>(
   );
 }
 
-/** For operations that read UTF-16 text: half a surrogate pair survives. */
 export function callRustCoreWithExactText<Response extends object>(
   operation: keyof RustCoreOperations,
   request: object,
