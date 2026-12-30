@@ -102,6 +102,24 @@ fn finish(output: &mut Output, outcome: Result<(), Outcome>) -> u8 {
     }
 }
 
+/// The host only: a vault URL may carry credentials.
+fn secret_source(provider: &str, profile: Option<&str>, vault_url: Option<&str>) -> String {
+    if let Some(profile) = profile.filter(|_| provider == "aws") {
+        return format!("{provider}, profile={profile}");
+    }
+    let vault = vault_url
+        .filter(|_| provider == "azure")
+        .and_then(|it| url::Url::parse(it).ok());
+    let Some(vault) = vault else {
+        return provider.to_owned();
+    };
+    let host = vault.host_str().unwrap_or_default();
+    let port = vault
+        .port()
+        .map_or_else(String::new, |port| format!(":{port}"));
+    format!("{provider}, vault={host}{port}")
+}
+
 fn find_usage_error(invocation: &Invocation) -> Option<String> {
     let misplaced: Vec<&str> = ROOT_OPTIONS
         .into_iter()
@@ -178,10 +196,8 @@ fn check_remote(
     let checks = validate_remote_keys(provider.as_ref(), mappings)?;
 
     let provider_name = configuration.target_provider()?;
-    let source = match &profile {
-        Some(profile) if provider_name == "aws" => format!("{provider_name}, profile={profile}"),
-        _ => provider_name.clone(),
-    };
+    let vault_url = configuration.vault_url();
+    let source = secret_source(&provider_name, profile.as_deref(), vault_url.as_deref());
     report.keys_checked(output, &checks, &provider_name, &source);
     let values = match env_file {
         Some(env_file) => compare_values(

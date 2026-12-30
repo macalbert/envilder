@@ -195,7 +195,7 @@ fn Should_ReportAccessDenied_When_ListingIsForbidden() {
     assert_eq!(actual["a"].status, SecretExistenceStatus::AccessDenied);
     assert_eq!(
         actual["a"].reason.as_deref(),
-        Some("Caller is not authorized")
+        Some("Pagination failed with unexpected statusCode 403")
     );
     assert_eq!(actual[" "].status, SecretExistenceStatus::ProviderError);
 }

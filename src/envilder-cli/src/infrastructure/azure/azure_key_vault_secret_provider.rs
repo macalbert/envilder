@@ -13,7 +13,7 @@ use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, utf8_percent_encode};
 use tokio::runtime::Runtime;
 use tokio::task::JoinSet;
 
-use super::key_vault_failure::{existence, is_not_found, reason};
+use super::key_vault_failure::{is_not_found, listing_failure, reason};
 use super::secret_names::SecretNames;
 use crate::domain::ports::secret_provider::{
     ProviderError, ProviderIdentity, SecretExistence, SecretProvider,
@@ -146,7 +146,7 @@ impl AzureKeyVaultSecretProvider {
         })?;
         self.runtime
             .block_on(enabled_names(client))
-            .map_err(|error| existence(&error))
+            .map_err(|error| listing_failure(&error))
     }
 }
 

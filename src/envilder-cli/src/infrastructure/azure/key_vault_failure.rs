@@ -30,10 +30,17 @@ pub fn reason(error: &Error) -> String {
         .unwrap_or_else(|| format!("Unexpected status code: {}", u16::from(*status)))
 }
 
-pub fn existence(error: &Error) -> SecretExistence {
+/// The Node.js pager names only the status of a refused listing.
+pub fn listing_failure(error: &Error) -> SecretExistence {
+    let refused = error.http_status().map(|status| {
+        format!(
+            "Pagination failed with unexpected statusCode {}",
+            u16::from(status)
+        )
+    });
     SecretExistence {
         status: status_of(error),
-        reason: Some(reason(error)),
+        reason: Some(refused.unwrap_or_else(|| reason(error))),
     }
 }
 

@@ -119,3 +119,25 @@ fn Should_NameOnlyTheVaultOrigin_When_PushingOneSecretToAzure() {
         actual.stdout
     );
 }
+
+#[test]
+fn Should_NameTheVaultHost_When_ValidatingAzureSecrets() {
+    // Arrange
+    let sut = CliRun::with_map_file(r#"{"A":"fake-a"}"#);
+
+    // Act
+    let actual = sut.run(&[
+        "validate",
+        "--provider=azure",
+        "--vault-url=https://user:fake@fake.vault.azure.net:8443/path",
+    ]);
+
+    // Assert
+    assert!(
+        actual
+            .stdout
+            .contains("Checking 1 secret in azure, vault=fake.vault.azure.net:8443"),
+        "{}",
+        actual.stdout
+    );
+}
