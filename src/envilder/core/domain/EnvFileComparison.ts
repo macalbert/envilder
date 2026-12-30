@@ -41,7 +41,6 @@ export type EnvValueCheck = {
   readonly reason?: string;
 };
 
-/** What reading a variable from the provider gave. */
 export type RemoteReading = {
   readonly variable: string;
   readonly path: string;

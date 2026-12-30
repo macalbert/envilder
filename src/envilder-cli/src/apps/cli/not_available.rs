@@ -1,5 +1,3 @@
-//! The only place that knows what this build cannot do yet.
-
 use super::output::Output;
 
 pub enum Unavailable {

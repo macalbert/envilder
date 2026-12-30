@@ -101,7 +101,6 @@ pub fn respond_with_value_summary(request: &[u8]) -> Vec<u8> {
     })
 }
 
-/// Read as a document: values may hold half a surrogate pair.
 pub fn respond_with_value_checks(request: &[u8]) -> Vec<u8> {
     respond_with_document(request, |document| {
         let entries = items(document, "entries")?

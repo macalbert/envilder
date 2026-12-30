@@ -2,7 +2,6 @@ use std::collections::HashMap;
 
 use super::secret_mask::{mask_secret_path, mask_secret_value};
 
-/// A variable of the map file and what the env file holds for it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PushCandidate {
     pub variable: Vec<u16>,
@@ -10,7 +9,6 @@ pub struct PushCandidate {
     pub value: Option<Vec<u16>>,
 }
 
-/// One secret to write, with the variables that map to it.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SecretPush {
     pub path: Vec<u16>,
@@ -20,9 +18,7 @@ pub struct SecretPush {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct SecretPushPlan {
-    /// Variables absent from the env file, up to the conflict if there is one.
     pub warnings: Vec<Vec<u16>>,
-    /// The error message when two variables give one path different values.
     pub secrets: Result<Vec<SecretPush>, Vec<u16>>,
 }
 
