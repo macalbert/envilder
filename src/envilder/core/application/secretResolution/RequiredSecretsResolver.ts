@@ -1,4 +1,3 @@
-import { findCaseCollisions } from '../../domain/ChildEnvironment.js';
 import {
   InvalidArgumentError,
   SecretsFetchError,
@@ -7,14 +6,13 @@ import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { IProcessContext } from '../../domain/ports/IProcessContext.js';
 import type { ISecretMasker } from '../../domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
+import type { ISecretResolutionRules } from '../../domain/ports/ISecretResolutionRules.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import {
   type FailedSecret,
   SecretResolver,
   type UnresolvedSecret,
 } from './SecretResolver.js';
-
-const NUL = '\0';
 
 /**
  * Resolves every secret of a map file into environment variables, fail-closed:
@@ -33,11 +31,13 @@ export class RequiredSecretsResolver {
     private readonly logger: ILogger,
     secretMasker: ISecretMasker,
     private readonly processContext: IProcessContext,
+    private readonly rules: ISecretResolutionRules,
   ) {
     this.secretResolver = new SecretResolver(
       secretProvider,
       logger,
       secretMasker,
+      rules,
     );
   }
 
@@ -60,37 +60,31 @@ export class RequiredSecretsResolver {
     );
     if (failures.length > 0) {
       this.secretResolver.logSecretsSection(resolved, []);
-      throw new SecretsFetchError(failures.map(SecretResolver.toFailure));
+      throw new SecretsFetchError(
+        failures.map((failure) => this.secretResolver.toFailure(failure)),
+      );
     }
 
+    const problem = this.rules.findUnsettableValueProblem(resolved);
+    if (problem !== undefined) {
+      throw new InvalidArgumentError(problem);
+    }
     const secrets: Record<string, string> = {};
     for (const { envVar, value } of resolved) {
-      if (value.includes(NUL)) {
-        throw new InvalidArgumentError(
-          `Secret for ${envVar} contains a NUL byte and cannot be passed as an environment variable.`,
-        );
-      }
       secrets[envVar] = value;
     }
 
     return secrets;
   }
 
-  /**
-   * On Windows two mapped names that differ only by case are one variable,
-   * so one value would be silently dropped. Refuse before resolving.
-   */
+  /** Refuses before resolving: one value would be silently dropped. */
   private assertNoCaseCollisions(names: string[]): void {
-    const collisions = findCaseCollisions(
+    const problem = this.rules.findCaseCollisionProblem(
       names,
       this.processContext.platform(),
     );
-    if (collisions.length === 0) {
-      return;
+    if (problem !== undefined) {
+      throw new InvalidArgumentError(problem);
     }
-    const listed = collisions.map((group) => group.join(', ')).join('; ');
-    throw new InvalidArgumentError(
-      `Map file declares variables that differ only by case (${listed}); Windows treats them as the same variable.`,
-    );
   }
 }

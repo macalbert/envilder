@@ -10,6 +10,7 @@ import {
   InvalidArgumentError,
 } from '../../core/domain/errors/DomainErrors.js';
 import type { MapFileConfig } from '../../core/domain/MapFileConfig.js';
+import type { IChildProcessRules } from '../../core/domain/ports/IChildProcessRules.js';
 import type { IEnvFileParser } from '../../core/domain/ports/IEnvFileParser.js';
 import type { IEnvFileUpdater } from '../../core/domain/ports/IEnvFileUpdater.js';
 import type { IEnvironmentVariableNameValidator } from '../../core/domain/ports/IEnvironmentVariableNameValidator.js';
@@ -18,11 +19,14 @@ import type { IMapFileParser } from '../../core/domain/ports/IMapFileParser.js';
 import type { IMapFileUpdater } from '../../core/domain/ports/IMapFileUpdater.js';
 import type { ISecretMasker } from '../../core/domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../core/domain/ports/ISecretProvider.js';
+import type { ISecretPushPlanner } from '../../core/domain/ports/ISecretPushPlanner.js';
+import type { ISecretResolutionRules } from '../../core/domain/ports/ISecretResolutionRules.js';
 import type { IVariableStore } from '../../core/domain/ports/IVariableStore.js';
 import { createAwsSecretProvider } from '../../core/infrastructure/aws/AwsSecretProviderFactory.js';
 import { createAzureSecretProvider } from '../../core/infrastructure/azure/AzureSecretProviderFactory.js';
 import { NoOpSecretMasker } from '../../core/infrastructure/github/NoOpSecretMasker.js';
 import { ConsoleLogger } from '../../core/infrastructure/logger/ConsoleLogger.js';
+import { RustChildProcessRules } from '../../core/infrastructure/rustCore/RustChildProcessRules.js';
 import { RustEnvFileParser } from '../../core/infrastructure/rustCore/RustEnvFileParser.js';
 import { RustEnvFileUpdater } from '../../core/infrastructure/rustCore/RustEnvFileUpdater.js';
 import { RustEnvironmentVariableNameValidator } from '../../core/infrastructure/rustCore/RustEnvironmentVariableNameValidator.js';
@@ -32,6 +36,8 @@ import {
   type ProviderProblem,
   selectProvider,
 } from '../../core/infrastructure/rustCore/RustProviderSelector.js';
+import { RustSecretPushPlanner } from '../../core/infrastructure/rustCore/RustSecretPushPlanner.js';
+import { RustSecretResolutionRules } from '../../core/infrastructure/rustCore/RustSecretResolutionRules.js';
 import { FileVariableStore } from '../../core/infrastructure/variableStore/FileVariableStore.js';
 import { TYPES } from '../../core/types.js';
 
@@ -93,6 +99,27 @@ export function configureInfrastructureServices(
     container
       .bind<IEnvFileUpdater>(TYPES.IEnvFileUpdater)
       .to(RustEnvFileUpdater)
+      .inSingletonScope();
+  }
+
+  if (!container.isBound(TYPES.IChildProcessRules)) {
+    container
+      .bind<IChildProcessRules>(TYPES.IChildProcessRules)
+      .to(RustChildProcessRules)
+      .inSingletonScope();
+  }
+
+  if (!container.isBound(TYPES.ISecretResolutionRules)) {
+    container
+      .bind<ISecretResolutionRules>(TYPES.ISecretResolutionRules)
+      .to(RustSecretResolutionRules)
+      .inSingletonScope();
+  }
+
+  if (!container.isBound(TYPES.ISecretPushPlanner)) {
+    container
+      .bind<ISecretPushPlanner>(TYPES.ISecretPushPlanner)
+      .to(RustSecretPushPlanner)
       .inSingletonScope();
   }
 
