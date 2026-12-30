@@ -8,6 +8,7 @@ import type { IEnvFileComparer } from '../../domain/ports/IEnvFileComparer.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { ISecretMasker } from '../../domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
+import type { ISecretResolutionRules } from '../../domain/ports/ISecretResolutionRules.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
 import {
@@ -35,11 +36,14 @@ export class CompareEnvFileValuesCommandHandler {
     @inject(TYPES.ISecretMasker) secretMasker: ISecretMasker,
     @inject(TYPES.IEnvFileComparer)
     private readonly envFileComparer: IEnvFileComparer,
+    @inject(TYPES.ISecretResolutionRules)
+    rules: ISecretResolutionRules,
   ) {
     this.secretResolver = new SecretResolver(
       secretProvider,
       logger,
       secretMasker,
+      rules,
     );
   }
 

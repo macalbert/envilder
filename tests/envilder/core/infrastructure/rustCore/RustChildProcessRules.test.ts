@@ -1,14 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { buildChildEnvironment } from '../../../../src/envilder/core/domain/ChildEnvironment';
+import { RustChildProcessRules } from '../../../../../src/envilder/core/infrastructure/rustCore/RustChildProcessRules';
 
-describe('buildChildEnvironment', () => {
+const posixSignalNumbers: Partial<Record<NodeJS.Signals, number>> = {
+  SIGKILL: 9,
+  SIGTERM: 15,
+};
+
+function signalNumber(signal: NodeJS.Signals): number {
+  return posixSignalNumbers[signal] ?? 0;
+}
+
+describe('RustChildProcessRules', () => {
+  const sut = new RustChildProcessRules();
+
   it('Should_InheritParentEnvironment_When_ChildStarts', () => {
     // Arrange
     const inherited = { HOME: '/home/dev', PATH: '/usr/bin', NODE_ENV: 'test' };
     const resolved = { DB_URL: 'fake-db-url', API_KEY: 'key-value' };
 
     // Act
-    const actual = buildChildEnvironment(inherited, resolved, 'linux');
+    const actual = sut.composeEnvironment(inherited, resolved, 'linux');
 
     // Assert
     expect(actual.env).toEqual({
@@ -27,7 +38,7 @@ describe('buildChildEnvironment', () => {
     const resolved = { API_KEY: 'from-provider' };
 
     // Act
-    const actual = buildChildEnvironment(inherited, resolved, 'linux');
+    const actual = sut.composeEnvironment(inherited, resolved, 'linux');
 
     // Assert
     expect(actual.env.API_KEY).toBe('from-provider');
@@ -41,7 +52,7 @@ describe('buildChildEnvironment', () => {
     const resolved = { PATH: 'C:\\mapped' };
 
     // Act
-    const actual = buildChildEnvironment(inherited, resolved, 'win32');
+    const actual = sut.composeEnvironment(inherited, resolved, 'win32');
 
     // Assert
     const pathEntries = Object.entries(actual.env).filter(
@@ -58,7 +69,7 @@ describe('buildChildEnvironment', () => {
     const resolved = { PATH: '/mapped' };
 
     // Act
-    const actual = buildChildEnvironment(inherited, resolved, 'linux');
+    const actual = sut.composeEnvironment(inherited, resolved, 'linux');
 
     // Assert
     expect(actual.env).toEqual({ Path: '/inherited', PATH: '/mapped' });
@@ -71,7 +82,7 @@ describe('buildChildEnvironment', () => {
     const resolved = { DB_URL: 'fake-db-url' };
 
     // Act
-    const actual = buildChildEnvironment(inherited, resolved, 'linux');
+    const actual = sut.composeEnvironment(inherited, resolved, 'linux');
 
     // Assert
     expect(Object.keys(actual.env).sort()).toEqual(['DB_URL', 'DEFINED']);
@@ -85,7 +96,7 @@ describe('buildChildEnvironment', () => {
     const resolved = { PEM_KEY: pem, SPECIAL: special };
 
     // Act
-    const actual = buildChildEnvironment({}, resolved, 'linux');
+    const actual = sut.composeEnvironment({}, resolved, 'linux');
 
     // Assert
     expect(actual.env.PEM_KEY).toBe(pem);
@@ -100,7 +111,7 @@ describe('buildChildEnvironment', () => {
     const resolvedSnapshot = { ...resolved };
 
     // Act
-    buildChildEnvironment(inherited, resolved, 'win32');
+    sut.composeEnvironment(inherited, resolved, 'win32');
 
     // Assert
     expect(inherited).toEqual(inheritedSnapshot);
@@ -125,7 +136,7 @@ describe('buildChildEnvironment', () => {
       });
 
       // Act
-      const actual = buildChildEnvironment(
+      const actual = sut.composeEnvironment(
         inherited,
         { DB_URL: 'fake-db-url' },
         platform,
@@ -141,4 +152,45 @@ describe('buildChildEnvironment', () => {
       expect(actual.overridden).toEqual([]);
     },
   );
+
+  it.each([
+    [0, 0],
+    [1, 1],
+    [3, 3],
+    [255, 255],
+  ])(
+    'Should_PropagateChildExitCode_When_ChildExitsWithCode%i',
+    (code, expected) => {
+      // Act
+      const actual = sut.exitCode({ code, signal: null }, signalNumber);
+
+      // Assert
+      expect(actual).toBe(expected);
+    },
+  );
+
+  it.each([
+    ['SIGKILL', 137],
+    ['SIGTERM', 143],
+  ] as const)(
+    'Should_ExitWith128PlusSignal_When_ChildIsKilledBy%s',
+    (signal, expected) => {
+      // Act
+      const actual = sut.exitCode({ code: null, signal }, signalNumber);
+
+      // Assert
+      expect(actual).toBe(expected);
+    },
+  );
+
+  it('Should_KeepAWindowsExitCode_When_ItExceedsSigned32Bits', () => {
+    // Act
+    const actual = sut.exitCode(
+      { code: 3_221_225_786, signal: null },
+      signalNumber,
+    );
+
+    // Assert
+    expect(actual).toBe(3_221_225_786);
+  });
 });

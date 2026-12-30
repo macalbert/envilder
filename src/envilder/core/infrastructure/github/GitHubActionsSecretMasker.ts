@@ -1,4 +1,5 @@
 import type { ISecretMasker } from '../../domain/ports/ISecretMasker.js';
+import { formatMaskCommand } from '../rustCore/RustGitHubActions.js';
 
 /**
  * Registers values with GitHub Actions log masking through `::add-mask::`
@@ -25,12 +26,9 @@ export class GitHubActionsSecretMasker implements ISecretMasker {
   }
 
   mask(value: string): void {
-    const escapedValue = value
-      .replace(/%/g, '%25')
-      .replace(/\r/g, '%0D')
-      .replace(/\n/g, '%0A');
+    const command = formatMaskCommand(value);
     const written = new Promise<void>((resolve, reject) => {
-      this.stream.write(`::add-mask::${escapedValue}\n`, (error) => {
+      this.stream.write(`${command}\n`, (error) => {
         if (error) {
           reject(error);
           return;

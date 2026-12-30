@@ -65,7 +65,7 @@ fn read_assignment_at_line_start(text: &[u16], start: usize) -> Option<Assignmen
         .or_else(|| read_assignment(text, indented))
 }
 
-fn skip_export(text: &[u16], start: usize) -> Option<usize> {
+pub(super) fn skip_export(text: &[u16], start: usize) -> Option<usize> {
     let word = "export".encode_utf16();
     let after_word = start + word.clone().count();
     if !text.get(start..after_word)?.iter().copied().eq(word) {
@@ -226,42 +226,42 @@ fn line_break_named_by(unit: u16) -> Option<u8> {
     }
 }
 
-fn skip_while(text: &[u16], start: usize, matches: impl Fn(u16) -> bool) -> usize {
+pub(super) fn skip_while(text: &[u16], start: usize, matches: impl Fn(u16) -> bool) -> usize {
     text[start..]
         .iter()
         .position(|&unit| !matches(unit))
         .map_or(text.len(), |offset| start + offset)
 }
 
-fn is(unit: u16, ascii: u8) -> bool {
+pub(super) fn is(unit: u16, ascii: u8) -> bool {
     unit == u16::from(ascii)
 }
 
-fn is_at(text: &[u16], position: usize, ascii: u8) -> bool {
+pub(super) fn is_at(text: &[u16], position: usize, ascii: u8) -> bool {
     text.get(position).is_some_and(|&unit| is(unit, ascii))
 }
 
-fn is_quote(unit: u16) -> bool {
+pub(super) fn is_quote(unit: u16) -> bool {
     QUOTES.iter().any(|&quote| is(unit, quote))
 }
 
-fn is_line_start(text: &[u16], position: usize) -> bool {
+pub(super) fn is_line_start(text: &[u16], position: usize) -> bool {
     position == 0 || is_line_terminator(text[position - 1])
 }
 
-fn is_line_terminator(unit: u16) -> bool {
+pub(super) fn is_line_terminator(unit: u16) -> bool {
     matches!(unit, 0x0a | 0x0d | 0x2028 | 0x2029)
 }
 
-fn is_whitespace(unit: u16) -> bool {
+pub(super) fn is_whitespace(unit: u16) -> bool {
     char::from_u32(unit.into()).is_some_and(is_ecmascript_whitespace)
 }
 
-fn is_blank(unit: u16) -> bool {
+pub(super) fn is_blank(unit: u16) -> bool {
     is_whitespace(unit) && !is_line_terminator(unit)
 }
 
-fn is_key_unit(unit: u16) -> bool {
+pub(super) fn is_key_unit(unit: u16) -> bool {
     u8::try_from(unit)
         .is_ok_and(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'/' | b'-'))
 }

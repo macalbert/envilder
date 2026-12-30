@@ -99,3 +99,67 @@ path = "../../tests/envilder-core/infrastructure/wasm/env_file_reading_endpoint_
 [[test]]
 name = "env_file_comparison_endpoint"
 path = "../../tests/envilder-core/infrastructure/wasm/env_file_comparison_endpoint_test.rs"
+
+[[test]]
+name = "env_file_update"
+path = "../../tests/envilder-core/domain/env_file_update_test.rs"
+
+[[test]]
+name = "env_file_update_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/env_file_update_endpoint_test.rs"
+
+[[test]]
+name = "secret_existence"
+path = "../../tests/envilder-core/domain/secret_existence_test.rs"
+
+[[test]]
+name = "child_environment"
+path = "../../tests/envilder-core/domain/child_environment_test.rs"
+
+[[test]]
+name = "exec_exit_code"
+path = "../../tests/envilder-core/domain/exec_exit_code_test.rs"
+
+[[test]]
+name = "secret_mask"
+path = "../../tests/envilder-core/domain/secret_mask_test.rs"
+
+[[test]]
+name = "secret_resolution"
+path = "../../tests/envilder-core/domain/secret_resolution_test.rs"
+
+[[test]]
+name = "secret_push"
+path = "../../tests/envilder-core/domain/secret_push_test.rs"
+
+[[test]]
+name = "github_actions"
+path = "../../tests/envilder-core/domain/github_actions_test.rs"
+
+[[test]]
+name = "validation_report"
+path = "../../tests/envilder-core/domain/validation_report_test.rs"
+
+[[test]]
+name = "secret_existence_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/secret_existence_endpoint_test.rs"
+
+[[test]]
+name = "child_process_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/child_process_endpoint_test.rs"
+
+[[test]]
+name = "secret_resolution_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/secret_resolution_endpoint_test.rs"
+
+[[test]]
+name = "secret_push_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/secret_push_endpoint_test.rs"
+
+[[test]]
+name = "github_actions_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/github_actions_endpoint_test.rs"
+
+[[test]]
+name = "validation_report_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/validation_report_endpoint_test.rs"

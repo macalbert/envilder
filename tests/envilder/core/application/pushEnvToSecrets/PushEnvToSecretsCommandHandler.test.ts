@@ -5,6 +5,7 @@ import { EnvironmentVariable } from '../../../../../src/envilder/core/domain/Env
 import type { ILogger } from '../../../../../src/envilder/core/domain/ports/ILogger';
 import type { ISecretProvider } from '../../../../../src/envilder/core/domain/ports/ISecretProvider';
 import type { IVariableStore } from '../../../../../src/envilder/core/domain/ports/IVariableStore';
+import { RustSecretPushPlanner } from '../../../../../src/envilder/core/infrastructure/rustCore/RustSecretPushPlanner';
 
 describe('PushEnvToSecretsCommandHandler', () => {
   let mockSecretProvider: ISecretProvider;
@@ -42,6 +43,7 @@ describe('PushEnvToSecretsCommandHandler', () => {
       mockSecretProvider,
       mockVariableStore,
       mockLogger,
+      new RustSecretPushPlanner(),
     );
   });
 

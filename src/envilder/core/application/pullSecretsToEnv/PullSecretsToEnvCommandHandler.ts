@@ -4,6 +4,7 @@ import { SecretsFetchError } from '../../domain/errors/DomainErrors.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { ISecretMasker } from '../../domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
+import type { ISecretResolutionRules } from '../../domain/ports/ISecretResolutionRules.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
 import { SecretResolver } from '../secretResolution/SecretResolver.js';
@@ -21,11 +22,14 @@ export class PullSecretsToEnvCommandHandler {
     @inject(TYPES.ILogger) private readonly logger: ILogger,
     @inject(TYPES.ISecretMasker)
     secretMasker: ISecretMasker,
+    @inject(TYPES.ISecretResolutionRules)
+    rules: ISecretResolutionRules,
   ) {
     this.secretResolver = new SecretResolver(
       secretProvider,
       logger,
       secretMasker,
+      rules,
     );
   }
 
@@ -92,7 +96,9 @@ export class PullSecretsToEnvCommandHandler {
     this.secretResolver.logSecretsSection(resolved, warnings);
 
     if (errors.length > 0) {
-      throw new SecretsFetchError(errors.map(SecretResolver.toFailure));
+      throw new SecretsFetchError(
+        errors.map((error) => this.secretResolver.toFailure(error)),
+      );
     }
 
     return {
