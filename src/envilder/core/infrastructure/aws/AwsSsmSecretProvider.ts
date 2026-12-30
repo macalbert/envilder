@@ -13,10 +13,10 @@ import {
   SecretOperationError,
   SsoSessionExpiredError,
 } from '../../domain/errors/DomainErrors.js';
+import { describeError } from '../../domain/errors/describeError.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
 import type { SecretExistence } from '../../domain/SecretExistence.js';
-import { describeError } from '../describeError.js';
 import { isExpiredCredentialsError } from './isExpiredCredentialsError.js';
 import { isSsoSessionExpiredError } from './isSsoSessionExpiredError.js';
 
