@@ -1,5 +1,8 @@
 pub mod env_file;
 pub mod env_file_comparison;
+mod env_file_span;
+pub mod env_file_update;
+mod env_file_value;
 pub mod environment_variable_name;
 pub mod json_document;
 pub mod map_file;

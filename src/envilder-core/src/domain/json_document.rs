@@ -155,7 +155,7 @@ fn utf16(text: &str) -> Vec<u16> {
     text.encode_utf16().collect()
 }
 
-fn array_index(key: &[u16]) -> Option<u32> {
+pub(super) fn array_index(key: &[u16]) -> Option<u32> {
     let text = String::from_utf16(key).ok()?;
     let index: u32 = text.parse().ok()?;
     (index <= MAX_ARRAY_INDEX && index.to_string() == text).then_some(index)
