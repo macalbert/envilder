@@ -94,26 +94,31 @@ test-sdk: test-sdk-dotnet test-sdk-python test-sdk-nodejs ## Test all SDKs
 # ---------------------------------------------------------------------------
 # Help
 # ---------------------------------------------------------------------------
+define HELP_TEXT
+Available targets:
+  .NET SDK
+    check-sdk-dotnet            Verify .NET formatting
+    format-sdk-dotnet           Auto-format .NET code
+    build-sdk-dotnet            Build .NET SDK
+    test-sdk-dotnet             Run .NET unit tests
+  Python SDK
+    install-sdk-python          Install Python SDK (editable + dev)
+    check-sdk-python            Verify Python formatting + types
+    format-sdk-python           Auto-format Python code
+    test-sdk-python             Run all Python tests
+  Node.js SDK
+    check-sdk-nodejs            Verify Node.js SDK formatting
+    format-sdk-nodejs           Auto-format Node.js SDK code
+    build-sdk-nodejs            Build Node.js SDK
+    test-sdk-nodejs             Run Node.js SDK unit tests
+  All SDKs
+    check-sdk                   Verify all SDKs
+    format-sdk                  Format all SDKs
+    build-sdk                   Build all SDKs
+    test-sdk                    Test all SDKs
+endef
+
 .PHONY: help
 help: ## Show this help
-	@echo Available targets:
-	@echo   .NET SDK
-	@echo     check-sdk-dotnet            Verify .NET formatting
-	@echo     format-sdk-dotnet           Auto-format .NET code
-	@echo     build-sdk-dotnet            Build .NET SDK
-	@echo     test-sdk-dotnet             Run .NET unit tests
-	@echo   Python SDK
-	@echo     install-sdk-python          Install Python SDK (editable + dev)
-	@echo     check-sdk-python            Verify Python formatting + types
-	@echo     format-sdk-python           Auto-format Python code
-	@echo     test-sdk-python             Run all Python tests
-	@echo   Node.js SDK
-	@echo     check-sdk-nodejs            Verify Node.js SDK formatting
-	@echo     format-sdk-nodejs           Auto-format Node.js SDK code
-	@echo     build-sdk-nodejs            Build Node.js SDK
-	@echo     test-sdk-nodejs             Run Node.js SDK unit tests
-	@echo   All SDKs
-	@echo     check-sdk                   Verify all SDKs
-	@echo     format-sdk                  Format all SDKs
-	@echo     build-sdk                   Build all SDKs
-	@echo     test-sdk                    Test all SDKs
+	$(info $(HELP_TEXT))
+	@cd .
