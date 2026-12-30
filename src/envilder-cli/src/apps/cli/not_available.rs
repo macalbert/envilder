@@ -3,22 +3,24 @@
 use super::output::Output;
 
 pub enum Unavailable {
-    PullAndPush,
     Exec,
-    RemoteValidation,
-    EnvFileComparison,
+    Azure,
 }
 
 impl Unavailable {
+    pub fn message(&self) -> &'static str {
+        match self {
+            Self::Exec => "exec is not available in this build yet.",
+            Self::Azure => "the azure provider is not available in this build yet.",
+        }
+    }
+
     pub fn report(self, output: &mut Output) -> u8 {
-        let (feature, exit_code) = match self {
-            Self::PullAndPush => ("pulling and pushing secrets is", 1),
-            Self::Exec => ("exec is", 125),
-            Self::RemoteValidation => ("validate without --offline is", 1),
-            Self::EnvFileComparison => ("validate --envfile is", 1),
+        let exit_code = match self {
+            Self::Exec => 125,
+            Self::Azure => 1,
         };
-        let message = format!("error: {feature} not available in this build yet.");
-        let message = output.palette.red(&message);
+        let message = output.palette.red(&format!("error: {}", self.message()));
         output.error_line(&message);
         exit_code
     }

@@ -62,22 +62,6 @@ fn Should_NotEchoTheValue_When_AnOptionIsMistyped() {
 }
 
 #[test]
-fn Should_ExitWithOne_When_PullingIsNotAvailable() {
-    // Arrange
-    let sut = CliRun::with_map_file("{}");
-
-    // Act
-    let actual = sut.run(&[]);
-
-    // Assert
-    assert_eq!(actual.exit_code, 1);
-    assert_eq!(
-        actual.stderr,
-        "error: pulling and pushing secrets is not available in this build yet.\n"
-    );
-}
-
-#[test]
 fn Should_ExitWith125_When_ExecIsNotAvailable() {
     // Arrange
     let sut = CliRun::with_map_file("{}");
@@ -94,33 +78,19 @@ fn Should_ExitWith125_When_ExecIsNotAvailable() {
 }
 
 #[test]
-fn Should_ExitWithOne_When_RemoteValidationIsNotAvailable() {
+fn Should_ExitWithOne_When_TheAzureProviderIsNotAvailable() {
     // Arrange
-    let sut = CliRun::with_map_file("{}");
-
-    // Act
-    let actual = sut.run(&["validate"]);
-
-    // Assert
-    assert_eq!(actual.exit_code, 1);
-    assert_eq!(
-        actual.stderr,
-        "error: validate without --offline is not available in this build yet.\n"
+    let sut = CliRun::with_map_file(
+        r#"{"$config":{"provider":"azure","vaultUrl":"https://fake.vault.azure.net"}}"#,
     );
-}
-
-#[test]
-fn Should_ExitWithOne_When_EnvFileComparisonIsNotAvailable() {
-    // Arrange
-    let sut = CliRun::with_map_file("{}");
 
     // Act
-    let actual = sut.run(&["validate", "--offline", "--envfile=.env"]);
+    let actual = sut.run(&[]);
 
     // Assert
     assert_eq!(actual.exit_code, 1);
     assert_eq!(
         actual.stderr,
-        "error: validate --envfile is not available in this build yet.\n"
+        "error: the azure provider is not available in this build yet.\n"
     );
 }

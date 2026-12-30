@@ -6,12 +6,12 @@ mod in_memory_cli;
 use envilder_cli::application::validate_map_file::validate_map_file_command::ValidateMapFileCommand;
 use envilder_cli::application::validate_map_file::validate_map_file_command_handler::ValidateMapFileCommandHandler;
 use envilder_cli::domain::cli_error::CliError;
-use in_memory_cli::InMemoryMapFiles;
+use in_memory_cli::InMemoryFiles;
 
 #[test]
 fn Should_FailToRead_When_TheMapFileDoesNotExist() {
     // Arrange
-    let map_files = InMemoryMapFiles::default();
+    let map_files = InMemoryFiles::default();
     let sut = ValidateMapFileCommandHandler::new(&map_files);
     let command = ValidateMapFileCommand {
         map_path: "absent.json".to_owned(),

@@ -1,29 +1,143 @@
-use super::command_line::parser::Invocation;
-use super::error_presenter::present_error;
-use super::not_available::Unavailable;
-use super::output::Output;
-use crate::domain::cli_error::CliError;
+use envilder_core::domain::environment_variable_name::is_ecmascript_whitespace;
+use envilder_core::domain::map_file_target::resolve_map_file_target;
 
-pub fn run(output: &mut Output, mut invocation: Invocation) -> u8 {
+use super::command_line::parser::{Invocation, Options};
+use super::error_presenter::present_error;
+use super::identity_banner::identity_banner;
+use super::output::Output;
+use super::provider_setup::{Configuration, Stop, create_provider};
+use super::run::Host;
+use super::{pull, push, push_single};
+use crate::application::map_file::read_map_file::read_map_file_config;
+use crate::application::push_single::push_single_command_handler::PushSingleCommand;
+use crate::domain::cli_error::CliError;
+use crate::domain::map_file_path::{DEFAULT_MAP_FILE, resolve_map_file_path};
+
+const DEFAULT_ENV_FILE: &str = ".env";
+
+struct SingleSecret<'a> {
+    key: &'a str,
+    value: &'a str,
+    secret_path: &'a str,
+}
+
+pub fn run(host: &Host, output: &mut Output, mut invocation: Invocation) -> u8 {
     if invocation.root.is_set("--ssm-path") {
         warn_about_deprecated_ssm_path(output);
         invocation.root.alias("--ssm-path", "--secret-path");
     }
-    let single_secret = ["--key", "--value", "--secret-path"].map(|it| invocation.root.value(it));
-    let is_started = single_secret.iter().any(Option::is_some);
-    let is_complete = single_secret
-        .iter()
-        .all(|it| it.is_some_and(|value| !value.is_empty()));
-    if is_started && !is_complete {
-        return present_error(
-            output,
-            &CliError::InvalidArgument(
-                "Single-secret push requires non-empty --key, --value, and --secret-path."
-                    .to_owned(),
-            ),
-        );
+    match dispatch(host, output, &invocation.root) {
+        Ok(()) => 0,
+        Err(Stop::Error(error)) => present_error(output, &error),
+        Err(Stop::Unavailable(unavailable)) => unavailable.report(output),
     }
-    Unavailable::PullAndPush.report(output)
+}
+
+fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), Stop> {
+    let single = single_secret(options)?;
+    let map_file = match &single {
+        Some(_) => single_secret_map_file(host, options)?,
+        None => Some(resolve_map_file(host, options.value("--map"))?),
+    };
+    let env_file = resolve_env_file(options.value("--envfile"))?;
+
+    // A single-secret push may name a map file that does not exist yet.
+    let existing = map_file
+        .as_deref()
+        .filter(|path| single.is_none() || host.files.exists(path));
+    let file_config = existing
+        .map(|path| read_map_file_config(host.files, path))
+        .transpose()?;
+    let configuration = Configuration::merge(file_config.as_ref(), options);
+    let target = match (&single, &map_file) {
+        (Some(_), Some(_)) => Some(target_of(&configuration)?),
+        _ => None,
+    };
+    let provider = create_provider(output, host.providers, &configuration)?;
+
+    if single.is_some() {
+        let name = configuration.target_provider()?;
+        let source = existing.map_or_else(
+            || "configuration".to_owned(),
+            |path| format!("configuration from {path}"),
+        );
+        output.line(&format!("Using {source}: provider={name}"));
+    }
+    let profile = configuration.profile();
+    let banner = identity_banner(output, provider.as_ref(), profile.as_deref());
+    output.line(&banner);
+
+    if let Some(single) = single {
+        let target = match target {
+            Some(target) => target,
+            None => target_of(&configuration)?,
+        };
+        let command = PushSingleCommand {
+            key: single.key.to_owned(),
+            value: single.value.to_owned(),
+            secret_path: single.secret_path.to_owned(),
+            map_file,
+            target,
+        };
+        return push_single::run(output, host.files, provider.as_ref(), &command);
+    }
+    let map_file = map_file.unwrap_or_else(|| DEFAULT_MAP_FILE.to_owned());
+    if options.is_set("--push") {
+        return push::run(output, host.files, provider.as_ref(), &map_file, &env_file);
+    }
+    pull::run(output, host.files, provider.as_ref(), &map_file, &env_file)
+}
+
+fn target_of(
+    configuration: &Configuration,
+) -> Result<envilder_core::domain::map_file_target::MapFileTarget, CliError> {
+    resolve_map_file_target(configuration.value()).map_err(CliError::InvalidArgument)
+}
+
+fn single_secret(options: &Options) -> Result<Option<SingleSecret<'_>>, CliError> {
+    let given = ["--key", "--value", "--secret-path"].map(|it| options.value(it));
+    if given.iter().all(Option::is_none) {
+        return Ok(None);
+    }
+    let [Some(key), Some(value), Some(secret_path)] =
+        given.map(|it| it.filter(|text| !text.is_empty()))
+    else {
+        return Err(CliError::InvalidArgument(
+            "Single-secret push requires non-empty --key, --value, and --secret-path.".to_owned(),
+        ));
+    };
+    Ok(Some(SingleSecret {
+        key,
+        value,
+        secret_path,
+    }))
+}
+
+fn resolve_map_file(host: &Host, given: Option<&str>) -> Result<String, CliError> {
+    resolve_map_file_path(given, |path| host.files.exists(path))
+}
+
+fn single_secret_map_file(host: &Host, options: &Options) -> Result<Option<String>, CliError> {
+    if options.is_set("--no-map-update") {
+        return Ok(None);
+    }
+    let Some(given) = options.value("--map") else {
+        return Ok(Some(DEFAULT_MAP_FILE.to_owned()));
+    };
+    resolve_map_file(host, Some(given)).map(Some)
+}
+
+pub fn resolve_env_file(given: Option<&str>) -> Result<String, CliError> {
+    let Some(given) = given else {
+        return Ok(DEFAULT_ENV_FILE.to_owned());
+    };
+    let trimmed = given.trim_matches(is_ecmascript_whitespace);
+    if trimmed.is_empty() {
+        return Err(CliError::InvalidArgument(
+            "Invalid --envfile value: path must not be empty.".to_owned(),
+        ));
+    }
+    Ok(trimmed.to_owned())
 }
 
 fn warn_about_deprecated_ssm_path(output: &mut Output) {

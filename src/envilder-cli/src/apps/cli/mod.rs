@@ -1,8 +1,13 @@
 pub mod command_line;
 mod error_presenter;
 mod exec;
+mod identity_banner;
 mod not_available;
 mod output;
+mod provider_setup;
+mod pull;
+mod push;
+mod push_single;
 mod root;
 pub mod run;
 pub mod style;
