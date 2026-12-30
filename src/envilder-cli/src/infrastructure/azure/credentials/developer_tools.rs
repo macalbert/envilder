@@ -43,15 +43,17 @@ const AZURE_DEVELOPER_CLI: Messages = Messages {
 
 impl Messages {
     fn explain(&self, error: &azure_core::Error) -> LinkFailure {
-        let detail = failure_detail(error);
-        let message = if detail.contains("on PATH") {
-            self.not_found.to_owned()
-        } else if detail.contains(self.login_command) {
-            self.not_signed_in.to_owned()
-        } else {
-            detail
-        };
-        LinkFailure::Unavailable(message)
+        LinkFailure::Unavailable(self.message_of(failure_detail(error)))
+    }
+
+    fn message_of(&self, detail: String) -> String {
+        if detail.contains("on PATH") {
+            return self.not_found.to_owned();
+        }
+        if detail.contains(self.login_command) {
+            return self.not_signed_in.to_owned();
+        }
+        detail
     }
 }
 

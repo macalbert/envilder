@@ -124,11 +124,10 @@ impl FakeVault {
             })
             .collect();
         let next = skip + self.page_size;
-        let link = if next < secrets.len() {
-            format!(r#","nextLink":"{VAULT_URL}/secrets?api-version=7.6&skip={next}""#)
-        } else {
-            String::new()
-        };
+        let link = Some(next)
+            .filter(|it| *it < secrets.len())
+            .map(|it| format!(r#","nextLink":"{VAULT_URL}/secrets?api-version=7.6&skip={it}""#))
+            .unwrap_or_default();
         format!(r#"{{"value":[{}]{link}}}"#, items.join(","))
     }
 }
@@ -142,12 +141,10 @@ impl HttpClient for FakeVault {
     async fn execute_request(&self, request: &Request) -> azure_core::Result<AsyncRawResponse> {
         let mut headers = Headers::new();
         let authorized = request.headers().get_optional_str(&AUTHORIZATION).is_some();
-        let (status, body) = if authorized {
-            self.answer(request)
-        } else {
+        let (status, body) = authorized.then(|| self.answer(request)).unwrap_or_else(|| {
             headers.insert(WWW_AUTHENTICATE, CHALLENGE);
             (401, String::new())
-        };
+        });
         Ok(AsyncRawResponse::from_bytes(
             StatusCode::from(status),
             headers,
