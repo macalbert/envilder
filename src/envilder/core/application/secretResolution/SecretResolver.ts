@@ -5,11 +5,11 @@ import {
   type SecretFetchFailure,
   SsoSessionExpiredError,
 } from '../../domain/errors/DomainErrors.js';
+import { describeError } from '../../domain/errors/describeError.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { ISecretMasker } from '../../domain/ports/ISecretMasker.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
 import type { ISecretResolutionRules } from '../../domain/ports/ISecretResolutionRules.js';
-import { describeError } from '../../infrastructure/describeError.js';
 
 export type ResolvedSecret = {
   status: 'resolved';
