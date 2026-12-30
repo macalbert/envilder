@@ -72,7 +72,6 @@ function assemblePlatform(root, binaries, out, platform) {
   return directory;
 }
 
-/** Lists every platform even when only some are assembled: same manifest. */
 function assembleLauncher(root, out) {
   const directory = path.join(out, 'envilder');
   mkdirSync(path.join(directory, 'bin'), { recursive: true });

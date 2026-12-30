@@ -22,7 +22,6 @@ pub fn lossy_text(document: &JsonValue, field: &str) -> Option<String> {
     text(document, field).map(String::from_utf16_lossy)
 }
 
-/// An absent field is allowed; one of another type is not.
 pub fn optional_text(document: &JsonValue, field: &str) -> Option<Option<Vec<u16>>> {
     if document.get(field).is_none() {
         return Some(None);

@@ -1,5 +1,4 @@
-//! The exit codes of exec mode follow GNU `env` and `docker run`, so a caller
-//! can tell an Envilder failure apart from the exit code of the child.
+//! The exit codes follow GNU `env` and `docker run`.
 
 pub const ENVILDER_FAILURE: i64 = 125;
 pub const COMMAND_NOT_EXECUTABLE: i64 = 126;
@@ -8,7 +7,6 @@ pub const COMMAND_NOT_FOUND: i64 = 127;
 const SIGNAL_EXIT_BASE: i64 = 128;
 const UNKNOWN_CHILD_FAILURE: i64 = 1;
 
-/// How the child process ended.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ChildExit {
     Code(i64),

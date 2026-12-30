@@ -19,7 +19,6 @@ export type MapFileUpdateDecision =
 
 export interface IMapFileUpdater {
   resolveTarget(config: MapFileConfig): MapFileTarget;
-  /** `existingContent` is `null` when the map file does not exist yet. */
   decideUpdate(
     existingContent: string | null,
     key: string,

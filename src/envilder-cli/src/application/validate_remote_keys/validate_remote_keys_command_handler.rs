@@ -6,7 +6,6 @@ use crate::domain::cli_error::CliError;
 use crate::domain::ports::secret_provider::{ProviderError, SecretExistence, SecretProvider};
 use crate::domain::utf16::units;
 
-/// Whether the secret of every mapping exists, without reading any value.
 pub fn validate_remote_keys(
     provider: &dyn SecretProvider,
     mappings: Vec<Mapping>,

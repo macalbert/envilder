@@ -5,7 +5,6 @@ use crate::domain::cli_error::CliError;
 use crate::domain::javascript_object::as_javascript_object;
 use crate::domain::ports::file_store::FileStore;
 
-/// A variable of the map file and the secret path it points to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Mapping {
     pub variable: String,

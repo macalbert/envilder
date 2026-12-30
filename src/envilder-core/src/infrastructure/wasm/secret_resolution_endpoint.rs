@@ -3,7 +3,6 @@ use super::json_endpoint::respond_with_document;
 use crate::domain::json_document::JsonValue;
 use crate::domain::secret_resolution::{UnresolvedReason, describe_unresolved_secret};
 
-/// Read as a document: a path may hold half a surrogate pair.
 pub fn respond(request: &[u8]) -> Vec<u8> {
     respond_with_document(request, |document| {
         let reason = match lossy_text(document, "reason")?.as_str() {

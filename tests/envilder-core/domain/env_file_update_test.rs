@@ -280,7 +280,6 @@ const MANAGED_KEYS: [&str; 4] = ["A", "B", "Database/Password", "DB.URL"];
 
 struct Sample {
     existing: String,
-    /// Text that must appear in the result in this order, byte for byte.
     untouched: Vec<String>,
     pairs: Vec<(&'static str, &'static str)>,
 }

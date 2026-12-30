@@ -6,7 +6,6 @@ export const HOST_PLATFORM = `${process.platform}-${process.arch}`;
 export const BINARY_NAME =
   process.platform === 'win32' ? 'envilder.exe' : 'envilder';
 
-/** Assembles all the packages, with a placeholder for the other platforms. */
 export function assembleWithHostBinary(
   workspace: string,
   hostBinary: string,

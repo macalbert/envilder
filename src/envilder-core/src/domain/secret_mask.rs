@@ -1,5 +1,3 @@
-//! How secrets look in messages. Lengths are UTF-16 units, as in JavaScript.
-
 const SHOWN_TAIL: usize = 3;
 const PATH_LENGTH_TO_HIDE: usize = 3;
 const VALUE_LENGTH_TO_HIDE: usize = 10;

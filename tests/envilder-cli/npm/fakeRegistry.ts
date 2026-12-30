@@ -11,7 +11,6 @@ export type PackedPackage = {
 
 type Registry = { readonly url: string; readonly close: () => void };
 
-/** Serves the packed packages as the npm registry would, on this machine. */
 export async function startFakeRegistry(
   packages: readonly PackedPackage[],
 ): Promise<Registry> {

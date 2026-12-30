@@ -1,6 +1,3 @@
-//! Envilder stays as the parent of the command, as the Node.js CLI does, so it
-//! never replaces itself with `execvp`.
-
 use std::io::{self, IsTerminal};
 use std::os::unix::process::ExitStatusExt;
 use std::process::Command;
@@ -13,7 +10,6 @@ use tokio::signal::unix::{Signal as Listener, SignalKind, signal};
 use super::not_created;
 use crate::domain::ports::process_runner::{ProcessError, ProcessRequest};
 
-/// Which interrupts reach the child through Envilder.
 #[derive(Clone, Copy)]
 enum Interrupt {
     /// The terminal already sends it to the whole process group.
@@ -31,16 +27,13 @@ impl Interrupt {
 }
 
 pub async fn supervise(request: &ProcessRequest<'_>) -> Result<ChildExit, ProcessError> {
-    // Listening before the start leaves no moment where a signal ends Envilder
-    // and leaves the child behind.
+    // Listening before the start leaves no moment where a signal orphans the child.
     let terminate = listen(SignalKind::terminate())?;
     let hang_up = listen(SignalKind::hangup())?;
     let interrupt = listen(SignalKind::interrupt())?;
     let interrupts = Interrupt::of_standard_input();
 
-    // The environment is changed, never cleared: a cleared one makes the
-    // standard library use `execvp`, which hands a file it cannot run to
-    // `/bin/sh`.
+    // Never cleared: the standard library would then hand a file it cannot run to `/bin/sh`.
     let mut command = Command::new(request.program);
     command.args(request.arguments);
     for name in request.removed {

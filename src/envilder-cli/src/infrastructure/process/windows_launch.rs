@@ -1,6 +1,4 @@
-//! How a command starts on Windows, as cross-spawn decides it for the Node.js
-//! CLI. It only reads what it is given, so it behaves the same on every
-//! platform.
+//! Follows cross-spawn, which the Node.js CLI uses.
 
 use std::path::Path;
 
@@ -9,12 +7,10 @@ const META_CHARACTERS: &str = "()][!^\"`<>&|;, *?";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Launch {
-    /// A program or a batch file, which the standard library escapes.
     Program {
         path: String,
         arguments: Vec<String>,
     },
-    /// Everything else goes through `cmd.exe`, already escaped for it.
     Shell {
         command_line: String,
         is_resolved: bool,
@@ -30,7 +26,6 @@ pub struct Search<'a> {
     pub path_extensions: &'a str,
     pub current_directory: &'a str,
     pub is_file: &'a dyn Fn(&Path) -> bool,
-    /// The first bytes of a file, to read its shebang.
     pub read_start: &'a dyn Fn(&Path) -> Option<Vec<u8>>,
 }
 
@@ -119,7 +114,6 @@ impl Search<'_> {
         normalize(&join(self.current_directory, path))
     }
 
-    /// The script and the interpreter its first line asks for.
     fn shebang_of(&self, file: String) -> Option<(String, String)> {
         let mut start = (self.read_start)(Path::new(&file))?;
         start.truncate(SHEBANG_BYTES_LIMIT);
@@ -160,7 +154,6 @@ fn join(folder: &str, name: &str) -> String {
     format!(r"{folder}\{name}")
 }
 
-/// As `path.win32.normalize` of Node.js.
 fn normalize(path: &str) -> String {
     let path = path.replace('/', r"\");
     let root_length = match path.as_bytes() {
@@ -229,8 +222,7 @@ fn shell_command_line(
     Ok(words.join(" "))
 }
 
-/// Quotes for programs that follow the rules of the Microsoft C runtime, where
-/// backslashes are special only before a quote.
+/// The Microsoft C runtime reads backslashes as special only before a quote.
 fn quote(argument: &str, escaped_quote: &str) -> String {
     let mut quoted = String::from('"');
     let mut backslashes = 0;

@@ -1,8 +1,5 @@
-//! What the GitHub Actions runner reads from the output of a step.
-
 use super::environment_variable_name::is_ecmascript_whitespace;
 
-/// The workflow command that hides a value in the logs from then on.
 pub fn mask_command(value: &str) -> String {
     let escaped = value
         .replace('%', "%25")
@@ -11,7 +8,6 @@ pub fn mask_command(value: &str) -> String {
     format!("::add-mask::{escaped}")
 }
 
-/// One line the runner cannot read as a workflow command.
 pub fn inert_log_line(message: &str) -> String {
     let line = message
         .replace('\r', "\\r")

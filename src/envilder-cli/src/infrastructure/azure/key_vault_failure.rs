@@ -11,7 +11,6 @@ pub fn is_not_found(error: &Error) -> bool {
     error.http_status() == Some(StatusCode::NotFound)
 }
 
-/// The message Key Vault or the credential gave.
 pub fn reason(error: &Error) -> String {
     let ErrorKind::HttpResponse {
         status,
@@ -61,7 +60,6 @@ fn service_message(body: &str) -> Option<String> {
     Some(message.to_owned()).filter(|it| !it.is_empty())
 }
 
-/// The SDK wraps what went wrong: the innermost error is the one that says it.
 fn root_cause(error: &Error) -> String {
     let Some(mut cause) = error.source() else {
         return error.to_string();

@@ -1,5 +1,4 @@
-//! The tenant the vault asks for, which `@azure/keyvault-secrets` hands to the
-//! developer credentials and the Rust client does not.
+//! The Rust client does not hand the tenant the vault asks for to the developer credentials.
 
 use std::sync::{Arc, Mutex};
 

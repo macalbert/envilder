@@ -1,5 +1,3 @@
-//! The credential chain of `DefaultAzureCredential` in `@azure/identity`.
-
 pub mod chain;
 pub mod challenge_tenant;
 mod client_certificate;

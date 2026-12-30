@@ -13,7 +13,6 @@ mod platform;
 
 const NOT_CREATED: &str = "the process could not be created";
 
-/// Starts a child process without a shell, sharing the standard streams.
 pub struct SystemProcessRunner;
 
 impl ProcessRunner for SystemProcessRunner {

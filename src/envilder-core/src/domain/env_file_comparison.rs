@@ -9,9 +9,6 @@ pub struct EnvFileDuplicate {
     pub count: usize,
 }
 
-/// How the keys of an env file line up with the variables a map file declares.
-/// Missing and duplicated keys fail; undeclared ones only warn. `KEY=` counts
-/// as present, keys are case sensitive and no value is kept.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EnvFileKeyComparison {
     pub present: Vec<String>,
@@ -37,7 +34,6 @@ impl EnvValueStatus {
     }
 }
 
-/// What reading a variable from the provider gave.
 #[derive(Debug, Clone, PartialEq)]
 pub enum RemoteReading {
     Read(Vec<u16>),
@@ -45,7 +41,6 @@ pub enum RemoteReading {
     Failed(Vec<u16>),
 }
 
-/// The outcome for one variable. It never carries either value.
 #[derive(Debug, Clone, PartialEq)]
 pub struct EnvValueComparison {
     pub status: EnvValueStatus,
@@ -127,7 +122,6 @@ fn unreadable(reason: Vec<u16>) -> EnvValueComparison {
     }
 }
 
-/// What makes the env file fail; empty when only warnings remain.
 pub fn summarize_env_file_failures(
     missing: usize,
     duplicated: usize,
@@ -139,7 +133,6 @@ pub fn summarize_env_file_failures(
     ])
 }
 
-/// The values that fail; empty when every compared value matches.
 pub fn summarize_value_failures(statuses: &[EnvValueStatus]) -> String {
     let count = |wanted| statuses.iter().filter(|&&status| status == wanted).count();
     let differs = count(EnvValueStatus::Differs);

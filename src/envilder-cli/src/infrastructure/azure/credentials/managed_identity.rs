@@ -15,7 +15,6 @@ use super::selection::Probe;
 const METADATA_SERVICE: (Ipv4Addr, u16) = (Ipv4Addr::new(169, 254, 169, 254), 80);
 const PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 
-/// `ManagedIdentityCredential` of App Service or of the metadata service.
 #[derive(Debug)]
 pub struct ManagedIdentityLink {
     credential: Result<Arc<dyn TokenCredential>, String>,

@@ -1,7 +1,3 @@
-/**
- * Runs shell scripts for a Rust crate of this repository in the official Rust
- * image, so nobody needs a local toolchain.
- */
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,8 +7,7 @@ const RUST_IMAGE = {
   name: 'rust:1.101.0-slim@sha256:80ef3a39857119e38e07dec5b547e64e0834a0454a94786fd3b4addf82d18f97',
   toolchainVolume: 'envilder-core-rustup',
 };
-// Its libc is musl, so what it builds is static and runs on every Linux. A
-// toolchain volume of its own: the other one holds the glibc toolchain.
+// Its libc is musl, so what it builds is static and runs on every Linux.
 export const RUST_MUSL_IMAGE = {
   name: 'rust:1.101.0-alpine@sha256:8d4d01b8a90fa378730b35ca7a07c6dae02c95a3b4ca5e4905807206f26ae997',
   toolchainVolume: 'envilder-core-rustup-musl',

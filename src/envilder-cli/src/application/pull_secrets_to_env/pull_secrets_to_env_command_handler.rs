@@ -29,8 +29,6 @@ pub struct PullSummary {
     pub total: usize,
 }
 
-/// Writes the secrets of the map file into the env file. A secret that could
-/// not be fetched stops the run before anything is written.
 pub fn pull_secrets_to_env(
     files: &dyn FileStore,
     provider: &dyn SecretProvider,
@@ -84,7 +82,6 @@ fn read_current_variables(
         .collect())
 }
 
-/// The variables of the file with the resolved secrets assigned over them.
 fn merge(current: Vec<EnvFileEntry>, resolved: &[(&str, &str)]) -> Vec<EnvFileEntry> {
     let mut latest: HashMap<String, usize> = HashMap::new();
     let mut entries: Vec<(Vec<u16>, JsonValue)> = Vec::new();

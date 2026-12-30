@@ -205,8 +205,7 @@ fn Should_SendTheClientSecret_When_TheEnvironmentHoldsOne() {
     assert!(endpoint.last_body().contains("client_secret=fake-secret"));
 }
 
-/// A throwaway key generated for the test, with a certificate block that only
-/// has to be some bytes to take a thumbprint of.
+/// A throwaway key generated for the test.
 fn write_certificate() -> (std::path::PathBuf, Vec<u8>) {
     let key = PrivateDecryptingKey::generate(KeySize::Rsa2048).expect("a key");
     let der = AsDer::as_der(&key).expect("PKCS#8");

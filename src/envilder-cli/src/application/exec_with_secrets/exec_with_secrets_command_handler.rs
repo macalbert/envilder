@@ -23,16 +23,12 @@ pub struct ExecCommand<'a> {
 }
 
 pub enum ExecEvent<'a> {
-    /// A value to hide from the logs from now on.
     Mask(&'a str),
     Warning(&'a str),
     Summary(&'a str),
-    /// What did resolve, shown when the run stops.
     ResolvedBeforeFailing(&'a [SecretOutcome]),
 }
 
-/// Every secret of the map file, or none: the command never starts with part of
-/// them.
 pub fn resolve_required_secrets(
     files: &dyn FileStore,
     provider: &dyn SecretProvider,
@@ -98,7 +94,6 @@ fn failure_of(outcome: SecretOutcome) -> Option<FetchFailure> {
     }
 }
 
-/// Runs the command once and returns the code Envilder exits with.
 pub fn run_with_secrets(
     processes: &dyn ProcessRunner,
     command: &ExecCommand,

@@ -8,7 +8,6 @@ use azure_identity::{WorkloadIdentityCredential, WorkloadIdentityCredentialOptio
 use super::chain::{Link, LinkFailure};
 use super::failure_detail::failure_detail;
 
-/// `WorkloadIdentityCredential`: a federated token file, as on Kubernetes.
 #[derive(Debug)]
 pub struct WorkloadIdentityLink(Option<Arc<dyn TokenCredential>>);
 
