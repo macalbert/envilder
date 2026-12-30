@@ -220,6 +220,40 @@ describe('Envilder (E2E)', () => {
     expect(existsSync(protoEnvPath)).toBe(false);
   });
 
+  it('Should_AcceptMapFile_When_ValidatingAValidMapOffline', async () => {
+    // Arrange
+    const params = ['validate', '--offline', '--map', mapFileWithConfigPath];
+
+    // Act
+    const actual = await runCommand(envilder, params);
+
+    // Assert
+    expect(actual.code).toBe(0);
+    expect(actual.output).toContain('Map file valid');
+  });
+
+  it('Should_ReportEveryProblem_When_ValidatingAnInvalidMapOffline', async () => {
+    // Arrange
+    const invalidMapPath = join(tempDir, `envilder-invalid-${runId}.json`);
+    await writeFile(
+      invalidMapPath,
+      JSON.stringify({ $config: { provider: 'azure' }, TOKEN_SECRET: 1 }),
+    );
+    const params = ['validate', '--offline', '--map', invalidMapPath];
+
+    // Act
+    const actual = await runCommand(envilder, params);
+
+    // Assert
+    expect(actual.code).toBe(1);
+    expect(actual.output).toContain(
+      'TOKEN_SECRET must map to a string secret path, not a number.',
+    );
+    expect(actual.output).toContain(
+      'vaultUrl is required when using Azure provider.',
+    );
+  });
+
   it('Should_ShowErrorMessage_When_NoMapFlagAndEnvilderJsonAbsent', async () => {
     // Arrange
     const emptyDir = await mkdtemp(
