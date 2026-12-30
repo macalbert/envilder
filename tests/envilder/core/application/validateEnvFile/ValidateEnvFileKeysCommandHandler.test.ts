@@ -2,14 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ValidateEnvFileKeysCommand } from '../../../../../src/envilder/core/application/validateEnvFile/ValidateEnvFileKeysCommand';
 import { ValidateEnvFileKeysCommandHandler } from '../../../../../src/envilder/core/application/validateEnvFile/ValidateEnvFileKeysCommandHandler';
 import { EnvironmentFileError } from '../../../../../src/envilder/core/domain/errors/DomainErrors';
+import type { IEnvFileComparer } from '../../../../../src/envilder/core/domain/ports/IEnvFileComparer';
 import type { IVariableStore } from '../../../../../src/envilder/core/domain/ports/IVariableStore';
-import { RustEnvFileComparer } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileComparer';
 
 const MAP_PATH = 'envilder.json';
 const ENV_PATH = '.env';
 
 describe('ValidateEnvFileKeysCommandHandler', () => {
   let variableStore: IVariableStore;
+  let envFileComparer: IEnvFileComparer;
   let sut: ValidateEnvFileKeysCommandHandler;
 
   beforeEach(() => {
@@ -23,23 +24,50 @@ describe('ValidateEnvFileKeysCommandHandler', () => {
       writeMapFileContent: vi.fn(),
       restoreMapFile: vi.fn(),
     };
-    sut = new ValidateEnvFileKeysCommandHandler(
-      variableStore,
-      new RustEnvFileComparer(),
-    );
+    envFileComparer = {
+      compareKeys: vi.fn(),
+      compareValues: vi.fn(),
+      summarizeKeyFailures: vi.fn(),
+      summarizeValueFailures: vi.fn(),
+    };
+    sut = new ValidateEnvFileKeysCommandHandler(variableStore, envFileComparer);
   });
 
-  it('Should_CompareDeclaredVariablesWithEnvFileKeys_When_BothFilesExist', async () => {
+  it('Should_CompareDeclaredVariablesWithEnvFileEntries_When_BothFilesExist', async () => {
     // Arrange
+    const entries = [
+      { key: 'DB_URL', value: 'local' },
+      { key: 'DEBUG', value: 'true' },
+    ];
     vi.mocked(variableStore.getMapping).mockResolvedValue({
       DB_URL: '/app/db-url',
       API_KEY: '/app/api-key',
     });
-    vi.mocked(variableStore.readEnvironmentEntries).mockResolvedValue([
-      { key: 'DB_URL', value: 'local' },
-      { key: 'DEBUG', value: 'true' },
-      { key: 'DEBUG', value: 'false' },
-    ]);
+    vi.mocked(variableStore.readEnvironmentEntries).mockResolvedValue(entries);
+
+    // Act
+    await sut.handle(ValidateEnvFileKeysCommand.create(MAP_PATH, ENV_PATH));
+
+    // Assert
+    expect(envFileComparer.compareKeys).toHaveBeenCalledWith(
+      ['DB_URL', 'API_KEY'],
+      entries,
+    );
+  });
+
+  it('Should_ReturnTheComparison_When_KeysAreCompared', async () => {
+    // Arrange
+    const comparison = {
+      present: ['DB_URL'],
+      missing: ['API_KEY'],
+      undeclared: ['DEBUG'],
+      duplicates: [{ key: 'DEBUG', count: 2 }],
+    };
+    vi.mocked(variableStore.getMapping).mockResolvedValue({
+      DB_URL: '/app/db-url',
+    });
+    vi.mocked(variableStore.readEnvironmentEntries).mockResolvedValue([]);
+    vi.mocked(envFileComparer.compareKeys).mockReturnValue(comparison);
 
     // Act
     const actual = await sut.handle(
@@ -47,12 +75,7 @@ describe('ValidateEnvFileKeysCommandHandler', () => {
     );
 
     // Assert
-    expect(actual).toEqual({
-      present: ['DB_URL'],
-      missing: ['API_KEY'],
-      undeclared: ['DEBUG'],
-      duplicates: [{ key: 'DEBUG', count: 2 }],
-    });
+    expect(actual).toEqual(comparison);
   });
 
   it('Should_ThrowEnvFileNotFound_When_EnvFileDoesNotExist', async () => {
