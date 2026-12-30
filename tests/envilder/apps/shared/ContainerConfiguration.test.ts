@@ -2,7 +2,11 @@ import 'reflect-metadata';
 import { Container } from 'inversify';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { configureInfrastructureServices } from '../../../../src/envilder/apps/shared/ContainerConfiguration.js';
-import { InvalidArgumentError } from '../../../../src/envilder/core/domain/errors/DomainErrors.js';
+import {
+  DependencyMissingError,
+  InvalidArgumentError,
+} from '../../../../src/envilder/core/domain/errors/DomainErrors.js';
+import type { MapFileConfig } from '../../../../src/envilder/core/domain/MapFileConfig.js';
 import type { ILogger } from '../../../../src/envilder/core/domain/ports/ILogger.js';
 import { TYPES } from '../../../../src/envilder/core/types.js';
 
@@ -69,14 +73,68 @@ describe('configureInfrastructureServices', () => {
 
   it('Should_ThrowInvalidArgumentError_When_UnsupportedProviderSelected', () => {
     // Arrange
-    const unsupportedConfig = { provider: 'hashicorp' };
+    const unsupportedConfig = { provider: 'HashiCorp' };
 
     // Act
     const act = () =>
       configureInfrastructureServices(container, unsupportedConfig);
 
     // Assert
+    expect(act).toThrow(
+      new InvalidArgumentError(
+        'Unsupported provider: HashiCorp. Supported providers: aws, azure',
+      ),
+    );
+  });
+
+  it('Should_ThrowDependencyMissingError_When_AzureHasNoVaultUrl', () => {
+    // Arrange
+    const config = { provider: 'azure' };
+
+    // Act
+    const act = () => configureInfrastructureServices(container, config);
+
+    // Assert
+    expect(act).toThrow(
+      new DependencyMissingError(
+        'vaultUrl is required when using Azure provider. Set it in $config.vaultUrl in your map file or via --vault-url flag.',
+      ),
+    );
+  });
+
+  it('Should_WarnAboutProfile_When_ProviderIsAlsoUnsupported', () => {
+    // Arrange
+    const config = { provider: 'gcp', profile: 'myprofile' };
+
+    // Act
+    const act = () => configureInfrastructureServices(container, config);
+
+    // Assert
     expect(act).toThrow(InvalidArgumentError);
-    expect(act).toThrow('Unsupported provider');
+    expect(mockLogger.warn).toHaveBeenCalledWith(
+      '--profile is only supported with the aws provider and will be ignored (current provider: gcp).',
+    );
+  });
+
+  it.each([{}, { provider: '' }, { provider: 'AWS' }])(
+    'Should_BindSecretProvider_When_ConfigIs_%j',
+    (config) => {
+      // Act
+      configureInfrastructureServices(container, config);
+
+      // Assert
+      expect(container.isBound(TYPES.ISecretProvider)).toBe(true);
+    },
+  );
+
+  it('Should_IgnoreVaultUrlType_When_ProviderIsAws', () => {
+    // Arrange
+    const config = { vaultUrl: 5 } as unknown as MapFileConfig;
+
+    // Act
+    configureInfrastructureServices(container, config);
+
+    // Assert
+    expect(container.isBound(TYPES.ISecretProvider)).toBe(true);
   });
 });

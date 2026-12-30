@@ -1,7 +1,7 @@
 [package]
 name = "envilder-core"
 version = "0.0.0"
-description = "Shared rules of Envilder: reading and validating the map file."
+description = "Shared rules of Envilder: map file, variable names and provider choice."
 edition = "2024"
 license = "MIT"
 publish = false
@@ -39,9 +39,21 @@ name = "map_file_validator"
 path = "../../tests/envilder-core/domain/map_file_validator_test.rs"
 
 [[test]]
+name = "provider_configuration"
+path = "../../tests/envilder-core/domain/provider_configuration_test.rs"
+
+[[test]]
 name = "validate_map_file_command_handler"
 path = "../../tests/envilder-core/application/validate_map_file/validate_map_file_command_handler_test.rs"
 
 [[test]]
 name = "map_file_validation_endpoint"
 path = "../../tests/envilder-core/infrastructure/wasm/map_file_validation_endpoint_test.rs"
+
+[[test]]
+name = "environment_variable_name_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/environment_variable_name_endpoint_test.rs"
+
+[[test]]
+name = "provider_selection_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/provider_selection_endpoint_test.rs"

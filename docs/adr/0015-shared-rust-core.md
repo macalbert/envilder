@@ -35,9 +35,13 @@ every component. There is only ever one CLI: `envilder`.
 | 2. SDKs | Python, Node.js and .NET drop their own rules and call the core | The same public APIs |
 | 3. Native CLI | The Rust CLI replaces the Node.js one | The same commands, without Node.js |
 
-A change that moves a rule deletes the copy it replaces. The first use case is
-the map file check, used by `envilder validate` and by the GitHub Action before
-calling a provider.
+A change that moves a rule deletes the copy it replaces. In the core so far:
+
+- the map file check, used by `envilder validate` and by the GitHub Action
+  before calling a provider;
+- the environment variable name rule, used wherever a name is accepted;
+- the provider choice (default, supported providers and required fields), used
+  to create the provider.
 
 ### 2. What Stays in Each Language
 
@@ -47,13 +51,19 @@ environment and holds no state.
 
 ### 3. WebAssembly for Node.js
 
-Node.js loads the core as WebAssembly behind a port (`IMapFileValidator`), so
-the application layer does not know about Rust. One file runs on every
-platform, with no native binaries per operating system and no install script.
+Node.js loads the core as WebAssembly behind ports (`IMapFileValidator` and
+`IEnvironmentVariableNameValidator`), so the domain and application layers do
+not know about Rust. The provider choice needs no port: only the container
+configuration uses it. One file runs on every platform, with no native binaries
+per operating system and no install script.
 
-- The module exports three functions (`allocate`, `release` and
-  `validate_map_file`) and exchanges JSON as UTF-8. It imports nothing, so it
+- The module exports `allocate`, `release` and one function per operation
+  (`validate_map_file`, `validate_environment_variable_name` and
+  `select_provider`), and exchanges JSON as UTF-8. It imports nothing, so it
   cannot reach files, the network or the environment.
+- A TypeScript entity cannot call the core, so it asks for a value the core has
+  already checked: `EnvironmentVariable` takes an `EnvironmentVariableName`,
+  which only its `parse` method creates.
 - The module is embedded as base64 in a generated TypeScript file that is
   committed, like the GitHub Action bundle. The npm package and the
   single-file Action bundle need no extra asset, and contributors who do not
@@ -95,7 +105,7 @@ the package and its version. CI rebuilds the module on both architectures.
 - **Keep the copies and add a conformance suite**: finds drift, but every rule
   is still written four times.
 - **`wasm-bindgen` or `napi-rs`**: more tooling, and per-platform packages in
-  the second case, for an interface of three functions.
+  the second case, for an interface of a few functions.
 
 ## Consequences
 
@@ -112,14 +122,14 @@ the package and its version. CI rebuilds the module on both architectures.
 - The generated module adds about 0.5 MB to the npm package before compression
   and to the GitHub Action bundle, and its diff cannot be reviewed: the CI
   rebuild is what proves it matches the sources.
-- During phase 1 some rules exist twice. Today those are the environment
-  variable name rule, the default provider, and the messages for an
-  unsupported provider and a missing field, still used in TypeScript to write
-  `.env` files and to create providers. They move with those use cases, and
-  tests compare both copies until then.
+- During phase 1 one rule exists twice: that the default provider is `aws`. It
+  is still written in TypeScript to update a map file (`MapFileUpdate.ts`) and
+  to name the provider in CLI messages (`Cli.ts`). Both copies go away when
+  reading and updating the map file move to the core.
 - The JSON and URL parsers are no longer those of Node.js. Results are the
   same except in edge cases: text escapes with half a surrogate pair, numbers
-  out of range and more than 128 nested levels are now invalid JSON, a URI
+  out of range and more than 128 nested levels are now invalid JSON, a rejected
+  name with half a surrogate pair is shown with U+FFFD in its place, a URI
   whose internationalized host has invalid encoding is rejected, and keys that
   look like integers are reported in document order instead of first.
 

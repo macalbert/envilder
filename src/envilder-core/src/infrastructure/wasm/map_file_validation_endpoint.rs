@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use super::json_endpoint::respond_with;
 use crate::application::validate_map_file::validate_map_file_command::ValidateMapFileCommand;
 use crate::application::validate_map_file::validate_map_file_command_handler::ValidateMapFileCommandHandler;
 use crate::domain::map_file_validator::{MapFileValidationContext, ProviderOverrides};
@@ -23,10 +24,8 @@ struct Overrides {
 }
 
 #[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-enum Response {
-    Violations(Vec<Violation>),
-    Error(String),
+struct Response {
+    violations: Vec<Violation>,
 }
 
 #[derive(Serialize)]
@@ -36,15 +35,9 @@ struct Violation {
 }
 
 pub fn respond(request: &[u8]) -> Vec<u8> {
-    let response = match serde_json::from_slice::<Request>(request) {
-        Ok(request) => Response::Violations(validate(request)),
-        // Never the parser message: it can quote the request.
-        Err(error) => Response::Error(format!(
-            "Invalid validation request ({:?} error)",
-            error.classify()
-        )),
-    };
-    serde_json::to_vec(&response).expect("a response only holds strings")
+    respond_with(request, |request| Response {
+        violations: validate(request),
+    })
 }
 
 fn validate(request: Request) -> Vec<Violation> {

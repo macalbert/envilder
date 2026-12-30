@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { EnvironmentVariable } from '../../../../src/envilder/core/domain/EnvironmentVariable';
-import { InvalidArgumentError } from '../../../../src/envilder/core/domain/errors/DomainErrors';
+import { EnvironmentVariableName } from '../../../../src/envilder/core/domain/EnvironmentVariableName';
+
+const createName = (name: string) =>
+  EnvironmentVariableName.parse(name, { findViolation: () => undefined });
 
 describe('EnvironmentVariable', () => {
   it('Should_CreateEnvironmentVariable_When_ValidInputsProvided', () => {
@@ -9,7 +12,7 @@ describe('EnvironmentVariable', () => {
     const value = 'test-value';
 
     // Act
-    const sut = new EnvironmentVariable(name, value);
+    const sut = new EnvironmentVariable(createName(name), value);
 
     // Assert
     expect(sut.name).toBe(name);
@@ -23,7 +26,7 @@ describe('EnvironmentVariable', () => {
     const value = 'super-secret-value';
 
     // Act
-    const sut = EnvironmentVariable.secret(name, value);
+    const sut = EnvironmentVariable.secret(createName(name), value);
 
     // Assert
     expect(sut.isSecret).toBe(true);
@@ -32,8 +35,11 @@ describe('EnvironmentVariable', () => {
 
   it('Should_MaskSecretValuesProperly_When_ValueIsSensitive', () => {
     // Arrange
-    const shortSecret = EnvironmentVariable.secret('SHORT', '1234');
-    const longSecret = EnvironmentVariable.secret('LONG', '1234567890abcdef');
+    const shortSecret = EnvironmentVariable.secret(createName('SHORT'), '1234');
+    const longSecret = EnvironmentVariable.secret(
+      createName('LONG'),
+      '1234567890abcdef',
+    );
 
     // Act
     const shortMasked = shortSecret.maskedValue;
@@ -44,31 +50,9 @@ describe('EnvironmentVariable', () => {
     expect(longMasked).toBe('*************def');
   });
 
-  it('Should_ThrowInvalidArgumentError_When_NameIsEmptyOrWhitespaceOnly', () => {
-    // Arrange
-    const emptyName = '';
-    const whitespaceOnlyName = '   ';
-    const value = 'value';
-
-    // Act
-    const createWithEmptyName = () => new EnvironmentVariable(emptyName, value);
-    const createWithWhitespaceName = () =>
-      new EnvironmentVariable(whitespaceOnlyName, value);
-
-    // Assert
-    expect(createWithEmptyName).toThrow(InvalidArgumentError);
-    expect(createWithEmptyName).toThrow(
-      'Environment variable name cannot be empty',
-    );
-    expect(createWithWhitespaceName).toThrow(InvalidArgumentError);
-    expect(createWithWhitespaceName).toThrow(
-      'Environment variable name cannot be empty',
-    );
-  });
-
   it('Should_ThrowError_When_ValueIsNullOrUndefined', () => {
     // Arrange
-    const name = 'NAME';
+    const name = createName('NAME');
     const nullValue = null as unknown as string;
     const undefinedValue = undefined as unknown as string;
 
@@ -108,5 +92,21 @@ describe('EnvironmentVariable', () => {
       // Assert
       expect(masked).toBe('***');
     });
+  });
+
+  describe('maskSecretValue', () => {
+    it.each([
+      ['1234567890', '**********'],
+      ['12345678901', '********901'],
+    ])(
+      'Should_ShowTailOnlyWhenLongEnough_When_ValueIs_%s',
+      (value, expected) => {
+        // Act
+        const actual = EnvironmentVariable.maskSecretValue(value);
+
+        // Assert
+        expect(actual).toBe(expected);
+      },
+    );
   });
 });

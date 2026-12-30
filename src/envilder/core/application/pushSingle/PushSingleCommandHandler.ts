@@ -1,6 +1,7 @@
 import { inject, injectable } from 'inversify';
 import pc from 'picocolors';
 import { EnvironmentVariable } from '../../domain/EnvironmentVariable.js';
+import { EnvironmentVariableName } from '../../domain/EnvironmentVariableName.js';
 import {
   EnvironmentFileError,
   InvalidArgumentError,
@@ -9,6 +10,7 @@ import {
   decideMapFileUpdate,
   type MapFileTarget,
 } from '../../domain/MapFileUpdate.js';
+import type { IEnvironmentVariableNameValidator } from '../../domain/ports/IEnvironmentVariableNameValidator.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { ISecretProvider } from '../../domain/ports/ISecretProvider.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
@@ -44,6 +46,8 @@ export class PushSingleCommandHandler {
     @inject(TYPES.ILogger) private readonly logger: ILogger,
     @inject(TYPES.IVariableStore)
     private readonly variableStore: IVariableStore,
+    @inject(TYPES.IEnvironmentVariableNameValidator)
+    private readonly nameValidator: IEnvironmentVariableNameValidator,
   ) {}
 
   /**
@@ -64,7 +68,7 @@ export class PushSingleCommandHandler {
       );
 
       const envVariable = EnvironmentVariable.secret(
-        command.key,
+        EnvironmentVariableName.parse(command.key, this.nameValidator),
         command.value,
       );
 

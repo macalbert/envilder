@@ -171,7 +171,7 @@ export class SecretResolver {
       }
 
       this.secretMasker.mask(value);
-      const masked = EnvironmentVariable.secret(envVar, value).maskedValue;
+      const masked = EnvironmentVariable.maskSecretValue(value);
 
       return { status: 'resolved', envVar, value, masked };
     } catch (error) {

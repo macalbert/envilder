@@ -2,20 +2,19 @@ import * as fs from 'node:fs/promises';
 import { inject, injectable } from 'inversify';
 import type { EnvFileEntry } from '../../domain/EnvFileComparison.js';
 import {
-  invalidEnvironmentVariableNameMessage,
+  EnvironmentVariableName,
   isPortableEnvFileName,
-  isValidEnvironmentVariableName,
   nonPortableEnvFileNamesMessage,
 } from '../../domain/EnvironmentVariableName.js';
 import {
   DependencyMissingError,
   EnvironmentFileError,
-  InvalidArgumentError,
 } from '../../domain/errors/DomainErrors.js';
 import type {
   MapFileConfig,
   ParsedMapFile,
 } from '../../domain/MapFileConfig.js';
+import type { IEnvironmentVariableNameValidator } from '../../domain/ports/IEnvironmentVariableNameValidator.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
@@ -80,7 +79,11 @@ const TRAILING_NEWLINE_PATTERN = /(?:\r\n|[\r\n])$/;
 export class FileVariableStore implements IVariableStore {
   private logger: ILogger;
 
-  constructor(@inject(TYPES.ILogger) logger: ILogger) {
+  constructor(
+    @inject(TYPES.ILogger) logger: ILogger,
+    @inject(TYPES.IEnvironmentVariableNameValidator)
+    private readonly nameValidator: IEnvironmentVariableNameValidator,
+  ) {
     if (!logger) {
       throw new DependencyMissingError('Logger must be specified');
     }
@@ -113,21 +116,13 @@ export class FileVariableStore implements IVariableStore {
       // key the file declares. Validating after would accept a name the
       // published schema rejects whenever its value happened to be a number
       // or an object. Non-string values are still skipped, not an error.
-      this.assertValidVariableName(key);
+      EnvironmentVariableName.parse(key, this.nameValidator);
       if (typeof value !== 'string') {
         continue;
       }
       mappings[key] = value;
     }
     return { config, mappings };
-  }
-
-  private assertValidVariableName(name: string): void {
-    if (!isValidEnvironmentVariableName(name)) {
-      throw new InvalidArgumentError(
-        invalidEnvironmentVariableNameMessage(name),
-      );
-    }
   }
 
   private async readJsonFile(source: string): Promise<Record<string, unknown>> {
@@ -229,7 +224,7 @@ export class FileVariableStore implements IVariableStore {
     envVariables: Record<string, string>,
   ): Promise<void> {
     for (const key of Object.keys(envVariables)) {
-      this.assertValidVariableName(key);
+      EnvironmentVariableName.parse(key, this.nameValidator);
     }
     this.warnAboutNonPortableNames(Object.keys(envVariables));
 

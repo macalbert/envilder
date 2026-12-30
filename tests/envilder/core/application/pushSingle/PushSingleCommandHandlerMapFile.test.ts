@@ -4,6 +4,7 @@ import { PushSingleCommandHandler } from '../../../../../src/envilder/core/appli
 import type { ILogger } from '../../../../../src/envilder/core/domain/ports/ILogger';
 import type { ISecretProvider } from '../../../../../src/envilder/core/domain/ports/ISecretProvider';
 import type { IVariableStore } from '../../../../../src/envilder/core/domain/ports/IVariableStore';
+import { RustEnvironmentVariableNameValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvironmentVariableNameValidator';
 
 describe('PushSingleCommandHandler map file update', () => {
   const MAP_FILE = 'envilder.json';
@@ -52,6 +53,7 @@ describe('PushSingleCommandHandler map file update', () => {
       mockSecretProvider,
       mockLogger,
       mockVariableStore,
+      new RustEnvironmentVariableNameValidator(),
     );
   });
 

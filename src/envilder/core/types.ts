@@ -4,6 +4,9 @@ export const DOMAIN = {
   ISecretMasker: Symbol.for('ISecretMasker'),
   IVariableStore: Symbol.for('IVariableStore'),
   IMapFileValidator: Symbol.for('IMapFileValidator'),
+  IEnvironmentVariableNameValidator: Symbol.for(
+    'IEnvironmentVariableNameValidator',
+  ),
   IProcessRunner: Symbol.for('IProcessRunner'),
   IProcessContext: Symbol.for('IProcessContext'),
   IEnvironmentExporter: Symbol.for('IEnvironmentExporter'),
