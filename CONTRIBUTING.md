@@ -58,6 +58,21 @@ envilder/
 └── github-action/         # GHA bundle (dist/)
 ```
 
+Folder rules ([ADR-0016](docs/adr/0016-repository-layout.md)), checked by
+`node scripts/check-repository-layout.mjs` in `pnpm lint` and CI:
+
+- `src` and `tests` are separate folders at the root, and no folder inside
+  `src` is named `src`.
+- `tests` mirrors `src`: a test has the relative path and the name of the file
+  it tests, plus the affix of its language (`Cli.ts` and `Cli.test.ts`,
+  `map_file.rs` and `map_file_test.rs`, `X.cs` and `XTests.cs`, `x.py` and
+  `test_x.py`). One test file per source file.
+- Tests that cover no single file (end to end, acceptance, parity, schema,
+  public contract) go in `e2e/`. Test helpers go in a `support` folder of their
+  package under `tests`.
+- `scripts/check-repository-layout.pending.txt` lists the paths that still
+  break a rule. Remove a line when you fix its path; never add one.
+
 ## Workspaces
 
 The repo uses **pnpm workspaces**. Each project has its own
@@ -272,6 +287,7 @@ ci(coverage): add Node.js SDK to coverage report
 | `tests-dotnet-sdk.yml` | PR (.NET paths) | .NET SDK tests |
 | `tests-python-sdk.yml` | PR (Python paths) | Python SDK tests |
 | `tests-website.yml` | PR (website paths) | Website build check |
+| `repository-layout.yml` | PR (`src/`, `tests/`, `scripts/`, any test file) | Folder rules of ADR-0016 |
 | `verify-actions-lock.yml` | PR (`.github/`, action manifests) | `actions.lock` covers every action |
 | `coverage-report.yml` | Push to main | All coverage → GH Pages |
 | `publish-npm.yml` | Push to main | CLI npm publish |

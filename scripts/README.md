@@ -113,6 +113,25 @@ It scans tracked files only and has no dependencies. `pnpm lint` runs it, and
 node scripts/check-test-try-blocks.mjs
 ```
 
+## `check-repository-layout.mjs`
+
+Fails when a tracked path breaks the folder rules of
+[ADR-0016](../docs/adr/0016-repository-layout.md): a folder named `src` inside
+the root `src`, a test that does not mirror a source file, or a test helper
+outside a `support` folder. Each error names the path and where it belongs.
+
+`check-repository-layout.pending.txt` lists, one per line, the paths that
+already broke a rule when the check was added. The check also fails for a
+listed path that no longer breaks a rule, so remove its line in the same
+change. Do not add lines.
+
+It reads `git ls-files`, so run `git add` on moved files first. It has no
+dependencies. `pnpm lint` runs it, and `repository-layout.yml` runs it on PRs.
+
+```bash
+node scripts/check-repository-layout.mjs
+```
+
 ## Publishing Workflows
 
 ### GitHub Action Publishing (`.github/workflows/publish-action.yml`)

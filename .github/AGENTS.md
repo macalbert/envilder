@@ -14,7 +14,7 @@ AWS SSM Parameter Store or Azure Key Vault via a Git-versioned map-file format.
 ```bash
 pnpm build              # TypeScript compilation
 pnpm test               # Vitest with coverage
-pnpm lint               # Secretlint + Biome check + tsc --noEmit (read-only)
+pnpm lint               # Secretlint + Biome check + tsc --noEmit + test and layout checks (read-only)
 pnpm format:check       # Biome format check (read-only)
 pnpm build:gha          # Bundle GitHub Action into github-action/dist/index.js
 pnpm verify:gha         # Fails if GHA bundle is stale
@@ -52,6 +52,21 @@ skills/envilder/             Public Agent Skill for Envilder users (not for cont
 tests/                       Mirrors src/ structure
 e2e/                         End-to-end tests (TestContainers)
 ```
+
+Folder rules ([ADR-0016](../docs/adr/0016-repository-layout.md)), checked by
+`node scripts/check-repository-layout.mjs` in `pnpm lint` and CI:
+
+- `src` and `tests` are separate folders at the root, and no folder inside
+  `src` is named `src`.
+- `tests` mirrors `src`: a test has the relative path and the name of the file
+  it tests, plus the affix of its language (`Cli.ts` and `Cli.test.ts`,
+  `map_file.rs` and `map_file_test.rs`, `X.cs` and `XTests.cs`, `x.py` and
+  `test_x.py`). One test file per source file.
+- Tests that cover no single file (end to end, acceptance, parity, schema,
+  public contract) go in `e2e/`. Test helpers go in a `support` folder of their
+  package under `tests`.
+- `scripts/check-repository-layout.pending.txt` lists the paths that still
+  break a rule. Remove a line when you fix its path; never add one.
 
 ## Gotchas
 

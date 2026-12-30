@@ -74,6 +74,9 @@ workflows:
         - 'actions/setup-node@v7'
         - 'aws-actions/configure-aws-credentials@v6.3.3'
         - 'pnpm/action-setup@v6'
+    '.github/workflows/repository-layout.yml':
+        - 'actions/checkout@v7'
+        - 'actions/setup-node@v7'
     '.github/workflows/test-action.yml':
         - 'actions/checkout@v7'
         - 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'
