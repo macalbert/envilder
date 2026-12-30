@@ -10,6 +10,8 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+# Formats numbers as JavaScript does.
+ryu-js = "1.0.4"
 serde = { version = "1.0.230", features = ["derive"] }
 # preserve_order: violations are reported in the order of the document.
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
@@ -57,3 +59,27 @@ path = "../../tests/envilder-core/infrastructure/wasm/environment_variable_name_
 [[test]]
 name = "provider_selection_endpoint"
 path = "../../tests/envilder-core/infrastructure/wasm/provider_selection_endpoint_test.rs"
+
+[[test]]
+name = "json_document"
+path = "../../tests/envilder-core/domain/json_document_test.rs"
+
+[[test]]
+name = "map_file"
+path = "../../tests/envilder-core/domain/map_file_test.rs"
+
+[[test]]
+name = "map_file_target"
+path = "../../tests/envilder-core/domain/map_file_target_test.rs"
+
+[[test]]
+name = "map_file_update"
+path = "../../tests/envilder-core/domain/map_file_update_test.rs"
+
+[[test]]
+name = "map_file_reading_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/map_file_reading_endpoint_test.rs"
+
+[[test]]
+name = "map_file_update_endpoint"
+path = "../../tests/envilder-core/infrastructure/wasm/map_file_update_endpoint_test.rs"

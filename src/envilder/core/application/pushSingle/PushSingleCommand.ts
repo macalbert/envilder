@@ -1,4 +1,4 @@
-import type { MapFileTarget } from '../../domain/MapFileUpdate.js';
+import type { MapFileTarget } from '../../domain/ports/IMapFileUpdater.js';
 
 export class PushSingleCommand {
   constructor(
@@ -8,7 +8,7 @@ export class PushSingleCommand {
     /** Map file to record the mapping in; undefined leaves map files alone. */
     public readonly mapFile?: string,
     /** Where the secret is pushed to, compared with the map file's target. */
-    public readonly target: MapFileTarget = { provider: 'aws' },
+    public readonly target?: MapFileTarget,
   ) {}
 
   static create(

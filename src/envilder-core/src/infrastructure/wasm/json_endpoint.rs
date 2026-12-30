@@ -14,15 +14,23 @@ where
     Request: DeserializeOwned,
     Response: Serialize,
 {
+    respond_with_text(request, |request| to_json(&handle(request)))
+}
+
+pub fn respond_with_text<Request>(request: &[u8], handle: impl FnOnce(Request) -> String) -> Vec<u8>
+where
+    Request: DeserializeOwned,
+{
     match serde_json::from_slice(request) {
-        Ok(request) => to_json(&handle(request)),
+        Ok(request) => handle(request).into_bytes(),
         // Never the parser message: it can quote the request.
         Err(error) => to_json(&RejectedRequest {
             error: format!("Invalid core request ({:?} error)", error.classify()),
-        }),
+        })
+        .into_bytes(),
     }
 }
 
-fn to_json(response: &impl Serialize) -> Vec<u8> {
-    serde_json::to_vec(response).expect("a response only holds strings")
+fn to_json(response: &impl Serialize) -> String {
+    serde_json::to_string(response).expect("a response only holds strings")
 }

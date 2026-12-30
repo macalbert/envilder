@@ -5,6 +5,7 @@ use super::environment_variable_name::{
     invalid_environment_variable_name_message, is_ecmascript_whitespace,
     is_valid_environment_variable_name, quote_name,
 };
+use super::json_document::JsonValue;
 use super::provider_configuration::{
     DEFAULT_PROVIDER, PROVIDER_SPECIFIC_FIELDS, field_outside_provider_message, is_supported,
     required_field, required_field_message, unsupported_provider_message,
@@ -98,7 +99,7 @@ fn validate_mapping(key: &str, value: &Value) -> Vec<MapFileViolation> {
             format!(
                 "{} must map to a string secret path, not {}.",
                 format_key(key),
-                describe_type(value)
+                JsonValue::from(value).describe_type()
             ),
         ));
     }
@@ -140,7 +141,10 @@ fn validate_string(key: &str, value: &Value) -> Option<MapFileViolation> {
     }
     Some(MapFileViolation::new(
         key,
-        format!("{key} must be a string, not {}.", describe_type(value)),
+        format!(
+            "{key} must be a string, not {}.",
+            JsonValue::from(value).describe_type()
+        ),
     ))
 }
 
@@ -271,17 +275,6 @@ fn is_uri(value: &str) -> bool {
             .all(|it| it.is_ascii_alphanumeric() || matches!(it, '+' | '.' | '-'))
         && !rest.chars().any(is_ecmascript_whitespace)
         && Url::parse(value).is_ok()
-}
-
-fn describe_type(value: &Value) -> &'static str {
-    match value {
-        Value::Null => "null",
-        Value::Bool(_) => "a boolean",
-        Value::Number(_) => "a number",
-        Value::String(_) => "a string",
-        Value::Array(_) => "an array",
-        Value::Object(_) => "an object",
-    }
 }
 
 fn format_key(key: &str) -> String {

@@ -16,8 +16,10 @@ import type {
 } from '../../domain/MapFileConfig.js';
 import type { IEnvironmentVariableNameValidator } from '../../domain/ports/IEnvironmentVariableNameValidator.js';
 import type { ILogger } from '../../domain/ports/ILogger.js';
+import type { IMapFileParser } from '../../domain/ports/IMapFileParser.js';
 import type { IVariableStore } from '../../domain/ports/IVariableStore.js';
 import { TYPES } from '../../types.js';
+import { RustMapFileParser } from '../rustCore/RustMapFileParser.js';
 import { parseEnvFile, parseEnvFileEntries } from './EnvFileParser.js';
 
 /** The delimiters dotenv recognizes for quoting a `.env` value. */
@@ -83,6 +85,8 @@ export class FileVariableStore implements IVariableStore {
     @inject(TYPES.ILogger) logger: ILogger,
     @inject(TYPES.IEnvironmentVariableNameValidator)
     private readonly nameValidator: IEnvironmentVariableNameValidator,
+    @inject(TYPES.IMapFileParser)
+    private readonly mapFileParser: IMapFileParser,
   ) {
     if (!logger) {
       throw new DependencyMissingError('Logger must be specified');
@@ -96,52 +100,17 @@ export class FileVariableStore implements IVariableStore {
   }
 
   async getParsedMapping(source: string): Promise<ParsedMapFile> {
-    const raw = await this.readJsonFile(source);
-    const $config = raw.$config;
-    const config: MapFileConfig =
-      $config && typeof $config === 'object' ? $config : {};
-    // Null-prototype: map-file keys are untrusted, and a plain object literal
-    // would route `__proto__` through the Object.prototype setter, silently
-    // dropping that mapping instead of storing it as data.
-    const mappings: Record<string, string> = Object.create(null);
-    // Iterate the parsed object itself rather than an object-rest copy: below
-    // ES2018 tsc lowers `...rest` to a helper that copies by plain assignment,
-    // so an own `__proto__` key would hit the same setter and vanish before
-    // the name check below ever saw it.
-    for (const [key, value] of Object.entries(raw)) {
-      if (key.startsWith('$')) {
-        continue;
-      }
-      // Before the non-string filter, so the name rule covers every mapping
-      // key the file declares. Validating after would accept a name the
-      // published schema rejects whenever its value happened to be a number
-      // or an object. Non-string values are still skipped, not an error.
-      EnvironmentVariableName.parse(key, this.nameValidator);
-      if (typeof value !== 'string') {
-        continue;
-      }
-      mappings[key] = value;
+    const parsed = this.mapFileParser.parse(await readMapFileText(source));
+    if (parsed.kind === 'invalidJson') {
+      this.logger.error(`Error parsing JSON from ${source}`);
+      throw invalidMapFileJson(source);
     }
-    return { config, mappings };
-  }
-
-  private async readJsonFile(source: string): Promise<Record<string, unknown>> {
-    try {
-      const content = await fs.readFile(source, 'utf-8');
-      try {
-        return JSON.parse(content);
-      } catch (_err: unknown) {
-        this.logger.error(`Error parsing JSON from ${source}`);
-        throw new EnvironmentFileError(
-          `Invalid JSON in parameter map file: ${source}`,
-        );
-      }
-    } catch (error) {
-      if (error instanceof EnvironmentFileError) {
-        throw error;
-      }
-      throw new EnvironmentFileError(`Failed to read map file: ${source}`);
-    }
+    // Null-prototype: the keys come from the file and are untrusted.
+    const mappings: Record<string, string> = Object.assign(
+      Object.create(null),
+      parsed.mappings,
+    );
+    return { config: parsed.config, mappings };
   }
 
   async readMapFileContent(source: string): Promise<string | null> {
@@ -612,21 +581,25 @@ function isErrnoCode(error: unknown, code: string): boolean {
 export async function readMapFileConfig(
   mapPath: string,
 ): Promise<MapFileConfig> {
+  const parsed = new RustMapFileParser().readConfig(
+    await readMapFileText(mapPath),
+  );
+  if (parsed.kind === 'invalidJson') {
+    throw invalidMapFileJson(mapPath);
+  }
+  return parsed.config;
+}
+
+async function readMapFileText(mapPath: string): Promise<string> {
   try {
-    const content = await fs.readFile(mapPath, 'utf-8');
-    try {
-      const raw = JSON.parse(content);
-      const config = raw.$config;
-      return config && typeof config === 'object' ? config : {};
-    } catch {
-      throw new EnvironmentFileError(
-        `Invalid JSON in parameter map file: ${mapPath}`,
-      );
-    }
-  } catch (error) {
-    if (error instanceof EnvironmentFileError) {
-      throw error;
-    }
+    return await fs.readFile(mapPath, 'utf-8');
+  } catch {
     throw new EnvironmentFileError(`Failed to read map file: ${mapPath}`);
   }
+}
+
+function invalidMapFileJson(mapPath: string): EnvironmentFileError {
+  return new EnvironmentFileError(
+    `Invalid JSON in parameter map file: ${mapPath}`,
+  );
 }

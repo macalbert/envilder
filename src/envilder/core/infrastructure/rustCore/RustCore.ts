@@ -12,6 +12,10 @@ type RustCoreOperations = {
   readonly validate_map_file: Operation;
   readonly validate_environment_variable_name: Operation;
   readonly select_provider: Operation;
+  readonly read_map_file_config: Operation;
+  readonly read_map_file_mappings: Operation;
+  readonly resolve_map_file_target: Operation;
+  readonly decide_map_file_update: Operation;
 };
 
 type RustCoreExports = RustCoreOperations & {
