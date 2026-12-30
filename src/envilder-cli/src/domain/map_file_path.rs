@@ -1,5 +1,5 @@
 use super::cli_error::CliError;
-use super::ecmascript_whitespace::is_ecmascript_whitespace;
+use envilder_core::domain::environment_variable_name::is_ecmascript_whitespace;
 
 pub const DEFAULT_MAP_FILE: &str = "envilder.json";
 

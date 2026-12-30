@@ -1,7 +1,7 @@
 use super::banner::banner;
 use super::commands::{CommandKind, CommandSpec, Listing, SUBCOMMANDS};
 use crate::apps::cli::style::{Palette, strip_color_codes};
-use crate::domain::ecmascript_whitespace::is_ecmascript_whitespace;
+use envilder_core::domain::environment_variable_name::is_ecmascript_whitespace;
 
 const DEFAULT_WIDTH: usize = 80;
 const MIN_WIDTH_TO_WRAP: usize = 40;

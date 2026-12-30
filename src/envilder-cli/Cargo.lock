@@ -43,6 +43,7 @@ dependencies = [
 name = "envilder-core"
 version = "0.0.0"
 dependencies = [
+ "ryu-js",
  "serde",
  "serde_json",
  "url",
@@ -274,6 +275,12 @@ dependencies = [
  "linux-raw-sys",
  "windows-sys 0.101.0",
 ]
+
+[[package]]
+name = "ryu-js"
+version = "1.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1f232fd0249f55adbe7f15bee58bbbd3d40708000b84e6482066d2ba599e08a9"
 
 [[package]]
 name = "serde"
