@@ -62,22 +62,6 @@ fn Should_NotEchoTheValue_When_AnOptionIsMistyped() {
 }
 
 #[test]
-fn Should_ExitWithOne_When_PullingIsNotAvailable() {
-    // Arrange
-    let sut = CliRun::with_map_file("{}");
-
-    // Act
-    let actual = sut.run(&[]);
-
-    // Assert
-    assert_eq!(actual.exit_code, 1);
-    assert_eq!(
-        actual.stderr,
-        "error: pulling and pushing secrets is not available in this build yet.\n"
-    );
-}
-
-#[test]
 fn Should_ExitWith125_When_ExecIsNotAvailable() {
     // Arrange
     let sut = CliRun::with_map_file("{}");
@@ -94,65 +78,19 @@ fn Should_ExitWith125_When_ExecIsNotAvailable() {
 }
 
 #[test]
-fn Should_ExitWithOne_When_RemoteValidationIsNotAvailable() {
+fn Should_ExitWithOne_When_TheAzureProviderIsNotAvailable() {
     // Arrange
-    let sut = CliRun::with_map_file("{}");
+    let sut = CliRun::with_map_file(
+        r#"{"$config":{"provider":"azure","vaultUrl":"https://fake.vault.azure.net"}}"#,
+    );
 
     // Act
-    let actual = sut.run(&["validate"]);
+    let actual = sut.run(&[]);
 
     // Assert
     assert_eq!(actual.exit_code, 1);
     assert_eq!(
         actual.stderr,
-        "error: validate without --offline is not available in this build yet.\n"
+        "error: the azure provider is not available in this build yet.\n"
     );
-}
-
-#[test]
-fn Should_ExitWithOne_When_EnvFileComparisonIsNotAvailable() {
-    // Arrange
-    let sut = CliRun::with_map_file("{}");
-
-    // Act
-    let actual = sut.run(&["validate", "--offline", "--envfile=.env"]);
-
-    // Assert
-    assert_eq!(actual.exit_code, 1);
-    assert_eq!(
-        actual.stderr,
-        "error: validate --envfile is not available in this build yet.\n"
-    );
-}
-
-#[test]
-fn Should_PrintOneJsonDocument_When_TheValidationIsUnavailable() {
-    let cases: [(&[&str], bool, &str); 2] = [
-        (&[], false, "validate without --offline is"),
-        (
-            &["--offline", "--envfile=.env"],
-            true,
-            "validate --envfile is",
-        ),
-    ];
-    for (options, offline, feature) in cases {
-        // Arrange
-        let sut = CliRun::with_map_file(r#"{"A":"/fake/a"}"#);
-        let args = [&["validate", "--format=json"], options].concat();
-
-        // Act
-        let actual = sut.run(&args);
-
-        // Assert
-        let message = format!("{feature} not available in this build yet.");
-        assert_eq!(actual.exit_code, 1);
-        assert_eq!(actual.stderr, format!("error: {message}\n"));
-        assert_eq!(
-            actual.stdout,
-            format!(
-                "{{\n  \"valid\": false,\n  \"offline\": {offline},\n  \"error\": {{\n    \
-                 \"message\": \"{message}\"\n  }}\n}}\n"
-            )
-        );
-    }
 }

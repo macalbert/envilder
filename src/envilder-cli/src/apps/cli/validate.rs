@@ -1,15 +1,38 @@
-use envilder_core::domain::map_file_validator::{MapFileViolation, ProviderOverrides};
-use serde::Serialize;
+mod json_report;
+mod report;
+mod text_report;
 
+use std::path::Path;
+
+use envilder_core::domain::env_file_comparison::{
+    EnvFileKeyComparison, EnvValueStatus, summarize_env_file_failures, summarize_value_failures,
+};
+use envilder_core::domain::map_file_validator::ProviderOverrides;
+use envilder_core::domain::secret_existence::{SecretExistenceStatus, summarize_failures};
+use envilder_core::domain::validation_report::{CheckedMapFile, RemoteKeyCheck};
+
+use self::json_report::JsonReport;
+use self::report::ValidationReport;
+use self::text_report::TextReport;
 use super::command_line::parser::{Invocation, Options};
 use super::error_presenter::{FAILURE, present_error};
-use super::not_available::Unavailable;
+use super::identity_banner::identity_banner;
 use super::output::Output;
+use super::provider_setup::{Configuration, Stop, create_provider};
+use super::root::resolve_env_file;
+use super::run::Host;
+use crate::application::map_file::read_map_file::{read_map_file_config, read_map_file_mappings};
+use crate::application::validate_env_file::compare_env_file_values::{
+    ValueCheck, compare_env_file_values,
+};
+use crate::application::validate_env_file::validate_env_file_keys::validate_env_file_keys;
 use crate::application::validate_map_file::validate_map_file_command::ValidateMapFileCommand;
 use crate::application::validate_map_file::validate_map_file_command_handler::ValidateMapFileCommandHandler;
+use crate::application::validate_remote_keys::validate_remote_keys_command_handler::validate_remote_keys;
 use crate::domain::cli_error::CliError;
 use crate::domain::map_file_path::resolve_map_file_path;
-use crate::domain::ports::map_file_reader::MapFileReader;
+use crate::domain::ports::secret_provider::SecretProvider;
+use crate::domain::utf16::{text, units};
 
 const ROOT_OPTIONS: [&str; 10] = [
     "--map",
@@ -24,49 +47,59 @@ const ROOT_OPTIONS: [&str; 10] = [
     "--ssm-path",
 ];
 
-struct CheckedMapFile {
-    path: String,
-    violations: Vec<MapFileViolation>,
+enum Outcome {
+    Failed,
+    Stopped(Stop),
 }
 
-impl CheckedMapFile {
-    fn exit_code(&self) -> u8 {
-        if self.violations.is_empty() {
-            return 0;
-        }
-        FAILURE
+impl From<Stop> for Outcome {
+    fn from(stop: Stop) -> Self {
+        Self::Stopped(stop)
     }
 }
 
-pub fn run(map_files: &dyn MapFileReader, output: &mut Output, invocation: &Invocation) -> u8 {
+impl From<CliError> for Outcome {
+    fn from(error: CliError) -> Self {
+        Self::Stopped(error.into())
+    }
+}
+
+struct EnvFileCheck {
+    path: String,
+    comparison: EnvFileKeyComparison,
+    failures: String,
+}
+
+pub fn run(host: &Host, output: &mut Output, invocation: &Invocation) -> u8 {
     if let Some(problem) = find_usage_error(invocation) {
         let message = output.palette.red(&format!("error: {problem}"));
         output.error_line(&message);
         return FAILURE;
     }
     let options = &invocation.options;
-    let json = options.value("--format") == Some("json");
-    if let Some(unavailable) = find_unavailable(options) {
-        if json {
-            let offline = options.is_set("--offline");
-            print_document(output, offline, None, Some(unavailable.message()));
-        }
-        return unavailable.report(output);
+    let offline = options.is_set("--offline");
+    if options.value("--format") != Some("json") {
+        let outcome = validate(host, output, options, &mut TextReport);
+        return finish(output, outcome);
     }
-    let checked = check_map_file(map_files, options);
-    if json {
-        return report_json(output, checked);
-    }
-    report_text(output, checked)
+    let mut report = JsonReport::new(offline);
+    let outcome = validate(host, output, options, &mut report);
+    let error = match &outcome {
+        Err(Outcome::Stopped(Stop::Error(error))) => Some(error.message()),
+        Err(Outcome::Stopped(Stop::Unavailable(unavailable))) => Some(unavailable.message()),
+        Ok(()) | Err(Outcome::Failed) => None,
+    };
+    report.print(output, error);
+    finish(output, outcome)
 }
 
-fn find_unavailable(options: &Options) -> Option<Unavailable> {
-    if !options.is_set("--offline") {
-        return Some(Unavailable::RemoteValidation);
+fn finish(output: &mut Output, outcome: Result<(), Outcome>) -> u8 {
+    match outcome {
+        Ok(()) => 0,
+        Err(Outcome::Failed) => FAILURE,
+        Err(Outcome::Stopped(Stop::Error(error))) => present_error(output, &error),
+        Err(Outcome::Stopped(Stop::Unavailable(unavailable))) => unavailable.report(output),
     }
-    options
-        .is_set("--envfile")
-        .then_some(Unavailable::EnvFileComparison)
 }
 
 fn find_usage_error(invocation: &Invocation) -> Option<String> {
@@ -87,14 +120,126 @@ fn find_usage_error(invocation: &Invocation) -> Option<String> {
     Some("--format must be text or json.".to_owned())
 }
 
-fn check_map_file(
-    map_files: &dyn MapFileReader,
+fn validate(
+    host: &Host,
+    output: &mut Output,
     options: &Options,
-) -> Result<CheckedMapFile, CliError> {
-    let path = resolve_map_file_path(options.value("--map"), |it| map_files.exists(it))?;
+    report: &mut dyn ValidationReport,
+) -> Result<(), Outcome> {
+    let checked = check_map_file(host, options)?;
+    report.map_file_checked(output, &checked);
+    if !checked.violations.is_empty() {
+        return Err(Outcome::Failed);
+    }
+    let env_file = check_env_file_keys(host, options, &text(&checked.path))?;
+    if let Some(env_file) = &env_file {
+        report.env_file_checked(output, &env_file.path, &env_file.comparison);
+    }
+    let env_failures = env_file
+        .as_ref()
+        .map_or_else(String::new, |it| it.failures.clone());
+    if options.is_set("--offline") {
+        report.remote_skipped(output);
+        return conclude(output, report, &[env_failures]);
+    }
+    check_remote(
+        host,
+        output,
+        options,
+        report,
+        &text(&checked.path),
+        env_file.as_ref(),
+    )
+    .and_then(|remote| {
+        let [keys, values] = remote;
+        conclude(output, report, &[keys, env_failures, values])
+    })
+}
+
+fn check_remote(
+    host: &Host,
+    output: &mut Output,
+    options: &Options,
+    report: &mut dyn ValidationReport,
+    map_path: &str,
+    env_file: Option<&EnvFileCheck>,
+) -> Result<[String; 2], Outcome> {
+    let file_config = read_map_file_config(host.files, map_path)?;
+    let configuration = Configuration::merge(Some(&file_config), options);
+    let provider = create_provider(output, host.providers, &configuration)?;
+    let mappings = read_map_file_mappings(host.files, map_path)?;
+    let profile = configuration.profile();
+    let banner = identity_banner(output, provider.as_ref(), profile.as_deref());
+    report.log(output, &banner);
+    let checks = validate_remote_keys(provider.as_ref(), mappings)?;
+
+    let provider_name = configuration.target_provider()?;
+    let source = match &profile {
+        Some(profile) if provider_name == "aws" => format!("{provider_name}, profile={profile}"),
+        _ => provider_name.clone(),
+    };
+    report.keys_checked(output, &checks, &provider_name, &source);
+    let values = match env_file {
+        Some(env_file) => compare_values(
+            host,
+            output,
+            report,
+            provider.as_ref(),
+            (map_path, env_file),
+            (&checks, &source),
+        )?,
+        None => String::new(),
+    };
+    let statuses: Vec<SecretExistenceStatus> = checks.iter().map(|it| it.status).collect();
+    Ok([summarize_failures(&statuses), values])
+}
+
+fn compare_values(
+    host: &Host,
+    output: &mut Output,
+    report: &mut dyn ValidationReport,
+    provider: &dyn SecretProvider,
+    (map_path, env_file): (&str, &EnvFileCheck),
+    (checks, source): (&[RemoteKeyCheck], &str),
+) -> Result<String, Outcome> {
+    let variables: Vec<String> = checks
+        .iter()
+        .filter(|check| check.status == SecretExistenceStatus::Exists)
+        .map(|check| text(&check.variable))
+        .filter(|variable| env_file.comparison.present.contains(variable))
+        .collect();
+    if variables.is_empty() {
+        return Ok(String::new());
+    }
+    let values: Vec<ValueCheck> =
+        compare_env_file_values(host.files, provider, map_path, &env_file.path, &variables)?;
+    report.values_compared(output, &values, source);
+    let statuses: Vec<EnvValueStatus> = values.iter().map(|it| it.comparison.status).collect();
+    Ok(summarize_value_failures(&statuses))
+}
+
+fn conclude(
+    output: &mut Output,
+    report: &mut dyn ValidationReport,
+    summaries: &[String],
+) -> Result<(), Outcome> {
+    let failures: Vec<&str> = summaries
+        .iter()
+        .map(String::as_str)
+        .filter(|it| !it.is_empty())
+        .collect();
+    if failures.is_empty() {
+        return Ok(());
+    }
+    report.failed(output, &failures.join(", "));
+    Err(Outcome::Failed)
+}
+
+fn check_map_file(host: &Host, options: &Options) -> Result<CheckedMapFile, CliError> {
+    let path = resolve_map_file_path(options.value("--map"), |it| host.files.exists(it))?;
     let owned = |name| options.value(name).map(str::to_owned);
     let violations =
-        ValidateMapFileCommandHandler::new(map_files).handle(ValidateMapFileCommand {
+        ValidateMapFileCommandHandler::new(host.files).handle(ValidateMapFileCommand {
             map_path: path.clone(),
             overrides: ProviderOverrides {
                 provider: owned("--provider"),
@@ -102,96 +247,36 @@ fn check_map_file(
                 vault_url: owned("--vault-url"),
             },
         })?;
-    Ok(CheckedMapFile { path, violations })
+    Ok(CheckedMapFile {
+        path: units(&path),
+        violations,
+    })
 }
 
-fn report_text(output: &mut Output, checked: Result<CheckedMapFile, CliError>) -> u8 {
-    let checked = match checked {
-        Ok(checked) => checked,
-        Err(error) => return present_error(output, &error),
+fn check_env_file_keys(
+    host: &Host,
+    options: &Options,
+    map_path: &str,
+) -> Result<Option<EnvFileCheck>, CliError> {
+    let Some(given) = options.value("--envfile") else {
+        return Ok(None);
     };
-    let palette = output.palette;
-    if checked.violations.is_empty() {
-        output.line(&palette.green(&format!("\u{2713} Map file valid: {}", checked.path)));
-        output.line(&palette.dim(
-            "  Remote validation skipped (--offline): no provider was called, so the secrets were not checked.",
-        ));
-        return checked.exit_code();
-    }
-    let count = match checked.violations.len() {
-        1 => "1 problem".to_owned(),
-        several => format!("{several} problems"),
-    };
-    let summary = format!("\u{2717} Map file invalid: {} ({count})", checked.path);
-    output.error_line(&palette.red(&summary));
-    for violation in &checked.violations {
-        let bullet = palette.red("\u{2022}");
-        output.error_line(&format!("  {bullet} {}", violation.message));
-    }
-    checked.exit_code()
+    let path = resolve_env_file(Some(given))?;
+    let comparison = validate_env_file_keys(host.files, map_path, &path)?;
+    let failures = summarize_env_file_failures(
+        comparison.missing.len(),
+        comparison.duplicates.len(),
+        &file_name(&path),
+    );
+    Ok(Some(EnvFileCheck {
+        path,
+        comparison,
+        failures,
+    }))
 }
 
-#[derive(Serialize)]
-struct ValidationDocument<'a> {
-    valid: bool,
-    offline: bool,
-    #[serde(rename = "mapFile", skip_serializing_if = "Option::is_none")]
-    map_file: Option<MapFileDocument<'a>>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    error: Option<ErrorDocument<'a>>,
-}
-
-#[derive(Serialize)]
-struct MapFileDocument<'a> {
-    path: &'a str,
-    valid: bool,
-    errors: Vec<ViolationDocument<'a>>,
-}
-
-#[derive(Serialize)]
-struct ViolationDocument<'a> {
-    key: &'a str,
-    message: &'a str,
-}
-
-#[derive(Serialize)]
-struct ErrorDocument<'a> {
-    message: &'a str,
-}
-
-fn report_json(output: &mut Output, checked: Result<CheckedMapFile, CliError>) -> u8 {
-    let map_file = checked.as_ref().ok().map(|checked| MapFileDocument {
-        path: &checked.path,
-        valid: checked.violations.is_empty(),
-        errors: checked
-            .violations
-            .iter()
-            .map(|violation| ViolationDocument {
-                key: &violation.key,
-                message: &violation.message,
-            })
-            .collect(),
-    });
-    let error = checked.as_ref().err().map(CliError::message);
-    print_document(output, true, map_file, error);
-    match &checked {
-        Ok(checked) => checked.exit_code(),
-        Err(error) => present_error(output, error),
-    }
-}
-
-fn print_document(
-    output: &mut Output,
-    offline: bool,
-    map_file: Option<MapFileDocument>,
-    error: Option<&str>,
-) {
-    let document = ValidationDocument {
-        valid: map_file.as_ref().is_some_and(|it| it.valid),
-        offline,
-        map_file,
-        error: error.map(|message| ErrorDocument { message }),
-    };
-    let json = serde_json::to_string_pretty(&document).expect("the document is serializable");
-    output.line(&json);
+fn file_name(path: &str) -> String {
+    Path::new(path)
+        .file_name()
+        .map_or_else(|| path.to_owned(), |it| it.to_string_lossy().into_owned())
 }
