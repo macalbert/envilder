@@ -48,7 +48,6 @@ fn report(output: &mut Output, event: PullEvent) {
     }
 }
 
-/// The resolved secrets with their values masked, then the skipped ones.
 fn secrets_section(output: &mut Output, outcomes: &[SecretOutcome]) {
     if outcomes
         .iter()
@@ -64,7 +63,6 @@ fn secrets_section(output: &mut Output, outcomes: &[SecretOutcome]) {
     }
 }
 
-/// The title and one line per resolved secret, its value masked.
 pub fn resolved_lines(palette: Palette, outcomes: &[SecretOutcome]) -> Vec<String> {
     let title = palette.bold(&palette.yellow("\u{1FA99}  RESOLVING SECRETS"));
     let mut lines = vec![

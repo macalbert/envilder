@@ -1,7 +1,6 @@
 use super::output::Output;
 use crate::domain::ports::secret_provider::SecretProvider;
 
-/// Where the secrets are read from or written to, printed before they are.
 pub fn identity_banner(
     output: &Output,
     provider: &dyn SecretProvider,

@@ -7,15 +7,11 @@ use azure_core::error::ErrorKind;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LinkFailure {
-    /// Says why, and the next credential is tried.
     Unavailable(String),
-    /// A configured credential was refused: nothing else is tried.
     Fatal(String),
-    /// Not configured, and not worth mentioning.
     Skipped,
 }
 
-/// One credential of the chain.
 #[async_trait]
 pub trait Link: Debug + Send + Sync {
     async fn token(&self, scopes: &[&str]) -> Result<AccessToken, LinkFailure>;

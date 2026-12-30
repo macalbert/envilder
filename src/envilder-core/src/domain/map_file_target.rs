@@ -26,7 +26,6 @@ impl MapFileTarget {
     }
 }
 
-/// The error is the message for a `$config` field that is not text.
 pub fn resolve_map_file_target(config: &JsonValue) -> Result<MapFileTarget, String> {
     let provider = match config.get("provider") {
         None | Some(JsonValue::Null) => String::new(),

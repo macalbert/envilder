@@ -1,6 +1,3 @@
-//! The document `envilder validate --format json` prints. It never carries a
-//! secret value.
-
 use std::collections::HashMap;
 
 use super::env_file_comparison::{
@@ -43,7 +40,6 @@ pub struct CheckedValue {
     pub reason: Option<Vec<u16>>,
 }
 
-/// What each step found; a step that did not run is `None`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ValidationResults {
     pub offline: bool,
@@ -51,7 +47,6 @@ pub struct ValidationResults {
     pub keys: Option<CheckedKeys>,
     pub env_file: Option<CheckedEnvFile>,
     pub values: Vec<CheckedValue>,
-    /// What stopped the run before every step finished.
     pub error: Option<Vec<u16>>,
 }
 

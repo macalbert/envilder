@@ -1,15 +1,12 @@
 #![allow(non_snake_case)]
 
-//! Real child processes, so each platform runs its own cases.
-
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 use envilder_cli::domain::ports::process_runner::{ProcessError, ProcessRequest, ProcessRunner};
 use envilder_cli::infrastructure::process::system_process_runner::SystemProcessRunner;
 use envilder_core::domain::exec_exit_code::ChildExit;
 
-/// One at a time: a signal sent to the tests reaches every runner, and a
-/// script still open for writing cannot start.
+/// One at a time: a signal sent to the tests reaches every runner.
 fn alone() -> MutexGuard<'static, ()> {
     static PROCESSES: Mutex<()> = Mutex::new(());
     PROCESSES.lock().unwrap_or_else(PoisonError::into_inner)

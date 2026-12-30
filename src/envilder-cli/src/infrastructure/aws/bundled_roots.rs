@@ -5,8 +5,7 @@ use aws_smithy_http_client::tls::{Provider, TlsContext, TrustStore};
 use base64::Engine;
 use base64::prelude::BASE64_STANDARD;
 
-/// An HTTP client that trusts the bundled roots, only for a machine that has
-/// none, as a slim container. The SDK keeps its own client everywhere else.
+/// Only for a machine without roots, as a slim container.
 pub fn client_without_system_roots() -> Option<SharedHttpClient> {
     if !rustls_native_certs::load_native_certs().certs.is_empty() {
         return None;

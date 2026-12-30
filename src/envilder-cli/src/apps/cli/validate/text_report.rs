@@ -9,7 +9,6 @@ use crate::apps::cli::error_presenter::pad;
 use crate::apps::cli::output::Output;
 use crate::domain::utf16::text;
 
-/// Prints each step as it happens.
 pub struct TextReport;
 
 impl ValidationReport for TextReport {
@@ -191,7 +190,6 @@ impl ValidationReport for TextReport {
     }
 }
 
-/// The longest text, in the UTF-16 units JavaScript counts.
 fn widest<'a>(texts: impl Iterator<Item = &'a String>) -> usize {
     texts
         .map(|text| text.encode_utf16().count())

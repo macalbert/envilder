@@ -27,7 +27,6 @@ pub struct Host<'a> {
     pub sign_in: &'a dyn SsoLogin,
 }
 
-/// The exit code is wider than a byte: exec passes on the one of its command.
 pub fn run(host: &Host, streams: Streams) -> i32 {
     let colors = ColorSupport::detect(host.arguments, host.terminal, host.environment);
     let mut output = Output::new(streams, Palette::when(colors.messages));
@@ -54,8 +53,7 @@ pub fn run(host: &Host, streams: Streams) -> i32 {
     }
 }
 
-/// Help is laid out with the message colors before they are removed, as
-/// Commander does: the codes change where trailing spaces are dropped.
+/// Colors are removed after the layout, as Commander does: they change where spaces are dropped.
 fn colored_as_help(help: String, colors: ColorSupport) -> String {
     if colors.help {
         return help;

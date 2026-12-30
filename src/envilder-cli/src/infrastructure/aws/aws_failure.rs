@@ -16,13 +16,11 @@ const AUTHENTICATION_CODES: [&str; 4] = [
     "IncompleteSignatureException",
 ];
 
-/// Why a call to AWS, or getting the credentials for it, failed.
 #[derive(Debug, Clone)]
 pub struct AwsFailure {
     code: Option<String>,
     reason: String,
     is_authentication: bool,
-    /// The profile whose SSO token is unusable, when that is why it failed.
     expired_session: Option<Option<String>>,
 }
 
@@ -115,9 +113,7 @@ impl AwsFailure {
     }
 }
 
-/// The SDK keeps its SSO token errors private, so their names are all there is
-/// to recognise them by. A name that changes stops matching, and the failure is
-/// reported as any other.
+/// The SDK keeps its SSO token errors private: only their names can recognise them.
 fn is_sso_token_failure(error: &(dyn Error + 'static)) -> bool {
     std::iter::successors(Some(error), |cause| (*cause).source()).any(|cause| {
         let shape = format!("{cause:?}");
@@ -127,7 +123,6 @@ fn is_sso_token_failure(error: &(dyn Error + 'static)) -> bool {
     })
 }
 
-/// The SDK wraps the cause in several layers that only name their own kind.
 fn root_cause(error: &(dyn Error + 'static)) -> String {
     let mut cause = error;
     while let Some(source) = cause.source() {

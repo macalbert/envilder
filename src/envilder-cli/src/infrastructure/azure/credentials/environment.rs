@@ -22,7 +22,6 @@ enum Configured {
     Refused(LinkFailure),
 }
 
-/// `EnvironmentCredential`: a service principal with a secret or a certificate.
 #[derive(Debug)]
 pub struct EnvironmentLink(Configured);
 

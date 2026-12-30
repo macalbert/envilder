@@ -10,7 +10,6 @@ import { promisify } from 'node:util';
 /** The vault must be a subdomain of the resource its challenge asks for. */
 export const FAKE_VAULT_HOST = 'fake.vault.localhost';
 
-/** What the fake vault answers. Unlisted secrets do not exist. */
 export type FakeVaultAccount = {
   readonly secrets?: Readonly<Record<string, string>>;
   readonly disabled?: readonly string[];
@@ -38,7 +37,6 @@ const CHALLENGE =
 const openssl = (...args: readonly string[]) =>
   promisify(execFile)('openssl', [...args]);
 
-/** A throwaway authority and the certificate of the fake vault. */
 export async function createFakeCertificates(
   directory: string,
 ): Promise<FakeCertificates> {

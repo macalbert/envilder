@@ -1,4 +1,3 @@
-/// Whether a declared secret can be resolved, checked without reading it.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum SecretExistenceStatus {
     Exists,
@@ -31,7 +30,6 @@ impl SecretExistenceStatus {
     }
 }
 
-/// The failures counted by status; empty when every secret exists.
 pub fn summarize_failures(statuses: &[SecretExistenceStatus]) -> String {
     FAILING_STATUSES
         .into_iter()

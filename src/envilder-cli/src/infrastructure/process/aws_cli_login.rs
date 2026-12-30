@@ -4,7 +4,6 @@ use std::process::{Command, Stdio};
 
 use crate::domain::ports::sso_login::{LoginOutcome, LoginOutput, SsoLogin};
 
-/// `aws sso login`, through the AWS CLI of the machine.
 pub struct AwsCliLogin {
     program: PathBuf,
 }

@@ -1,5 +1,3 @@
-//! The configuration of a run and the provider it chooses.
-
 use envilder_core::domain::json_document::{JsonObject, JsonValue};
 use envilder_core::domain::map_file_target::resolve_map_file_target;
 use envilder_core::domain::provider_configuration::{ProviderProblem, select_provider};
@@ -18,10 +16,8 @@ const OVERRIDES: [(&str, &str); 3] = [
     ("profile", "--profile"),
 ];
 
-/// Why a command cannot go on.
 pub enum Stop {
     Error(CliError),
-    /// Already explained to the user.
     Reported,
 }
 
@@ -31,7 +27,6 @@ impl From<CliError> for Stop {
     }
 }
 
-/// The `$config` of the map file with the options that override it.
 pub struct Configuration(JsonValue);
 
 impl Configuration {
@@ -86,7 +81,6 @@ impl Configuration {
         }
     }
 
-    /// The provider name as the map file target resolves it.
     pub fn target_provider(&self) -> Result<String, CliError> {
         resolve_map_file_target(&self.0)
             .map(|target| target.provider)

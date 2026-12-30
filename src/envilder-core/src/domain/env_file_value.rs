@@ -1,17 +1,11 @@
-//! How a value is written after a key so that it reads back unaltered.
-
 use super::env_file::{is, is_quote, is_whitespace, parse_env_file_entries};
 
-/// Returns the first representation that reads back as `value`, keeping the
-/// delimiter of the value it replaces when that still works. `None` when the
-/// format cannot hold it.
 pub(super) fn serialize_value(key: &str, value: &[u16], replaced: &[u16]) -> Option<Vec<u16>> {
     candidates(value, existing_quote(replaced))
         .into_iter()
         .find(|candidate| reads_back_as(key, candidate, value))
 }
 
-/// Whether the line `key=candidate` loads exactly that key with that value.
 pub(super) fn reads_back_as(key: &str, candidate: &[u16], expected: &[u16]) -> bool {
     let mut line: Vec<u16> = key.encode_utf16().collect();
     line.push(u16::from(b'='));
@@ -27,7 +21,6 @@ pub(super) fn reads_back_as(key: &str, candidate: &[u16], expected: &[u16]) -> b
 
 fn candidates(value: &[u16], preferred: Option<u16>) -> Vec<Vec<u16>> {
     let has_line_break = value.iter().any(|&unit| is_line_break(unit));
-    // Only the escapes of double quotes keep the assignment on one line.
     let quotes = match has_line_break {
         true => *b"\"'`",
         false => *b"'\"`",
@@ -53,8 +46,7 @@ fn quoted_candidates(value: &[u16], quote: u16) -> Vec<Vec<u16>> {
     if !is(quote, b'"') {
         return vec![raw];
     }
-    // `\n` and `\r` are expanded inside double quotes only: the encoded form
-    // carries real line breaks and the raw form carries them written out.
+    // Only double quotes expand `\n` and `\r`, so both forms are tried.
     vec![surround(&encode_line_breaks(value), quote), raw]
 }
 

@@ -25,7 +25,6 @@ pub fn render_error(palette: Palette, error: &CliError) -> String {
     lines.join("\n")
 }
 
-/// The command that signs in again.
 pub fn sso_login_command(profile: Option<&str>) -> String {
     match profile {
         Some(profile) => format!("aws sso login --profile {profile}"),
@@ -146,7 +145,6 @@ fn is_denial(reason: &str) -> bool {
     denied || reason.contains("not authorized") || reason.contains("forbidden")
 }
 
-/// Pads as JavaScript `padEnd` does, counting UTF-16 units.
 pub fn pad(text: &str, width: usize) -> String {
     let length = text.encode_utf16().count();
     format!("{text}{}", " ".repeat(width.saturating_sub(length)))

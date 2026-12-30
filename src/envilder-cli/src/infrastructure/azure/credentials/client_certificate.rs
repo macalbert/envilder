@@ -1,5 +1,4 @@
-//! The signed assertion a certificate signs in with. `azure_identity` needs
-//! OpenSSL for this, so it is signed here with the library TLS already uses.
+//! Signed here because `azure_identity` needs OpenSSL for it.
 
 use std::fmt;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -18,8 +17,6 @@ use serde_json::{Value, json};
 
 const LIFETIME_SECONDS: u64 = 600;
 
-/// Whether the certificates travel with the assertion, as subject name and
-/// issuer authentication needs.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CertificateChain {
     Sent,

@@ -5,7 +5,6 @@ use azure_core::Bytes;
 use azure_core::http::headers::Headers;
 use azure_core::http::{AsyncRawResponse, Body, HttpClient, Request, StatusCode};
 
-/// Answers every token request and keeps what was sent.
 #[derive(Debug, Default)]
 pub struct FakeTokenEndpoint(Mutex<String>);
 

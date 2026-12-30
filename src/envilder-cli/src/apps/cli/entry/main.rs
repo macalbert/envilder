@@ -41,7 +41,6 @@ fn main() -> ExitCode {
     exit_with(exit_code)
 }
 
-/// `ExitCode` carries one byte, and the exit code of a command can be wider.
 fn exit_with(exit_code: i32) -> ExitCode {
     if let Ok(exit_code) = u8::try_from(exit_code) {
         return ExitCode::from(exit_code);
@@ -51,8 +50,7 @@ fn exit_with(exit_code: i32) -> ExitCode {
     process::exit(exit_code)
 }
 
-/// Consoles that predate virtual terminals need it switched on; a failure only
-/// means the console cannot show colors.
+/// Consoles that predate virtual terminals need it switched on.
 #[cfg(windows)]
 fn enable_colors() {
     let _ = enable_ansi_support::enable_ansi_support();

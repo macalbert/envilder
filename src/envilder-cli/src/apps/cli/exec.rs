@@ -34,8 +34,6 @@ const INCOMPATIBLE_ROOT_OPTIONS: [&str; 6] = [
     "--ssm-path",
 ];
 
-/// How exec writes: everything on stderr, and on GitHub Actions each message
-/// on one line the runner cannot read as a command.
 #[derive(Clone, Copy)]
 enum Log {
     Plain,
@@ -104,8 +102,7 @@ pub fn run(host: &Host, output: &mut Output, invocation: &Invocation) -> i32 {
     }
 }
 
-/// One whole run: the command starts only after every secret resolved, so a
-/// retry never starts it twice.
+/// The command starts only after every secret resolved, so a retry never starts it twice.
 fn execute(
     host: &Host,
     output: &mut Output,
@@ -196,8 +193,7 @@ fn find_forbidden_option(options: &Options) -> Option<&'static str> {
         .then_some("Single-secret push options cannot be used with exec.")
 }
 
-/// Options exec supports are shown moved after it; the others are named only,
-/// because their values can be secrets.
+/// Unsupported options are named only: their values can be secrets.
 fn find_misplaced_root_options(
     invocation: &Invocation,
     program: &str,

@@ -243,7 +243,6 @@ impl ProcessRunner for FakeProcesses {
     }
 }
 
-/// A terminal with nobody typing, unless a test says so.
 #[derive(Default)]
 pub struct FakeConsole {
     pub is_stdin_terminal: bool,
@@ -265,7 +264,6 @@ impl Console for FakeConsole {
     }
 }
 
-/// Signing in clears the failure of the vault, as a restored session would.
 #[derive(Default)]
 pub struct FakeSignIn {
     pub outcome: Option<LoginOutcome>,

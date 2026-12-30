@@ -1,8 +1,5 @@
 use envilder_core::domain::json_document::{JsonObject, JsonValue};
 
-/// The entries of a JavaScript object built by assigning `entries` in order:
-/// integer-like keys first and a repeated key keeps its last value. The order
-/// is the one the core writes JSON in.
 pub fn as_javascript_object(
     entries: impl IntoIterator<Item = (Vec<u16>, JsonValue)>,
 ) -> Vec<(String, JsonValue)> {

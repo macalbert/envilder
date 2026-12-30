@@ -1,5 +1,3 @@
-//! Offers to sign in again when the SSO session of the profile has expired.
-
 use crate::apps::cli::error_presenter::{render_error, sso_login_command};
 use crate::apps::cli::output::Output;
 use crate::apps::cli::provider_setup::Stop;
@@ -8,8 +6,6 @@ use crate::domain::cli_error::CliError;
 use crate::domain::ports::console::Console;
 use crate::domain::ports::sso_login::{LoginOutcome, LoginOutput, SsoLogin};
 
-/// Which run of the command this is: a retry needs a provider that has not
-/// kept the failed session.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Attempt {
     First,

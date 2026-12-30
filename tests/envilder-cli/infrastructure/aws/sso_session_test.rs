@@ -1,14 +1,12 @@
 #![allow(non_snake_case)]
 
-//! Runs the built command line with a fake home, whose cached SSO tokens are
-//! unusable. Nothing reaches a network: credentials fail before any request.
+//! Nothing reaches a network: credentials fail before any request.
 
 use std::fs;
 use std::path::PathBuf;
 use std::process::{Command, Output};
 
-/// The SHA-1 of the start URL and of the session name, as the SDK names the
-/// cache files.
+/// Named as the SDK does: the SHA-1 of the start URL and of the session name.
 const LEGACY_TOKEN_FILE: &str = "5204ceb867674c6a29231a1cd49fc67ad320fd5c.json";
 const SESSION_TOKEN_FILE: &str = "c053ecf9ed41df0311b9df13cc6c3b6078d2d3c2.json";
 

@@ -71,8 +71,7 @@ async fn end(child: &mut Child, signal: i64) -> ChildExit {
     ChildExit::Signal(signal)
 }
 
-/// As libuv does: the command dies when Envilder is killed. Without a job the
-/// command still runs.
+/// As libuv does: the command dies when Envilder is killed.
 fn tie_to_envilder(child: &Child) -> Option<Job> {
     let mut limits = ExtendedLimitInfo::new();
     limits
@@ -84,7 +83,6 @@ fn tie_to_envilder(child: &Child) -> Option<Job> {
     Some(job)
 }
 
-/// The value the child will see, or the one of Envilder.
 fn child_variable(request: &ProcessRequest, name: &str) -> String {
     request
         .added
@@ -141,7 +139,6 @@ fn command_of(launch: &Launch) -> Command {
     }
 }
 
-/// The codes libuv names for the failures of `CreateProcess`.
 fn start_error(error: &io::Error) -> ProcessError {
     match error.raw_os_error() {
         Some(2 | 3) => ProcessError::NotFound,
