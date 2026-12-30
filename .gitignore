@@ -389,3 +389,7 @@ dist/
 # Astro
 .astro/
 
+
+# Native CLI binary built by scripts/cli.mjs
+src/envilder-cli/dist/
+src/envilder-cli/target/
