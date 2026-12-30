@@ -50,23 +50,13 @@ src/website/                 Astro documentation website
 src/lambdas/adoption-stats/  Private .NET Lambda behind the home page numbers
 skills/envilder/             Public Agent Skill for Envilder users (not for contributors)
 tests/                       Mirrors src/ structure
-e2e/                         End-to-end tests (TestContainers)
+e2e/                         Tests that cover no single file (TestContainers)
 ```
 
-Folder rules ([ADR-0016](../docs/adr/0016-repository-layout.md)), checked by
-`node scripts/check-repository-layout.mjs` in `pnpm lint` and CI:
-
-- `src` and `tests` are separate folders at the root, and no folder inside
-  `src` is named `src`.
-- `tests` mirrors `src`: a test has the relative path and the name of the file
-  it tests, plus the affix of its language (`Cli.ts` and `Cli.test.ts`,
-  `map_file.rs` and `map_file_test.rs`, `X.cs` and `XTests.cs`, `x.py` and
-  `test_x.py`). One test file per source file.
-- Tests that cover no single file (end to end, acceptance, parity, schema,
-  public contract) go in `e2e/`. Test helpers go in a `support` folder of their
-  package under `tests`.
-- `scripts/check-repository-layout.pending.txt` lists the paths that still
-  break a rule. Remove a line when you fix its path; never add one.
+**Folder rules (mandatory):** no `src` inside `src`; `tests` mirrors `src`, one
+test file per source file; tests of no single file go in `e2e/`, helpers in
+`support`. Before creating a file, read
+[Where everything goes](../CONTRIBUTING.md#where-everything-goes).
 
 ## Gotchas
 

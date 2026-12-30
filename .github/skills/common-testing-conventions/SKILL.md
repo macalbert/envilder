@@ -143,6 +143,12 @@ the same machine.
 - If deterministic isolation is not practical, select a different verification
   mechanism or report the limitation explicitly.
 
+### 6. Test Location
+
+`tests` mirrors `src` with one test file per source file; tests of no single file
+go in `e2e/`, helpers in `support`. The full rules are in
+[Where everything goes](../../../CONTRIBUTING.md#where-everything-goes).
+
 ## Test Class Structure (C#)
 
 ```csharp

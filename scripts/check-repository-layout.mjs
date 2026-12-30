@@ -5,10 +5,13 @@ import { pathToFileURL } from 'node:url';
 
 export const PENDING_LIST = 'scripts/check-repository-layout.pending.txt';
 
+const RULES =
+  'See "Where everything goes" in CONTRIBUTING.md#where-everything-goes.';
+
 // Every pattern matches a file name; `test` captures the name of the source.
 const LANGUAGES = [
   {
-    code: /^(.+)\.(?:[cm]?[jt]s|[jt]sx)$/,
+    code: /^(.+)\.(?:[cm]?[jt]s|[jt]sx|astro)$/,
     test: /^(.+)\.(?:test|spec)\.(?:[cm]?[jt]s|[jt]sx)$/,
     testName: (name, file) =>
       file.endsWith('x') ? `${name}.test.tsx` : `${name}.test.ts`,
@@ -207,12 +210,15 @@ export function checkRepository(cwd) {
   const errors = [
     ...violations
       .filter(({ path }) => !known.has(path))
-      .map(({ path, problem }) => `::error file=${path}::${path}: ${problem}.`),
+      .map(
+        ({ path, problem }) =>
+          `::error file=${path}::${path}: ${problem}. ${RULES}`,
+      ),
     ...pending
       .filter(({ path }) => !violating.has(path))
       .map(
         ({ path, line }) =>
-          `::error file=${PENDING_LIST},line=${line}::${path} no longer breaks a rule: remove it from the list.`,
+          `::error file=${PENDING_LIST},line=${line}::${path} no longer breaks a rule: remove it from the list. ${RULES}`,
       ),
   ];
   if (errors.length > 0) {

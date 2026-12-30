@@ -115,8 +115,8 @@ node scripts/check-test-try-blocks.mjs
 
 ## `check-repository-layout.mjs`
 
-Fails when a tracked path breaks the folder rules of
-[ADR-0016](../docs/adr/0016-repository-layout.md): a folder named `src` inside
+Fails when a tracked path breaks the
+[folder rules](../CONTRIBUTING.md#where-everything-goes): a folder named `src` inside
 the root `src`, a test that does not mirror a source file, or a test helper
 outside a `support` folder. Each error names the path and where it belongs.
 

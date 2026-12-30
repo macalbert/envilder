@@ -20,28 +20,14 @@ more folders are about to move. The rules have to be written down first.
 
 ### 1. Rules
 
-They apply to every language, without exceptions.
+One set of rules applies to every language, without exceptions: `src` and `tests`
+are separate root folders, no folder inside `src` is named `src`, `tests` mirrors
+`src` with one test file per source file, tests of no single file go in `e2e/`,
+and test helpers go in `support`, the only name exempt from the mirror.
 
-1. `src` and `tests` are two separate folders at the root of the repository.
-2. No folder inside the root `src` is named `src`.
-3. `tests` mirrors `src`. A test file has the relative path and the name of the
-   file it tests, plus the affix of its language. There is one test file per
-   source file. A source file does not need a test.
-4. A test that covers no single file (end to end, acceptance, parity between the
-   two CLIs, schema, public contract) belongs in the root `e2e/`. A test helper
-   (fake, container, fixture) belongs in a `support` folder of its package under
-   `tests`. `support` is the only name exempt from the mirror.
-
-| Language | Source | Test |
-| -------- | ------ | ---- |
-| TypeScript, JavaScript | `Cli.ts` | `Cli.test.ts` (`.test.tsx` for a `.tsx` or `.jsx` file) |
-| Rust | `map_file.rs` | `map_file_test.rs` |
-| C# | `X.cs` | `XTests.cs` |
-| Python | `x.py` | `test_x.py` |
-
-Files a test tool needs at a fixed place are not test files: `conftest.py`,
-`__init__.py`, `vitest.config.ts`, `GlobalSuppressions.cs`, `*.d.ts` and the
-manifests.
+The full rules, and the table with the place of each kind of file, are in
+[Where everything goes](../../CONTRIBUTING.md#where-everything-goes). That is the
+only full copy: other documents link to it.
 
 ### 2. Target tree
 
@@ -84,8 +70,8 @@ the valid ones.
 
 ### 3. Automatic check
 
-`scripts/check-repository-layout.mjs` checks rules 2, 3 and 4 on the tracked
-files. It runs in `pnpm lint` and in the `repository-layout.yml` workflow.
+`scripts/check-repository-layout.mjs` checks the nested `src` folders,
+the mirror and the place of the helpers on the tracked files. It runs in `pnpm lint` and in the `repository-layout.yml` workflow.
 
 `scripts/check-repository-layout.pending.txt` holds the paths that already broke
 a rule. A path that breaks a rule and is not listed fails the check, and so does

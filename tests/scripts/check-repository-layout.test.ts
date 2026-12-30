@@ -52,7 +52,7 @@ describe('checkRepository', () => {
     expect(actual).toEqual({
       exitCode: 1,
       message: expect.stringMatching(
-        /^::error file=tests\/app\/a\.test\.ts::.*tests\/app\/core\/a\.test\.ts/,
+        /^::error file=tests\/app\/a\.test\.ts::.*tests\/app\/core\/a\.test\.ts.*CONTRIBUTING\.md#where-everything-goes/,
       ),
     });
   });
@@ -71,7 +71,7 @@ describe('checkRepository', () => {
     expect(actual).toEqual({
       exitCode: 1,
       message: expect.stringMatching(
-        /^::error file=scripts\/check-repository-layout\.pending\.txt,line=2::tests\/app\/a\.test\.ts /,
+        /^::error file=scripts\/check-repository-layout\.pending\.txt,line=2::tests\/app\/a\.test\.ts .*CONTRIBUTING\.md#where-everything-goes/,
       ),
     });
   });
@@ -130,6 +130,7 @@ describe('findViolations of the mirror', () => {
   it.each([
     ['src/app/Cli.ts', 'tests/app/Cli.test.ts'],
     ['src/app/View.tsx', 'tests/app/View.test.tsx'],
+    ['src/app/Hero.astro', 'tests/app/Hero.test.ts'],
     ['src/app/launcher.js', 'tests/app/launcher.test.ts'],
     ['src/app/map_file.rs', 'tests/app/map_file_test.rs'],
     ['src/app/Client.cs', 'tests/app/ClientTests.cs'],
