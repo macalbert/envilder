@@ -4,7 +4,8 @@ use std::future::Future;
 use std::sync::Arc;
 
 use azure_core::credentials::TokenCredential;
-use azure_core::http::{HttpClient, Transport};
+use azure_core::http::{ExponentialRetryOptions, HttpClient, RetryOptions, Transport};
+use azure_core::time::Duration;
 use azure_security_keyvault_secrets::models::SetSecretParameters;
 use azure_security_keyvault_secrets::{ResourceExt, SecretClient, SecretClientOptions};
 use envilder_core::domain::secret_existence::SecretExistenceStatus;
@@ -31,6 +32,9 @@ const SEGMENT: &AsciiSet = &NON_ALPHANUMERIC
     .remove(b'(')
     .remove(b')');
 
+const MAX_RETRIES: u32 = 3;
+const FIRST_RETRY_DELAY: Duration = Duration::seconds(1);
+
 pub struct AzureKeyVaultSecretProvider {
     runtime: Runtime,
     client: Result<Arc<SecretClient>, String>,
@@ -49,6 +53,11 @@ impl AzureKeyVaultSecretProvider {
             .expect("the async runtime starts");
         let mut options = SecretClientOptions::default();
         options.client_options.transport = Some(Transport::new(transport));
+        options.client_options.retry = RetryOptions::exponential(ExponentialRetryOptions {
+            initial_delay: FIRST_RETRY_DELAY,
+            max_retries: MAX_RETRIES,
+            ..Default::default()
+        });
         let client = SecretClient::new(vault_url, credential, Some(options))
             .map(Arc::new)
             .map_err(|error| reason(&error));
