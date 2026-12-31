@@ -1,0 +1,110 @@
+---
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<dialog class="demo-dialog" aria-label={t.demo.videoLabel} data-demo-dialog>
+  <div class="demo-dialog-body">
+    <form method="dialog">
+      <button type="submit" class="btn btn-outline demo-dialog-close">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M1 1h2v2h2v2h2V3h2V1h2v2H9v2H7v2h2v2h2v2H9V9H7V7H5v2H3v2H1V9h2V7h2V5H3V3H1z"/>
+        </svg>
+        {t.demo.close}
+      </button>
+    </form>
+    <video
+      src={t.demo.videoUrl}
+      poster="/Envilder-demo-poster.webp"
+      width="1920"
+      height="1080"
+      preload="none"
+      controls
+      playsinline
+      aria-label={t.demo.videoLabel}></video>
+  </div>
+</dialog>
+
+<script>
+  const trigger = document.querySelector<HTMLElement>('[data-demo-open]');
+  const dialog =
+    document.querySelector<HTMLDialogElement>('[data-demo-dialog]');
+  const video = dialog?.querySelector('video');
+  const pageVideo = document.querySelector<HTMLVideoElement>('#demo video');
+
+  if (trigger && dialog && video) {
+    trigger.setAttribute('aria-haspopup', 'dialog');
+
+    trigger.addEventListener('click', (event) => {
+      event.preventDefault();
+      pageVideo?.pause();
+      dialog.showModal();
+      video.focus();
+      video.play().catch(() => undefined);
+    });
+
+    dialog.addEventListener('click', (event) => {
+      if (event.target !== video) {
+        dialog.close();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      video.pause();
+      trigger.focus();
+    });
+  }
+</script>
+
+<style>
+  .demo-dialog {
+    width: min(
+      100vw - 2 * var(--space-md),
+      (100dvh - 8rem) * 16 / 9
+    );
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: none;
+    background: none;
+    overflow: visible;
+  }
+
+  .demo-dialog::backdrop {
+    background: var(--color-bg);
+    opacity: 0.92;
+  }
+
+  .demo-dialog-body {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .demo-dialog-body form {
+    justify-self: end;
+  }
+
+  .demo-dialog-close {
+    padding: var(--space-sm) var(--space-md);
+    min-height: 44px;
+  }
+
+  .demo-dialog video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 4px solid var(--color-border);
+    box-shadow: var(--pixel-shadow);
+  }
+
+  :global(html:has([data-demo-dialog][open])) {
+    overflow: hidden;
+  }
+</style>

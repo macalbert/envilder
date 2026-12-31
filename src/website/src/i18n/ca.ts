@@ -55,7 +55,6 @@ export const ca: Translations = {
     descOr: '·',
     descSuffix: ' · GitHub Action · SDKs de runtime',
     getStarted: '▶ Comença',
-    viewOnGithub: '★ Veure a GitHub',
     tabGroupCli: 'CLI',
     tabGroupSdk: 'SDK',
     tabPull: 'pull',
@@ -114,6 +113,7 @@ export const ca: Translations = {
     videoLabel:
       "Vídeo de demostració d'Envilder, narrat i subtitulat en català",
     play: 'Mira la demo (2 min)',
+    close: 'Tanca',
   },
   howItWorks: {
     title: 'Com ',

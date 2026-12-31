@@ -1,5 +1,6 @@
 ---
 import { useTranslations } from '../i18n/utils';
+import DemoDialog from './DemoDialog.astro';
 import TerminalMockup from './TerminalMockup.astro';
 
 interface Props {
@@ -617,14 +618,12 @@ const tabRows = [
           {t.hero.getStarted}
         </a>
         <a
-          href="https://github.com/macalbert/envilder"
+          href="#demo"
           class="btn btn-outline"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-analytics-event="click_github"
-          data-analytics-placement="hero"
+          data-demo-open
+          data-analytics-event="play_demo_hero"
         >
-          {t.hero.viewOnGithub}
+          {t.demo.play}
         </a>
       </div>
 
@@ -716,6 +715,7 @@ const tabRows = [
   </div>
 
   <div class="hero-gradient"></div>
+  <DemoDialog lang={lang} />
 </section>
 
 <style>
@@ -1096,6 +1096,20 @@ const tabRows = [
   @media (prefers-reduced-motion: reduce) {
     .hero-term-screen :global(.cursor) {
       animation: none;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .hero {
+      padding-top: calc(var(--nav-height) + var(--space-xl));
+    }
+
+    .hero-actions {
+      gap: var(--space-sm);
+    }
+
+    .hero-actions .btn {
+      padding-block: 0.75rem;
     }
   }
 

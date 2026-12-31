@@ -5,6 +5,7 @@ type AnalyticsEventName =
   | 'copy_code'
   | 'copy_install_command'
   | 'play_demo'
+  | 'play_demo_hero'
   | 'select_provider'
   | 'select_runtime';
 
@@ -15,6 +16,7 @@ const eventNames = new Set<AnalyticsEventName>([
   'copy_code',
   'copy_install_command',
   'play_demo',
+  'play_demo_hero',
   'select_provider',
   'select_runtime',
 ]);
