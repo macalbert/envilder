@@ -805,7 +805,7 @@ describe('Static website SEO', () => {
     const actual = homePages.map((file) => {
       const html = readDistFile(file);
       const visibleQuestions = [
-        ...html.matchAll(/<summary(?:\s[^>]*)?>([\s\S]*?)<\/summary>/g),
+        ...html.matchAll(/<h3 data-question[^>]*>([\s\S]*?)<\/h3>/g),
       ].map((match) => match[1].trim());
       const faqSchema = [
         ...html.matchAll(
@@ -914,7 +914,6 @@ describe('Static website SEO', () => {
       hasGetStartedEvent: true,
       hasGitHubEvent: true,
       hasPackageEvent: true,
-      hasRuntimeEvent: true,
       hasCopyCodeEvent: true,
       hasCopyInstallEvent: true,
       sendsCodeAsAnalyticsLabel: false,
@@ -930,7 +929,6 @@ describe('Static website SEO', () => {
       ),
       hasGitHubEvent: html.includes('data-analytics-event="click_github"'),
       hasPackageEvent: html.includes('data-analytics-event="click_package"'),
-      hasRuntimeEvent: html.includes('data-analytics-event="select_runtime"'),
       hasCopyCodeEvent: html.includes('data-analytics-event="copy_code"'),
       hasCopyInstallEvent: html.includes(
         'data-analytics-event="copy_install_command"',

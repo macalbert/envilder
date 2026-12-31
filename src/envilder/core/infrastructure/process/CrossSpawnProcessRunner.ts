@@ -28,6 +28,8 @@ export class CrossSpawnProcessRunner implements IProcessRunner {
   run(request: ProcessRequest): Promise<ProcessExit> {
     return new Promise((resolve, reject) => {
       let child: ChildProcess;
+      // Before `spawn`, which can return after the command is already running.
+      const removeSignalForwarding = forwardSignals(() => child);
       try {
         child = spawn(request.command, request.args, {
           env: request.env,
@@ -35,11 +37,11 @@ export class CrossSpawnProcessRunner implements IProcessRunner {
           shell: false,
         });
       } catch (error) {
+        removeSignalForwarding();
         reject(toSpawnError(error, request.command));
         return;
       }
 
-      const removeSignalForwarding = forwardSignals(child);
       let settled = false;
       const settle = (finish: () => void) => {
         if (settled) {
@@ -73,9 +75,10 @@ export class CrossSpawnProcessRunner implements IProcessRunner {
   }
 }
 
-function forwardSignals(child: ChildProcess): () => void {
+function forwardSignals(startedChild: () => ChildProcess): () => void {
   const listeners = new Map<NodeJS.Signals, () => void>();
   const forward = (signal: NodeJS.Signals) => () => {
+    const child = startedChild();
     if (child.exitCode === null && child.signalCode === null) {
       child.kill(signal);
     }

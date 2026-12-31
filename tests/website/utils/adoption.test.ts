@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   displayCount,
+  displayDownloads,
   fetchCurrentStats,
   fetchPublishedStats,
 } from '../../../src/website/src/utils/adoption';
@@ -96,6 +97,50 @@ describe('displayCount', () => {
   ])('Should_ShowNothing_When_CountIs%s', (_case, value) => {
     // Act
     const actual = displayCount(value, 'en');
+
+    // Assert
+    expect(actual).toBe('');
+  });
+});
+
+describe('displayDownloads', () => {
+  it.each([
+    ['en', '13,000'],
+    ['ca', '13.000'],
+    ['es', '13.000'],
+  ])('Should_RoundDownToThousands_When_LanguageIs_%s', (lang, expected) => {
+    // Arrange
+    const stats = {
+      npmLastMonth: 6521,
+      pypiLastMonth: 1544,
+      nugetLastMonth: 5399,
+    };
+
+    // Act
+    const actual = displayDownloads(stats, lang);
+
+    // Assert
+    expect(actual).toBe(expected);
+  });
+
+  it('Should_CountKnownRegistries_When_OneNumberIsMissing', () => {
+    // Arrange
+    const stats = { npmLastMonth: 6521, nugetLastMonth: 5399 };
+
+    // Act
+    const actual = displayDownloads(stats, 'en');
+
+    // Assert
+    expect(actual).toBe('11,000');
+  });
+
+  it.each([
+    ['NothingIsKnown', {}],
+    ['TotalIsUnderAThousand', { npmLastMonth: 999 }],
+    ['NumberIsInvalid', { npmLastMonth: '6521' as unknown as number }],
+  ])('Should_ShowNothing_When_%s', (_case, stats) => {
+    // Act
+    const actual = displayDownloads(stats, 'en');
 
     // Assert
     expect(actual).toBe('');
