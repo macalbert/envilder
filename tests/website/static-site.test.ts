@@ -828,19 +828,23 @@ describe('Static website SEO', () => {
     expect(actual).toEqual(expected);
   });
 
-  it('Should_OfferTheDemoVideoWithoutDownloadingIt_When_HomePagesAreBuilt', () => {
+  it('Should_OfferTheDemoVideoInThePageLanguageWithoutDownloadingIt_When_HomePagesAreBuilt', () => {
     // Arrange
-    const homePages = ['index.html', 'ca/index.html', 'es/index.html'];
-    const expected = homePages.map(() => ({
+    const homePages = [
+      { file: 'index.html', lang: 'en' },
+      { file: 'ca/index.html', lang: 'ca' },
+      { file: 'es/index.html', lang: 'es' },
+    ];
+    const expected = homePages.map(({ lang }) => ({
       preload: 'none',
-      videoUrl: 'https://files.envilder.com/envilder-demo-v1.mp4',
+      videoUrl: `https://files.envilder.com/envilder-demo-${lang}-v1.mp4`,
       publishesPoster: true,
       autoplays: false,
     }));
 
     // Act
-    const actual = homePages.map((page) => {
-      const [video = ''] = getTags(readDistFile(page), 'video');
+    const actual = homePages.map(({ file }) => {
+      const [video = ''] = getTags(readDistFile(file), 'video');
 
       return {
         preload: getAttribute(video, 'preload'),
