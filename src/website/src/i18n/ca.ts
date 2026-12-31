@@ -110,9 +110,10 @@ export const ca: Translations = {
     titleAccent: 'en acció',
     subtitle:
       "D'una clau d'API que falta a l'app en marxa, sense escriure cap fitxer .env.",
+    videoUrl: 'https://files.envilder.com/envilder-demo-ca-v1.mp4',
     videoLabel:
-      "Vídeo de demostració d'Envilder, narrat i subtitulat en anglès",
-    play: 'Mira la demo (1 min)',
+      "Vídeo de demostració d'Envilder, narrat i subtitulat en català",
+    play: 'Mira la demo (2 min)',
   },
   howItWorks: {
     title: 'Com ',
