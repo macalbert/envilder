@@ -21,7 +21,7 @@ pnpm verify:gha         # Fails if GHA bundle is stale
 pnpm core:check         # Rust core: rustfmt, clippy and tests (Docker)
 pnpm core:build         # Regenerates the WebAssembly module of the Rust core (Docker)
 pnpm cli:check          # Native CLI: rustfmt, clippy and tests (Docker)
-pnpm cli:build          # Linux binary of the native CLI, in src/envilder-cli/dist (Docker)
+pnpm cli:build          # Linux binary of the native CLI, in src/cli/dist (Docker)
 ```
 
 Always run before committing: `pnpm lint && pnpm test && pnpm verify:gha`
@@ -40,8 +40,8 @@ Always run before committing: `pnpm lint && pnpm test && pnpm verify:gha`
 src/envilder/apps/cli/       CLI entry point (commander)
 src/envilder/apps/gha/       GitHub Action entry point
 src/envilder/apps/shared/    Shared DI container configuration
-src/envilder-core/           Shared rules in Rust, embedded in the CLI and GHA (ADR-0015)
-src/envilder-cli/            Native CLI in Rust, not published yet (ADR-0015)
+src/core/                    Shared rules in Rust, embedded in the CLI and GHA (ADR-0015)
+src/cli/                     Native CLI in Rust, not published yet (ADR-0015)
 src/envilder/core/domain/    Pure business logic, ports, errors
 src/envilder/core/application/ Command/Handler use cases
 src/envilder/core/infrastructure/ Provider adapters (AWS, Azure)
@@ -62,12 +62,12 @@ test file per source file; tests of no single file go in `e2e/`, helpers in
 
 - After any code change touching CLI or GHA, run `pnpm build:gha`: CI will
   reject stale bundles via `pnpm verify:gha`.
-- After changing `src/envilder-core/`, run `pnpm core:check`, `pnpm core:build`
+- After changing `src/core/`, run `pnpm core:check`, `pnpm core:build`
   and then `pnpm build:gha`, and commit the generated files: CI rebuilds the
   module and rejects a stale one. The Rust toolchain runs in Docker,
   natively on x64 and arm64.
-- `src/envilder-cli/` has to behave exactly like the Node.js CLI: change both
-  together. `tests/envilder-cli/` compares them when `ENVILDER_NATIVE_BIN`
+- `src/cli/` has to behave exactly like the Node.js CLI: change both
+  together. `e2e/native-cli/` compares them when `ENVILDER_NATIVE_BIN`
   points to the binary (CI does, on Linux and Windows), and is skipped
   otherwise. On Windows and macOS the Linux binary of `pnpm cli:build` only
   runs inside a Linux container.

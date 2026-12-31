@@ -63,10 +63,11 @@ jobs:
               - "scripts/core.mjs"
               - "scripts/cli.mjs"
               - "scripts/rust-docker.mjs"
-              - "src/envilder-core/**"
-              - "tests/envilder-core/**"
-              - "src/envilder-cli/**"
-              - "tests/envilder-cli/**"
+              - "src/core/**"
+              - "tests/core/**"
+              - "src/cli/**"
+              - "tests/cli/**"
+              - "e2e/native-cli/**"
               # The native CLI is compared with the Node.js one.
               - "src/envilder/**"
               - "package.json"
@@ -167,8 +168,8 @@ jobs:
       - name: 👯 Mirror Mode (Compare the native CLI with the Node.js CLI)
         if: env.IS_RELEVANT == 'true'
         env:
-          ENVILDER_NATIVE_BIN: src/envilder-cli/dist/envilder
-        run: pnpm build && pnpm exec vitest run tests/envilder-cli
+          ENVILDER_NATIVE_BIN: src/cli/dist/envilder
+        run: pnpm build && pnpm exec vitest run tests/cli e2e/native-cli
 
   # Releases will ship a Windows binary, which the pinned Linux image cannot
   # build, so the runner's own rustup installs the toolchain of the crate.
@@ -187,7 +188,7 @@ jobs:
           persist-credentials: false
 
       - name: 🏁 Flagpole (Lint and test the native CLI)
-        working-directory: src/envilder-cli
+        working-directory: src/cli
         run: |
           rustup toolchain install
           cargo clippy --locked --all-targets -- -D warnings
@@ -210,11 +211,11 @@ jobs:
 
       - name: 👯 Mirror Mode (Compare the native CLI with the Node.js CLI)
         env:
-          ENVILDER_NATIVE_BIN: src/envilder-cli/target/release/envilder.exe
+          ENVILDER_NATIVE_BIN: src/cli/target/release/envilder.exe
         run: |
           pnpm build
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          pnpm exec vitest run tests/envilder-cli
+          pnpm exec vitest run tests/cli e2e/native-cli
 
   powerup-test:
     needs: changes
