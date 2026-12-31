@@ -134,8 +134,9 @@ pub fn banner(palette: Palette) -> String {
             dim("(also records it in envilder.json)")
         ),
         format!(
-            "    {}\n",
-            cyan("envilder --key=API_KEY --value=s3cret --secret-path=/my/path")
+            "    {}  {}\n",
+            cyan("envilder --key=API_KEY --secret-path=/my/path"),
+            dim("# asks for the value, hidden")
         ),
         format!(
             "    {}  {}\n\n",

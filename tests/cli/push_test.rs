@@ -3,8 +3,9 @@
 #[path = "support/in_memory_cli.rs"]
 mod in_memory_cli;
 
+use envilder_cli::domain::hidden_line::HiddenLineOutcome;
 use envilder_cli::domain::ports::secret_provider::ProviderError;
-use in_memory_cli::CliRun;
+use in_memory_cli::{CliRun, FakeConsole};
 
 const SINGLE: [&str; 3] = [
     "--key=API_KEY",
@@ -83,4 +84,133 @@ fn Should_PushNothing_When_VariablesSharingASecretDiffer() {
     assert_eq!(sut.secret("/fake/a"), None);
     assert!(actual.stderr.contains("Conflicting values for secret path"));
     assert!(!actual.stderr.contains("fake-one"));
+}
+
+const WITHOUT_VALUE: [&str; 2] = ["--key=API_KEY", "--secret-path=/fake/key"];
+const REQUIRED_OPTIONS: &str =
+    "Single-secret push requires non-empty --key, --value, and --secret-path.";
+
+fn on_a_terminal(typed: HiddenLineOutcome) -> CliRun {
+    CliRun {
+        console: FakeConsole {
+            is_stdin_terminal: true,
+            is_stderr_terminal: true,
+            hidden_line: Some(typed),
+            ..FakeConsole::default()
+        },
+        ..CliRun::default()
+    }
+}
+
+#[test]
+fn Should_PushTheTypedValueAndRecordIt_When_TheValueIsLeftOut() {
+    // Arrange
+    let sut = on_a_terminal(HiddenLineOutcome::Value("fake-typed-value".to_owned()));
+
+    // Act
+    let actual = sut.run(&WITHOUT_VALUE);
+
+    // Assert
+    assert_eq!(actual.exit_code, 0);
+    assert_eq!(actual.stderr, "Value for API_KEY (hidden): \n");
+    assert_eq!(sut.secret("/fake/key").as_deref(), Some("fake-typed-value"));
+    assert!(sut.files.get("envilder.json").is_some());
+    assert!(!actual.stdout.contains("fake-typed-value"));
+}
+
+#[test]
+fn Should_AskOnce_When_TheSsoSessionIsRenewed() {
+    // Arrange
+    let mut sut = on_a_terminal(HiddenLineOutcome::Value("fake-typed-value".to_owned()));
+    sut.console.answer = "y".to_owned();
+    sut.terminal.stdout_is_tty = true;
+    let sut = sut.with_expired_sso_session(None);
+
+    // Act
+    let actual = sut.run(&WITHOUT_VALUE);
+
+    // Assert
+    assert_eq!(actual.exit_code, 0);
+    assert_eq!(actual.stderr.matches("Value for API_KEY").count(), 1);
+    assert_eq!(sut.secret("/fake/key").as_deref(), Some("fake-typed-value"));
+}
+
+#[test]
+fn Should_PushNothing_When_NoSingleLineIsTyped() {
+    // Arrange
+    let cases = [
+        (
+            HiddenLineOutcome::Empty,
+            1,
+            "No value was entered. Nothing was pushed.",
+        ),
+        (
+            HiddenLineOutcome::MultipleLines,
+            1,
+            "The value has more than one line. Nothing was pushed. To push it:\n\
+             \x20 1. Make sure envilder.json has the entry \"API_KEY\": \"/fake/key\".\n\
+             \x20 2. Add API_KEY to your .env file, with the value in double quotes.\n\
+             \x20 3. Run envilder --push with the same options, without --key and --secret-path.",
+        ),
+        (
+            HiddenLineOutcome::Cancelled,
+            130,
+            "Cancelled. Nothing was pushed.",
+        ),
+    ];
+
+    for (typed, exit_code, message) in cases {
+        let sut = on_a_terminal(typed);
+
+        // Act
+        let actual = sut.run(&WITHOUT_VALUE);
+
+        // Assert
+        assert_eq!(actual.exit_code, exit_code);
+        assert!(actual.stderr.contains(message), "{}", actual.stderr);
+        assert_eq!(sut.secret("/fake/key"), None);
+        assert_eq!(sut.files.get("envilder.json"), None);
+    }
+}
+
+#[test]
+fn Should_FailWithoutAsking_When_NobodyCanAnswer() {
+    // Arrange
+    let piped_input = CliRun {
+        console: FakeConsole {
+            is_stderr_terminal: true,
+            ..FakeConsole::default()
+        },
+        ..CliRun::default()
+    };
+    let piped_errors = CliRun {
+        console: FakeConsole {
+            is_stdin_terminal: true,
+            ..FakeConsole::default()
+        },
+        ..CliRun::default()
+    };
+    let mut in_ci = on_a_terminal(HiddenLineOutcome::Empty);
+    in_ci.environment.insert("CI", "true");
+
+    // Act
+    let actual = [piped_input, piped_errors, in_ci].map(|sut| sut.run(&WITHOUT_VALUE));
+
+    // Assert
+    assert!(actual.iter().all(|it| it.exit_code == 1));
+    assert!(actual.iter().all(|it| it.stderr.contains(REQUIRED_OPTIONS)));
+    assert!(actual.iter().all(|it| !it.stderr.contains("hidden")));
+}
+
+#[test]
+fn Should_FailWithoutAsking_When_TheValueIsEmpty() {
+    // Arrange
+    let sut = on_a_terminal(HiddenLineOutcome::Empty);
+
+    // Act
+    let actual = sut.run(&["--key=API_KEY", "--value=", "--secret-path=/fake/key"]);
+
+    // Assert
+    assert_eq!(actual.exit_code, 1);
+    assert!(actual.stderr.contains(REQUIRED_OPTIONS));
 }

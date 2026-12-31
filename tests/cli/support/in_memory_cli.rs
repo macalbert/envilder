@@ -5,6 +5,7 @@ use std::collections::HashMap;
 use std::io::{self, Write};
 use std::rc::Rc;
 
+use envilder_cli::domain::hidden_line::HiddenLineOutcome;
 use envilder_cli::domain::ports::console::Console;
 use envilder_cli::domain::ports::file_store::{FileError, FileStore};
 use envilder_cli::domain::ports::map_file_reader::MapFileReader;
@@ -274,6 +275,7 @@ pub struct FakeConsole {
     pub is_stdin_terminal: bool,
     pub is_stderr_terminal: bool,
     pub answer: String,
+    pub hidden_line: Option<HiddenLineOutcome>,
 }
 
 impl Console for FakeConsole {
@@ -287,6 +289,13 @@ impl Console for FakeConsole {
 
     fn read_answer(&self) -> String {
         self.answer.clone()
+    }
+
+    fn read_hidden_line(&self, ask: &mut dyn FnMut()) -> HiddenLineOutcome {
+        ask();
+        self.hidden_line
+            .clone()
+            .expect("a hidden line was not expected")
     }
 }
 

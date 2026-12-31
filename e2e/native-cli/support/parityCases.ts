@@ -127,6 +127,14 @@ const USAGE_ERRORS: readonly ParityCase[] = [
   { name: 'KeyIsAlone', args: ['--key=API_KEY'] },
   { name: 'ValueIsAlone', args: ['--value', `-${SECRET}`] },
   { name: 'SingleSecretValueIsEmpty', args: ['--key=', '--value=a'] },
+  {
+    name: 'SingleSecretValueIsLeftOutWithoutATerminal',
+    args: ['--push', '--key=A', '--secret-path=/a'],
+  },
+  {
+    name: 'SingleSecretValueIsBlankWithoutATerminal',
+    args: ['--key=A', '--value=', '--secret-path=/a'],
+  },
   { name: 'SsmPathIsAlone', args: ['--ssm-path=/fake/path'] },
   { name: 'SsmPathIsEmpty', args: ['--ssm-path='] },
   { name: 'CommandIsMissing', args: ['exec'] },

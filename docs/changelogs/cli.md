@@ -5,6 +5,21 @@ For SDK-specific changes, see `sdk-dotnet.md`, `sdk-python.md`, or `sdk-nodejs.m
 
 ---
 
+## [Unreleased]
+
+### Added
+
+* **Single-secret push asks for the value**: when `--value` is left out,
+  `envilder --push --key=<NAME> --secret-path=<path>` asks for it on the
+  terminal without showing what is typed, so the secret stays out of the
+  shell history and the process list. An empty answer, a paste with several
+  lines or Ctrl+C pushes nothing. Without an interactive terminal, or when
+  the `CI` variable is set, the command fails as before instead of waiting.
+  `--value` keeps working.
+  [Guide](../push-command.md#where-the-value-comes-from)
+
+---
+
 ## [0.22.1] - 2026-12-21
 
 ### Security

@@ -163,7 +163,7 @@ fn platform_of(host: &Host) -> Platform {
 fn report_failure(output: &mut Output, log: Log, stop: Stop) -> i32 {
     let palette = output.palette;
     let (rendered, exit_code) = match stop {
-        Stop::Reported => return ENVILDER_FAILURE.into(),
+        Stop::Reported | Stop::Interrupted => return ENVILDER_FAILURE.into(),
         Stop::Error(error) => render_failure(palette, &error),
     };
     for line in rendered.split('\n') {

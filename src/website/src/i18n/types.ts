@@ -784,6 +784,7 @@ export interface PushReferenceTranslations {
   singleDesc: string;
   optKey: string;
   optValue: string;
+  askValue: string;
   optSecretPath: string;
   optMapSingle: string;
   optNoMapUpdate: string;
