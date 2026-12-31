@@ -62,6 +62,7 @@ import {
   redactParseError,
 } from '../errors/ParseErrorRedactor.js';
 import { SilentExitError } from '../errors/SilentExitError.js';
+import { askHiddenValue, canAskForValue } from '../prompt/HiddenValuePrompt.js';
 import {
   createConfirm,
   createRunLogin,
@@ -138,7 +139,7 @@ export async function main() {
     ${pc.cyan('envilder --push')}  ${pc.dim('# uses envilder.json + .env by default')}
 
   ${pc.red('>')} ${pc.bold('Push a single secret')}  ${pc.dim('(also records it in envilder.json)')}
-    ${pc.cyan('envilder --key=API_KEY --value=s3cret --secret-path=/my/path')}
+    ${pc.cyan('envilder --key=API_KEY --secret-path=/my/path')}  ${pc.dim('# asks for the value, hidden')}
     ${pc.cyan('envilder --key=API_KEY --value=s3cret --secret-path=/my/path --no-map-update')}  ${pc.dim('# push only')}
 
   ${pc.blue('>')} ${pc.bold('Use Azure Key Vault')}
@@ -187,7 +188,7 @@ export async function main() {
     )
     .option(
       '--value <value>',
-      'Secret value; with --key and --secret-path, performs a single-secret push (no --push required)',
+      'Secret value; with --key and --secret-path, performs a single-secret push (no --push required). When it is left out, an interactive terminal asks for it without showing it',
     )
     .option(
       '--secret-path <path>',
@@ -234,14 +235,19 @@ export async function main() {
         const hasPartialSingleSecretOptions =
           singleSecretOptions.some((option) => option !== undefined) &&
           !singleSecretOptions.every((option) => Boolean(option));
-        if (hasPartialSingleSecretOptions) {
+        const isValueMissing =
+          Boolean(options.key) &&
+          Boolean(options.secretPath) &&
+          options.value === undefined;
+        const asksForValue = isValueMissing && canAskForValue(process);
+        if (hasPartialSingleSecretOptions && !asksForValue) {
           throw new InvalidArgumentError(
             'Single-secret push requires non-empty --key, --value, and --secret-path.',
           );
         }
 
         const mode = DispatchActionCommand.determineOperationMode(options);
-        const isPushSingle = mode === OperationMode.PUSH_SINGLE;
+        const isPushSingle = asksForValue || mode === OperationMode.PUSH_SINGLE;
         const resolvedMap = isPushSingle
           ? resolveSingleSecretMapFile(options.map, options.mapUpdate)
           : resolveMapFile(options.map);
@@ -289,6 +295,17 @@ export async function main() {
             ? `configuration from ${resolvedMap}`
             : 'configuration';
           logger.info(`Using ${source}: provider=${providerName}${vaultInfo}`);
+        }
+
+        if (asksForValue && options.key && options.secretPath) {
+          resolvedOptions.value = await askHiddenValue(
+            {
+              key: options.key,
+              secretPath: options.secretPath,
+              mapFile: resolvedMap,
+            },
+            { input: process.stdin, output: process.stderr },
+          );
         }
 
         await executeWithSsoRecovery(() => executeCommand(resolvedOptions));

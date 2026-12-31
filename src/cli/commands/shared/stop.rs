@@ -4,6 +4,7 @@ pub enum Stop {
     Error(EnvilderError),
     /// The user already read why.
     Reported,
+    Interrupted,
 }
 
 impl From<EnvilderError> for Stop {

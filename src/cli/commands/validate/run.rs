@@ -87,7 +87,7 @@ pub fn run(host: &Host, output: &mut Output, invocation: Invocation) -> i32 {
     let outcome = validate(host, output, options, &mut report);
     let error = match &outcome {
         Err(Outcome::Stopped(Stop::Error(error))) => Some(error.message()),
-        Err(Outcome::Stopped(Stop::Reported)) => {
+        Err(Outcome::Stopped(Stop::Reported | Stop::Interrupted)) => {
             Some("Validation stopped before every check finished.")
         }
         Ok(()) | Err(Outcome::Failed) => None,
@@ -99,7 +99,7 @@ pub fn run(host: &Host, output: &mut Output, invocation: Invocation) -> i32 {
 fn finish(output: &mut Output, outcome: Result<(), Outcome>) -> i32 {
     match outcome {
         Ok(()) => 0,
-        Err(Outcome::Failed | Outcome::Stopped(Stop::Reported)) => FAILURE,
+        Err(Outcome::Failed | Outcome::Stopped(Stop::Reported | Stop::Interrupted)) => FAILURE,
         Err(Outcome::Stopped(Stop::Error(error))) => present_error(output, &error),
     }
 }

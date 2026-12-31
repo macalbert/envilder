@@ -11,6 +11,7 @@ use std::rc::Rc;
 use envilder_cli::host::Host;
 use envilder_cli::run::run;
 use envilder_cli::terminal::console::Console;
+use envilder_cli::terminal::hidden_line::HiddenLineOutcome;
 use envilder_cli::terminal::output::Streams;
 use envilder_cli::terminal::style::Terminal;
 use envilder_core::domain::exec_exit_code::ChildExit;
@@ -236,6 +237,7 @@ pub struct FakeConsole {
     pub is_stdin_terminal: bool,
     pub is_stderr_terminal: bool,
     pub answer: String,
+    pub hidden_line: Option<HiddenLineOutcome>,
 }
 
 impl Console for FakeConsole {
@@ -249,6 +251,13 @@ impl Console for FakeConsole {
 
     fn read_answer(&self) -> String {
         self.answer.clone()
+    }
+
+    fn read_hidden_line(&self, ask: &mut dyn FnMut()) -> HiddenLineOutcome {
+        ask();
+        self.hidden_line
+            .clone()
+            .expect("a hidden line was not expected")
     }
 }
 

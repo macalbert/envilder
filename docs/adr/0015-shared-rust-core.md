@@ -173,7 +173,7 @@ expects ([ADR-0016](./0016-repository-layout.md)), so every target declares its
 | Test framework and assertions | `cargo test`, `assert_eq!` |
 | Format | `rustfmt` |
 | Lint | `clippy`, warnings are errors |
-| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in every build of the core; the AWS and Azure SDKs only in its native build, with `rustix` (Unix) and `win32job` (Windows) to stop the child of `exec`; `terminal_size`, `url` and `enable-ansi-support` in the CLI |
+| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in every build of the core; the AWS and Azure SDKs only in its native build, with `rustix` (Unix) and `win32job` (Windows) to stop the child of `exec`; `terminal_size` and `url` in the CLI, with `rustix` (Unix) and `crossterm_winapi` (Windows) to read a hidden value and `enable-ansi-support` for colors on Windows |
 
 A push rewrites the map file, and the result must be the one JavaScript writes:
 integer-like keys first, numbers printed as doubles and half a surrogate pair

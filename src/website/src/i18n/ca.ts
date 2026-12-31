@@ -111,7 +111,7 @@ export const ca: Translations = {
     title: 'Mira-ho ',
     titleAccent: 'en marxa',
     subtitle: "D'una app que no arrenca a una app que funciona, en 2 minuts.",
-    videoUrl: 'https://files.envilder.com/envilder-demo-ca-v4.mp4',
+    videoUrl: 'https://files.envilder.com/envilder-demo-ca-v5.mp4',
     videoLabel:
       "Vídeo de demostració d'Envilder, narrat i subtitulat en català",
     play: 'Mira la demo (2 min)',
@@ -741,7 +741,7 @@ export const ca: Translations = {
       pushResultDesc:
         'envilder.json ja mapeja les tres variables. Només conté noms i rutes, mai valors:',
       pushWarn:
-        "El push sempre escriu el valor (PutParameter amb sobreescriptura), així que un paràmetre existent en rep una versió nova. --value es queda a l'historial del shell: fes-lo servir per a valors de prova i fes push dels secrets reals des d'un .env amb envilder --push.",
+        "El push sempre escriu el valor (PutParameter amb sobreescriptura), així que un paràmetre existent en rep una versió nova. --value es queda a l'historial del shell: fes-lo servir per a valors de prova. Per a secrets reals, no el posis i Envilder et demana el valor sense mostrar-lo (CLI 0.23 o posterior), o fes-ne push des d'un .env amb envilder --push.",
       pushNote:
         'Si els paràmetres ja existeixen, no els tornis a pujar: escriu envilder.json a mà amb la mateixa forma, un nom de variable per cada nom de paràmetre. Si una variable ja apunta a una altra ruta, el push surt amb 1 i no puja res; --no-map-update ometeix el fitxer de mapa.',
       pushLink:
@@ -860,7 +860,7 @@ export const ca: Translations = {
       pushResultDesc:
         'envilder.json ja mapeja les tres variables. Només conté noms i referències de secret, mai valors:',
       pushWarn:
-        "El push sempre escriu el valor: un secret existent en rep una versió nova. --value es queda a l'historial del shell, així que fes-lo servir per a valors de prova. Per fer push de secrets reals, posa'ls en un fitxer .env i executa envilder --push.",
+        "El push sempre escriu el valor: un secret existent en rep una versió nova. --value es queda a l'historial del shell, així que fes-lo servir per a valors de prova. Per a secrets reals, no el posis i Envilder et demana el valor sense mostrar-lo (CLI 0.23 o posterior), o posa'ls en un fitxer .env i executa envilder --push.",
       pushNote:
         'Si els secrets ja existeixen al vault, no els tornis a pujar: escriu envilder.json a mà amb la mateixa forma, un nom de variable per cada secret. Si una variable ja apunta a una altra referència, el push surt amb 1 i no puja res.',
       pushLink:
@@ -1576,7 +1576,7 @@ export const ca: Translations = {
       ],
       synopsisTitle: 'Sinopsi',
       synopsisDesc:
-        "Push té dues formes. --push puja valors d'un fitxer .env. --key, --value i --secret-path junts pugen un sol secret; amb ells, --push és opcional (amb les tres opcions n'hi ha prou), i la documentació l'escriu per claredat. No hi ha cap subcomanda push. --ssm-path és un àlies obsolet de --secret-path i mostra un avís.",
+        "Push té dues formes. --push puja valors d'un fitxer .env. --key i --secret-path junts pugen un sol secret, amb el valor que escrius quan Envilder te'l demana o que passes amb --value; amb ells, --push és opcional, i la documentació l'escriu per claredat. No hi ha cap subcomanda push. --ssm-path és un àlies obsolet de --secret-path i mostra un avís.",
       thOption: 'Opció',
       thDefault: 'Per defecte',
       thDescription: 'Descripció',
@@ -1598,10 +1598,13 @@ export const ca: Translations = {
       ],
       singleTitle: 'Pujar un sol secret',
       singleDesc:
-        'Passa el nom de la variable, el valor i la ruta del secret. Envilder escriu el secret i registra "NOM": "<ruta>" al fitxer de mapatge, perquè el següent envilder o envilder exec el resolgui. El valor no s\'escriu mai al fitxer de mapatge.',
+        'Passa el nom de la variable i la ruta del secret, i escriu el valor quan Envilder te\'l demani. Envilder escriu el secret i registra "NOM": "<ruta>" al fitxer de mapatge, perquè el següent envilder o envilder exec el resolgui. El valor no s\'escriu mai al fitxer de mapatge.',
       optKey:
         'Nom de la variable, que es registra com a clau al fitxer de mapatge.',
-      optValue: 'Valor que es desa. No pot ser buit.',
+      optValue:
+        "Valor que es desa. No pot ser buit. Si no el poses, Envilder te'l demana.",
+      askValue:
+        "Sense --value, Envilder demana el valor al terminal i no mostra el que escrius, així que no arriba mai a l'historial del shell (CLI 0.23 o posterior). Una resposta buida o Ctrl+C no puja res. No pregunta si no hi ha un terminal interactiu o si la variable CI està definida: l'ordre falla en lloc d'esperar. Un valor enganxat amb diverses línies, com una clau PEM, es rebutja: afegeix el mapatge a envilder.json, posa el valor en un fitxer .env i executa envilder --push.",
       optSecretPath:
         "Nom del paràmetre a AWS SSM, o la referència del secret per a Key Vault. Es registra tal com s'escriu.",
       optMapSingle:
@@ -1625,7 +1628,7 @@ export const ca: Translations = {
       ],
       historyTitle: "--value acaba a l'historial del shell.",
       historyDesc:
-        "És un argument de la línia de comandes: el shell el desa, i és visible a la llista de processos mentre la comanda s'executa. Fes-lo servir per a valors de prova. Per a secrets reals, puja des d'un fitxer .env amb --push i esborra el fitxer després.",
+        "És un argument de la línia de comandes: el shell el desa, i és visible a la llista de processos mentre la comanda s'executa. Fes-lo servir per a valors de prova. Per a secrets reals, no el posis i escriu el valor quan Envilder te'l demani, o puja des d'un fitxer .env amb --push i esborra el fitxer després.",
       storeTitle: 'Com es desen els valors',
       storeAws:
         "Cada valor s'escriu amb PutParameter com a SecureString, amb la sobreescriptura activada: es crea un paràmetre nou o l'existent rep una versió nova. Envilder no passa cap clau KMS, així que SSM fa servir la clau per defecte del compte.",
@@ -1635,7 +1638,7 @@ export const ca: Translations = {
       thMessage: 'Missatge',
       thFix: 'Solució',
       errPartialFix:
-        'Passa les tres opcions amb un valor no buit, o fes servir --push per pujar un fitxer .env.',
+        'Passa --key i --secret-path amb un valor no buit, i --value quan no hi ha un terminal interactiu on preguntar. Per pujar un fitxer .env, fes servir només --push.',
       errConflictFix:
         'Fes servir la ruta que el fitxer de mapatge ja registra, edita el fitxer a mà, o afegeix --no-map-update.',
       errTargetFix:
@@ -2173,7 +2176,7 @@ export const ca: Translations = {
           "Referència del mode push: puja un .env o un sol secret amb --key, com s'actualitza envilder.json, SecureString, noms a Key Vault i errors habituals.",
         heading: 'Referència del mode push',
         intro:
-          "Com deses secrets a AWS SSM Parameter Store o Azure Key Vault amb Envilder? envilder --push puja el valor del .env de cada variable que declara el fitxer de mapatge, i --key, --value i --secret-path pugen un sol secret sense fitxer .env. El push d'un sol secret també registra el mapatge a envilder.json, perquè envilder i envilder exec el puguin llegir de seguida.",
+          "Com deses secrets a AWS SSM Parameter Store o Azure Key Vault amb Envilder? envilder --push puja el valor del .env de cada variable que declara el fitxer de mapatge, i --key i --secret-path pugen un sol secret sense fitxer .env: Envilder demana el valor sense mostrar-lo. El push d'un sol secret també registra el mapatge a envilder.json, perquè envilder i envilder exec el puguin llegir de seguida.",
         breadcrumb: 'CLI push',
         navLabel: 'CLI push',
         cardTitle: 'Comanda CLI push',
@@ -2409,9 +2412,9 @@ export const ca: Translations = {
         fixRegionDesc:
           "Si el paràmetre apareix en una altra regió, defineix la regió per a l'execució (o al perfil) i torna a executar Envilder:",
         fixCreateDesc:
-          "Si el paràmetre no existeix, crea'l amb Envilder. Escriu el paràmetre i registra l'entrada al fitxer de mapa, perquè la propera execució el resolgui:",
+          "Si el paràmetre no existeix, crea'l amb Envilder. Demana el valor, escriu el paràmetre i registra l'entrada al fitxer de mapa, perquè la propera execució el resolgui:",
         fixCreateNote:
-          "Un valor passat amb --value és un argument de la línia d'ordres: queda a l'historial de la shell i és visible a la llista de processos mentre s'executa l'ordre. Expandir una variable, com a dalt, evita el literal a l'historial però no a la llista de processos. Fes servir --value per a valors de prova; per a secrets reals, puja'ls des d'un fitxer .env amb envilder --push i esborra el fitxer després, o crea el paràmetre des de la consola d'AWS.",
+          "Envilder demana el valor al terminal sense mostrar-lo (CLI 0.23 o posterior). En canvi, un valor passat amb --value és un argument de la línia d'ordres: queda a l'historial de la shell i és visible a la llista de processos mentre s'executa l'ordre. Fes servir --value per a valors de prova. Per a secrets reals, escriu el valor quan Envilder te'l demani, puja'ls des d'un fitxer .env amb envilder --push i esborra el fitxer després, o crea el paràmetre des de la consola d'AWS.",
         fixMapDesc:
           "Si el camí del fitxer de mapa és incorrecte, corregeix l'entrada. La clau és el nom de la variable i el valor és el camí complet de SSM:",
         verifyDesc:

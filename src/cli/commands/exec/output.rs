@@ -67,7 +67,7 @@ impl Log {
 pub fn report_failure(output: &mut Output, log: Log, stop: Stop) -> i32 {
     let palette = output.palette;
     let (rendered, exit_code) = match stop {
-        Stop::Reported => return ENVILDER_FAILURE,
+        Stop::Reported | Stop::Interrupted => return ENVILDER_FAILURE,
         Stop::Error(error) => render_failure(palette, &error),
     };
     for line in rendered.split('\n') {

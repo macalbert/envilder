@@ -10,6 +10,7 @@ use envilder_core::domain::map_file_path::{DEFAULT_MAP_FILE, resolve_map_file_pa
 use envilder_core::domain::ports::file_store::FileStore;
 use envilder_core::domain::ports::secret_provider::SecretProvider;
 
+use super::hidden_value_prompt::{RequestedSecret, ask_hidden_value, can_ask_for_value};
 use super::output::{self, report_configuration, warn_about_deprecated_ssm_path};
 use crate::commands::shared::env_file_option::resolve_env_file;
 use crate::commands::shared::identity_banner::identity_banner;
@@ -24,9 +25,12 @@ use crate::parser::parse::Invocation;
 use crate::terminal::error_presenter::{FAILURE, present_error};
 use crate::terminal::output::Output;
 
+const INTERRUPTED: i32 = 130;
+
 struct SingleSecret<'a> {
     key: &'a str,
-    value: &'a str,
+    /// Left out when it is asked for.
+    value: Option<&'a str>,
     secret_path: &'a str,
 }
 
@@ -39,11 +43,12 @@ pub fn run(host: &Host, output: &mut Output, mut invocation: Invocation) -> i32 
         Ok(()) => 0,
         Err(Stop::Error(error)) => present_error(output, &error),
         Err(Stop::Reported) => FAILURE,
+        Err(Stop::Interrupted) => INTERRUPTED,
     }
 }
 
 fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), Stop> {
-    let single = single_secret(options)?;
+    let single = single_secret(host, options)?;
     let map_file = match &single {
         Some(_) => single_secret_map_file(host, options)?,
         None => Some(resolve_map_file(host, options.value("--map"))?),
@@ -74,9 +79,21 @@ fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), S
                 Some(target) => target,
                 None => settings.target()?,
             };
+            let value = match single.value {
+                Some(value) => value.to_owned(),
+                None => ask_hidden_value(
+                    host,
+                    output,
+                    &RequestedSecret {
+                        key: single.key,
+                        secret_path: single.secret_path,
+                        map_file: map_file.as_deref(),
+                    },
+                )?,
+            };
             Action::PushSingle(PushSingleCommand {
                 key: single.key.to_owned(),
-                value: single.value.to_owned(),
+                value,
                 secret_path: single.secret_path.to_owned(),
                 map_file,
                 target,
@@ -171,23 +188,27 @@ fn push_one(
     Ok(())
 }
 
-fn single_secret(options: &Options) -> Result<Option<SingleSecret<'_>>, EnvilderError> {
+fn single_secret<'a>(
+    host: &Host,
+    options: &'a Options,
+) -> Result<Option<SingleSecret<'a>>, EnvilderError> {
     let given = ["--key", "--value", "--secret-path"].map(|it| options.value(it));
     if given.iter().all(Option::is_none) {
         return Ok(None);
     }
-    let [Some(key), Some(value), Some(secret_path)] =
-        given.map(|it| it.filter(|text| !text.is_empty()))
-    else {
-        return Err(EnvilderError::InvalidArgument(
+    let asks_for_value = options.value("--value").is_none() && can_ask_for_value(host);
+    match given.map(|it| it.filter(|text| !text.is_empty())) {
+        [Some(key), value, Some(secret_path)] if value.is_some() || asks_for_value => {
+            Ok(Some(SingleSecret {
+                key,
+                value,
+                secret_path,
+            }))
+        }
+        _ => Err(EnvilderError::InvalidArgument(
             "Single-secret push requires non-empty --key, --value, and --secret-path.".to_owned(),
-        ));
-    };
-    Ok(Some(SingleSecret {
-        key,
-        value,
-        secret_path,
-    }))
+        )),
+    }
 }
 
 fn resolve_map_file(host: &Host, given: Option<&str>) -> Result<String, EnvilderError> {

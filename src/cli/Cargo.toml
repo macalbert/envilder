@@ -18,7 +18,11 @@ envilder-core = { path = "../core" }
 terminal_size = "0.4.4"
 url = "2.5.9"
 
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1.7", features = ["stdio", "termios"] }
+
 [target.'cfg(windows)'.dependencies]
+crossterm_winapi = "0.9.1"
 enable-ansi-support = "0.3.1"
 
 [build-dependencies]
@@ -55,6 +59,10 @@ path = "../../tests/cli/parser/help_test.rs"
 [[test]]
 name = "style"
 path = "../../tests/cli/terminal/style_test.rs"
+
+[[test]]
+name = "hidden_line"
+path = "../../tests/cli/terminal/hidden_line_test.rs"
 
 [[test]]
 name = "root_run"
