@@ -1,5 +1,5 @@
 ---
-import { useTranslations } from '../i18n/utils';
+import { localizedPath, useTranslations } from '../i18n/utils';
 
 interface Props {
   lang?: string;
@@ -7,6 +7,8 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
+
+const execCommand = 'npx envilder exec';
 
 // FAQPage structured data mirrors the visible questions exactly
 const faqSchema = JSON.stringify({
@@ -28,12 +30,34 @@ const faqSchema = JSON.stringify({
     </div>
 
     <div class="faq-list">
-      {t.faq.items.map((item, i) => (
-        <details class="faq-item" open={i === 0}>
-          <summary>{item.q}</summary>
-          <p>{item.a}</p>
-        </details>
-      ))}
+      {t.faq.items.map(({ q, a, links }) => {
+        const [before, after] = a.split(execCommand);
+        return (
+          <div>
+            <h3 data-question>{q}</h3>
+            <p>{before}{after && <><code>{execCommand}</code>{after}</>}</p>
+            {links && (
+              <p class="faq-links">
+                {links.map(({ label, href }) =>
+                  href.startsWith('/') ? (
+                    <a href={localizedPath(lang, href)}>{label}</a>
+                  ) : (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-analytics-event="click_github"
+                      data-analytics-placement="faq"
+                    >
+                      {label}
+                    </a>
+                  ),
+                )}
+              </p>
+            )}
+          </div>
+        );
+      })}
     </div>
   </div>
   <script type="application/ld+json" set:html={faqSchema} />
@@ -41,54 +65,35 @@ const faqSchema = JSON.stringify({
 
 <style>
   .faq-list {
+    display: grid;
+    gap: var(--space-2xl) var(--space-3xl);
+  }
+
+  h3 {
+    margin-bottom: var(--space-sm);
+    font-size: 1.4rem;
+  }
+
+  code {
+    white-space: nowrap;
+  }
+
+  .faq-links {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-md);
-    max-width: 760px;
-    margin: 0 auto;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-lg);
+    margin-top: var(--space-sm);
   }
 
-  .faq-item {
-    background: var(--color-surface);
-    border: 2px solid var(--color-border);
-    padding: var(--space-md) var(--space-lg);
-  }
-
-  .faq-item[open] {
-    border-color: var(--color-primary);
-  }
-
-  .faq-item summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-md);
-    min-height: 24px;
-    font-size: clamp(1rem, 1.6vw, 1.1rem);
+  .faq-links a {
     font-weight: 600;
-    color: var(--color-text);
-    cursor: pointer;
-    list-style: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
-  .faq-item summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .faq-item summary::after {
-    content: '+';
-    flex-shrink: 0;
-    font-family: var(--font-pixel);
-    font-size: 0.75rem;
-    color: var(--color-primary);
-  }
-
-  .faq-item[open] summary::after {
-    content: '−';
-  }
-
-  .faq-item p {
-    margin-top: var(--space-md);
-    max-width: none;
+  @media (min-width: 768px) {
+    .faq-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 </style>

@@ -1,0 +1,200 @@
+---
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+const conversations = [
+  {
+    id: 'without',
+    label: t.chat.without,
+    messages: t.chat.withoutMessages,
+    mark: '✗',
+    result: t.chat.withoutResult,
+  },
+  {
+    id: 'with',
+    label: t.chat.with,
+    messages: t.chat.withMessages,
+    mark: '✓',
+    result: t.chat.withResult,
+  },
+];
+const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
+---
+
+<fieldset class="chat">
+  <legend>{t.chat.legend}</legend>
+  {conversations.map(({ id }, index) => (
+    <input
+      type="radio"
+      name="chat"
+      id={`chat-${id}`}
+      checked={index === 0}
+      data-analytics-event={id === 'with' ? 'compare_chat' : undefined}
+    />
+  ))}
+  <div class="chat-switch">
+    {conversations.map(({ id, label }) => (
+      <label for={`chat-${id}`} class={`chat-tab-${id}`}>{label}</label>
+    ))}
+  </div>
+  <div class="chat-panels">
+    {conversations.map(({ id, messages, mark, result }) => (
+      <div class={`chat-panel chat-panel-${id}`}>
+        <p class="chat-channel">{t.chat.channel}</p>
+        <ul>
+          {messages.map(({ who, time, text, secret }) => (
+            <li>
+              <span class={`chat-avatar chat-avatar-${people.indexOf(who)}`} aria-hidden="true">{who[0]}</span>
+              <div>
+                <p class="chat-author">{who} · {time}</p>
+                <p class="chat-text">{text}{secret && <>{' '}<code>{secret}</code></>}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p class="chat-result"><span aria-hidden="true">{mark}</span> {result}</p>
+      </div>
+    ))}
+  </div>
+</fieldset>
+
+<style>
+  .chat {
+    position: relative;
+    min-width: 0;
+    border: 0;
+  }
+
+  legend,
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .chat-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-bottom: var(--space-md);
+    border: 2px solid var(--color-border-light);
+  }
+
+  .chat-switch label {
+    padding: 0.8rem var(--space-sm);
+    font-weight: 600;
+    text-align: center;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .chat-switch label:hover {
+    background: var(--color-surface-alt);
+  }
+
+  #chat-without:checked ~ .chat-switch .chat-tab-without {
+    background: var(--color-chat-bad);
+    color: var(--color-btn-text);
+  }
+
+  #chat-with:checked ~ .chat-switch .chat-tab-with {
+    background: var(--color-primary);
+    color: var(--color-btn-text);
+  }
+
+  input:focus-visible ~ .chat-switch {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+
+  .chat-panels {
+    display: grid;
+  }
+
+  .chat-panel {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-lg);
+    background: var(--color-surface);
+    border: 2px solid var(--color-border-light);
+    box-shadow: var(--pixel-shadow);
+  }
+
+  #chat-without:not(:checked) ~ .chat-panels .chat-panel-without,
+  #chat-with:not(:checked) ~ .chat-panels .chat-panel-with {
+    visibility: hidden;
+  }
+
+  .chat-channel {
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--color-border);
+    font-size: 0.9rem;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-md);
+    margin: var(--space-md) 0;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .chat-avatar {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    font-weight: 700;
+    color: var(--color-chat-avatar-text);
+    background: var(--color-chat-avatar-1);
+  }
+
+  .chat-avatar-1 {
+    background: var(--color-chat-avatar-2);
+  }
+
+  .chat-avatar-2 {
+    background: var(--color-chat-avatar-3);
+  }
+
+  .chat-author {
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+
+  .chat-text {
+    line-height: 1.4;
+    color: var(--color-text);
+  }
+
+  code {
+    border-color: var(--color-chat-bad);
+    color: var(--color-chat-bad);
+    white-space: nowrap;
+  }
+
+  .chat-result {
+    margin-top: auto;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  .chat-panel-without .chat-result {
+    color: var(--color-chat-bad);
+  }
+</style>

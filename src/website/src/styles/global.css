@@ -68,23 +68,11 @@ html.smooth-scroll {
   --color-sponsor: #db61a2; /* GitHub sponsor pink */
   --color-prompt: #d782c4; /* terminal prompt accent (Starship-style) */
   --color-path: #6fb6b0; /* terminal directory segment (teal) */
-
-  /* Terminal — fixed dark palette (Windows Terminal style).
-   * Defined ONCE here and never overridden per theme, so the terminal
-   * looks identical in both Game Boy and SNES themes. */
-  --term-bg: #1e1e2e;
-  --term-header: #181825;
-  --term-border: #313244;
-  --term-text: #cdd6f4;
-  --term-muted: #a6adc8;
-  --term-dim: #6c7086;
-  --term-flag: #a6e3a1;
-  --term-highlight: #cba6f7;
-  --term-prompt: #f5c2e7;
-  --term-path: #94e2d5;
-  --term-red: #f38ba8;
-  --term-yellow: #f9e2af;
-  --term-green: #a6e3a1;
+  --color-chat-bad: #f0917c; /* chat: password shared by hand */
+  --color-chat-avatar-text: #182016; /* chat initials, same in every theme */
+  --color-chat-avatar-1: #a2cd41;
+  --color-chat-avatar-2: #6fb6b0;
+  --color-chat-avatar-3: #d9b36c;
 
   /* Typography */
   --font-pixel: "Press Start 2P", monospace;
@@ -156,6 +144,7 @@ html.smooth-scroll {
   --color-sponsor: #c74b8e; /* GitHub sponsor pink — light */
   --color-prompt: #b0468a; /* terminal prompt accent (Starship-style) */
   --color-path: #3f7d8c; /* terminal directory segment (teal) */
+  --color-chat-bad: #8f3b3b; /* chat: password shared by hand */
 
   --pixel-shadow: 4px 4px 0 var(--color-border);
   --pixel-shadow-primary: 4px 4px 0 var(--color-primary-dim);
@@ -204,6 +193,7 @@ html.smooth-scroll {
   --color-sponsor: #9b3a6e; /* GitHub sponsor pink — light */
   --color-prompt: #973c76; /* terminal prompt accent (Starship-style) */
   --color-path: #336571; /* terminal directory segment (teal) */
+  --color-chat-bad: #8f3b3b; /* chat: password shared by hand */
 
   --pixel-shadow: 4px 4px 0 var(--color-border);
   --pixel-shadow-primary: 4px 4px 0 var(--color-primary-dim);
@@ -327,10 +317,9 @@ code {
   border: 1px solid var(--color-border);
 }
 
-/* Reset inline-code styling inside code blocks / terminals */
+/* Reset inline-code styling inside code blocks */
 pre code,
-.codeblock code,
-.terminal code {
+.codeblock code {
   background: none;
   padding: 0;
   border-radius: 0;
@@ -745,14 +734,6 @@ pre code,
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
-}
-
-/* Terminals stay dark in every theme, so their focus ring uses the fixed
-   terminal palette instead of the theme primary; drawn inside the frame */
-.terminal :focus-visible,
-.hero-term-pause:focus-visible {
-  outline-color: var(--term-highlight);
-  outline-offset: -3px;
 }
 
 :focus:not(:focus-visible) {

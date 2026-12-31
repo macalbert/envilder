@@ -1,7 +1,5 @@
 ---
-import { useTranslations } from '../i18n/utils';
-import CodeBlock from './CodeBlock.astro';
-import TerminalMockup from './TerminalMockup.astro';
+import { localizedPath, useTranslations } from '../i18n/utils';
 
 interface Props {
   lang?: string;
@@ -11,258 +9,47 @@ const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section class="section" id="get-started">
+<section class="section section-alt" id="get-started">
   <div class="container">
-    <div class="section-title">
-      <h2>{t.getStarted.title}<span>{t.getStarted.titleAccent}</span></h2>
-      <p class="section-subtitle">
-        {t.getStarted.subtitle}
-      </p>
-    </div>
-
-    <div class="getstarted-grid">
-      <div class="getstarted-steps">
-        <div class="gs-step">
-          <h3>{t.getStarted.prerequisites}</h3>
-          <ul>
-            <li><strong>{t.getStarted.prereqNode}</strong></li>
-            <li><strong>{t.getStarted.prereqProviderChoice}</strong></li>
-            <li><strong>{t.getStarted.prereqAws}</strong><em>: {t.getStarted.prereqAwsNote}</em></li>
-            <li><strong>{t.getStarted.prereqAzure}</strong><em>: {t.getStarted.prereqAzureNote}</em></li>
-          </ul>
-        </div>
-
-        <div class="gs-step">
-          <h3>{t.getStarted.install}</h3>
-          <div class="install-options">
-            <div class="install-option">
-              <span class="install-label">npx</span>
-              <button
-                class="install-code"
-                data-copy-command="npx envilder"
-                data-analytics-event="copy_install_command"
-                data-analytics-package-manager="npx"
-                type="button"
-              >
-                npx envilder
-              </button>
-            </div>
-            <div class="install-option">
-              <span class="install-label">npm</span>
-              <button
-                class="install-code"
-                data-copy-command="npm install -g envilder"
-                data-analytics-event="copy_install_command"
-                data-analytics-package-manager="npm"
-                type="button"
-              >
-                npm install -g envilder
-              </button>
-            </div>
-            <div class="install-option">
-              <span class="install-label">pnpm</span>
-              <button
-                class="install-code"
-                data-copy-command="pnpm add -g envilder"
-                data-analytics-event="copy_install_command"
-                data-analytics-package-manager="pnpm"
-                type="button"
-              >
-                pnpm add -g envilder
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="gs-step">
-          <h3>{t.getStarted.quickStart}</h3>
-          <ol class="quick-steps">
-            <li>{t.getStarted.step1}</li>
-            <li>{t.getStarted.step2}</li>
-            <li>{t.getStarted.step3}</li>
-          </ol>
-        </div>
-      </div>
-
-      <div class="getstarted-terminal">
-        <TerminalMockup title={t.getStarted.terminalTitle}>
-          <span class="line">
-            <span class="comment">{t.getStarted.commentCreate}</span>
-          </span>
-          <span class="line">
-            <span class="prompt">$</span><span class="command"> npx envilder</span><span class="flag"> --push</span><span class="flag"> --key</span><span class="output">=API_KEY</span><span class="flag"> --value</span><span class="output">=s3cret</span><span class="flag"> --secret-path</span><span class="output">=/app/api-key</span>
-          </span>
-          <span class="line">
-            <span class="highlight">✔</span>{' '}<span class="output">Created envilder.json</span>
-          </span>
-          <span class="line">&nbsp;</span>
-          <span class="line">
-            <span class="comment">{t.getStarted.commentExec}</span>
-          </span>
-          <span class="line">
-            <span class="prompt">$</span><span class="command"> npx envilder</span><span class="flag"> exec</span><span class="output"> --</span><span class="command"> npm start</span>
-          </span>
-          <span class="line">
-            <span class="output">envilder: 1 secret resolved (aws, profile=default) → npm …</span>
-          </span>
-          <span class="line">&nbsp;</span>
-          <span class="line">
-            <span class="comment">{t.getStarted.commentPull}</span>
-          </span>
-          <span class="line">
-            <span class="prompt">$</span><span class="command"> npx envilder</span>
-          </span>
-          <span class="line">
-            <span class="highlight">✔</span>{' '}<span class="output">{t.getStarted.doneMessage}</span>
-          </span>
-        </TerminalMockup>
-
-        <CodeBlock
-          lang="python"
-          filename="app.py"
-          contentId="get-started-python-sdk"
-          code={`import os\n\nfrom envilder import Envilder\n\nEnvilder.load("envilder.json")\n\n${t.getStarted.sdkComment3}\napi_key = os.environ["API_KEY"]`}
-        />
-        <a
-          href="https://github.com/macalbert/envilder-examples"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="sdk-example-link"
-          data-analytics-event="click_github"
-          data-analytics-placement="get-started-sdk-example"
-        >
-          {t.getStarted.sdkExampleLink} →
-        </a>
-      </div>
+    <h2>{t.getStarted.title}<span>{t.getStarted.titleAccent}</span></h2>
+    <p class="section-subtitle">{t.getStarted.subtitle}</p>
+    <div class="actions">
+      <a
+        href={localizedPath(lang, '/docs/getting-started/')}
+        class="btn btn-primary"
+        data-analytics-event="click_get_started"
+        data-analytics-placement="final"
+      >
+        {t.getStarted.guide}
+      </a>
+      <a
+        href="https://github.com/macalbert/envilder"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-outline"
+        data-analytics-event="click_github"
+        data-analytics-placement="final"
+      >
+        {t.getStarted.github}
+      </a>
     </div>
   </div>
 </section>
 
 <style>
-  .getstarted-terminal {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-lg);
+  .container {
+    text-align: center;
   }
 
-  .sdk-example-link {
-    align-self: flex-start;
-    font-family: var(--font-mono);
-    font-size: 0.8rem;
-    color: var(--color-primary);
-    text-decoration: none;
-    transition: opacity var(--transition-fast);
-  }
-
-  .sdk-example-link:hover {
-    opacity: 0.7;
-  }
-
-  .getstarted-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-2xl);
-    align-items: start;
-  }
-
-  @media (min-width: 1024px) {
-    .getstarted-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
-  .getstarted-steps {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-xl);
-  }
-
-  .gs-step h3 {
-    font-size: clamp(1.1rem, 1.8vw, 1.25rem);
-    margin-bottom: var(--space-md);
+  h2 span {
     color: var(--color-primary);
   }
 
-  .gs-step ul,
-  .gs-step ol {
-    list-style: none;
+  .actions {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-  }
-
-  .gs-step ul li,
-  .gs-step ol li {
-    font-size: 0.9rem;
-    color: var(--color-text-muted);
-    padding-left: var(--space-md);
-    position: relative;
-  }
-
-  .gs-step ul li::before {
-    content: '›';
-    position: absolute;
-    left: 0;
-    color: var(--color-primary);
-    font-weight: bold;
-  }
-
-  .quick-steps {
-    counter-reset: step;
-  }
-
-  .quick-steps li {
-    counter-increment: step;
-  }
-
-  .quick-steps li::before {
-    content: counter(step) '.';
-    font-family: var(--font-pixel);
-    font-size: 0.55rem;
-    color: var(--color-primary);
-  }
-
-  .gs-step strong {
-    color: var(--color-text);
-  }
-
-  .gs-step em {
-    color: var(--color-text-dim);
-    font-style: normal;
-  }
-
-  .install-options {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-  }
-
-  .install-option {
-    display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-md);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    padding: var(--space-sm) var(--space-md);
-  }
-
-  .install-label {
-    font-family: var(--font-pixel);
-    font-size: 0.5rem;
-    color: var(--color-text-dim);
-    min-width: 40px;
-  }
-
-  .install-code {
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    background: transparent;
-    border: none;
-    color: var(--color-text);
-    cursor: pointer;
-    padding: 0;
-    text-align: left;
-    padding: 0;
-    color: var(--color-text);
+    margin-top: var(--space-xl);
   }
 </style>
