@@ -17,6 +17,12 @@
     },
     "iac": {
       "line": 70
+    },
+    "rust-core": {
+      "line": 65
+    },
+    "rust-cli": {
+      "line": 65
     }
   }
 }

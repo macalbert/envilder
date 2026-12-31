@@ -4,11 +4,17 @@
  *
  *   node scripts/cli.mjs check    formatting, lints and tests
  *   node scripts/cli.mjs format   formats the Rust sources and tests
+ *   node scripts/cli.mjs coverage writes src/cli/coverage/lcov.info
  *   node scripts/cli.mjs build    builds the Linux binary into dist/
  *   node scripts/cli.mjs release  builds the static Linux binary that ships,
  *                                 into dist/release/
  */
-import { RUST_MUSL_IMAGE, runCommand, runInRustImage } from './rust-docker.mjs';
+import {
+  COVERAGE_SCRIPT,
+  RUST_MUSL_IMAGE,
+  runCommand,
+  runInRustImage,
+} from './rust-docker.mjs';
 
 const CRATE = 'src/cli';
 
@@ -20,6 +26,7 @@ runCommand(
         'cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked',
       ),
     format: () => runInRustImage(CRATE, 'cargo fmt'),
+    coverage: () => runInRustImage(CRATE, COVERAGE_SCRIPT),
     build: () =>
       runInRustImage(
         CRATE,
