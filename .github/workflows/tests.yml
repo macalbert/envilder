@@ -187,6 +187,17 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: 🧱 Brick Block (Lint and test the Rust core)
+        working-directory: src/core
+        env:
+          # The next step then finds the AWS and Azure SDKs already compiled.
+          CARGO_TARGET_DIR: ${{ github.workspace }}/src/cli/target
+        run: |
+          rustup toolchain install
+          cargo clippy --locked --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked
+
       - name: 🏁 Flagpole (Lint and test the native CLI)
         working-directory: src/cli
         run: |

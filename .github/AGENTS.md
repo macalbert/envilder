@@ -40,8 +40,8 @@ Always run before committing: `pnpm lint && pnpm test && pnpm verify:gha`
 src/envilder/apps/cli/       CLI entry point (commander)
 src/envilder/apps/gha/       GitHub Action entry point
 src/envilder/apps/shared/    Shared DI container configuration
-src/core/                    Shared rules in Rust, embedded in the CLI and GHA (ADR-0015)
-src/cli/                     Native CLI in Rust, not published yet (ADR-0015)
+src/core/                    Rules, use cases and adapters in Rust; rules embedded in the CLI and GHA (ADR-0015)
+src/cli/                     Native CLI in Rust: commands and terminal only, no DDD layers, not published yet (ADR-0015)
 src/envilder/core/domain/    Pure business logic, ports, errors
 src/envilder/core/application/ Command/Handler use cases
 src/envilder/core/infrastructure/ Provider adapters (AWS, Azure)

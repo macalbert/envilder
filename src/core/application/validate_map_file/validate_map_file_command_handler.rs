@@ -1,11 +1,35 @@
 use serde_json::Error;
 
 use super::validate_map_file_command::ValidateMapFileCommand;
-use crate::domain::map_file_validator::{MapFileViolation, validate_map_file};
+use crate::domain::envilder_error::EnvilderError;
+use crate::domain::map_file_validator::{
+    MapFileValidationContext, MapFileViolation, ProviderOverrides, validate_map_file,
+};
+use crate::domain::ports::map_file_reader::MapFileReader;
+use crate::domain::supported_providers::SUPPORTED_PROVIDERS;
 
 pub struct ValidateMapFileCommandHandler;
 
 impl ValidateMapFileCommandHandler {
+    pub fn handle_file(
+        &self,
+        map_files: &dyn MapFileReader,
+        map_path: &str,
+        overrides: ProviderOverrides,
+    ) -> Result<Vec<MapFileViolation>, EnvilderError> {
+        let content = map_files.read(map_path).ok_or_else(|| {
+            EnvilderError::EnvironmentFile(format!("Failed to read map file: {map_path}"))
+        })?;
+        Ok(self.handle(&ValidateMapFileCommand {
+            map_path: map_path.to_owned(),
+            content,
+            context: MapFileValidationContext {
+                overrides,
+                supported_providers: SUPPORTED_PROVIDERS.map(str::to_owned).to_vec(),
+            },
+        }))
+    }
+
     pub fn handle(&self, command: &ValidateMapFileCommand) -> Vec<MapFileViolation> {
         match serde_json::from_str(&command.content) {
             Ok(document) => validate_map_file(&document, &command.context),

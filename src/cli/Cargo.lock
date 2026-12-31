@@ -954,6 +954,17 @@ dependencies = [
 name = "envilder-cli"
 version = "0.0.0"
 dependencies = [
+ "enable-ansi-support",
+ "envilder-core",
+ "serde_json",
+ "terminal_size",
+ "url",
+]
+
+[[package]]
+name = "envilder-core"
+version = "0.0.0"
+dependencies = [
  "async-trait",
  "aws-config",
  "aws-credential-types",
@@ -965,30 +976,19 @@ dependencies = [
  "azure_identity",
  "azure_security_keyvault_secrets",
  "base64 0.23.1",
- "enable-ansi-support",
- "envilder-core",
  "futures",
  "percent-encoding",
  "reqwest",
  "rustix",
  "rustls-native-certs",
  "rustls-pki-types",
+ "ryu-js",
+ "serde",
  "serde_json",
- "terminal_size",
  "tokio",
  "url",
  "webpki-root-certs",
  "win32job",
-]
-
-[[package]]
-name = "envilder-core"
-version = "0.0.0"
-dependencies = [
- "ryu-js",
- "serde",
- "serde_json",
- "url",
 ]
 
 [[package]]

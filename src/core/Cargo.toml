@@ -1,7 +1,7 @@
 [package]
 name = "envilder-core"
 version = "0.0.0"
-description = "Shared rules of Envilder: map file, variable names and provider choice."
+description = "Domain, use cases and adapters of Envilder."
 edition = "2024"
 license = "MIT"
 publish = false
@@ -17,6 +17,60 @@ serde = { version = "1.0.230", features = ["derive"] }
 # preserve_order: violations are reported in the order of the document.
 serde_json = { version = "1.0.157", features = ["preserve_order"] }
 url = "2.5.9"
+
+# The WebAssembly module takes no part of the outside world, so none of this may reach it.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+async-trait = "0.1"
+aws-config = { version = "1.15.1", default-features = false, features = [
+    "behavior-version-latest",
+    "credentials-login",
+    "credentials-process",
+    "default-https-client",
+    "rt-tokio",
+    "sso",
+] }
+aws-credential-types = "1.4.0"
+aws-sdk-ssm = { version = "1.145.0", default-features = false, features = [
+    "default-https-client",
+    "rt-tokio",
+] }
+aws-lc-rs = "1.20.0"
+aws-smithy-http-client = { version = "1.6.2", default-features = false, features = [
+    "rustls-aws-lc",
+] }
+aws-sdk-sts = { version = "1.136.0", default-features = false, features = [
+    "default-https-client",
+    "rt-tokio",
+] }
+azure_core = "1.1.0"
+azure_identity = "1.0.0"
+azure_security_keyvault_secrets = "1.0.1"
+base64 = "0.23"
+futures = "0.3"
+percent-encoding = "2.3"
+reqwest = { version = "0.13", default-features = false, features = [
+    "deflate",
+    "gzip",
+    "rustls",
+    "stream",
+] }
+rustls-native-certs = "0.8"
+rustls-pki-types = "1"
+tokio = { version = "1.55.1", features = [
+    "macros",
+    "net",
+    "process",
+    "rt",
+    "signal",
+    "time",
+] }
+webpki-root-certs = "1.0.12"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1.7", features = ["process"] }
+
+[target.'cfg(windows)'.dependencies]
+win32job = "2.1.0"
 
 [lints.rust]
 unsafe_code = "deny"
@@ -164,3 +218,59 @@ path = "../../tests/core/infrastructure/wasm/github_actions_endpoint_test.rs"
 [[test]]
 name = "validation_report_endpoint"
 path = "../../tests/core/infrastructure/wasm/validation_report_endpoint_test.rs"
+
+[[test]]
+name = "map_file_path"
+path = "../../tests/core/domain/map_file_path_test.rs"
+
+[[test]]
+name = "command_line_formatter"
+path = "../../tests/core/application/exec_with_secrets/command_line_formatter_test.rs"
+
+[[test]]
+name = "windows_launch"
+path = "../../tests/core/infrastructure/process/windows_launch_test.rs"
+
+[[test]]
+name = "system_process_runner"
+path = "../../tests/core/infrastructure/process/system_process_runner_test.rs"
+
+[[test]]
+name = "aws_cli_login"
+path = "../../tests/core/infrastructure/process/aws_cli_login_test.rs"
+
+[[test]]
+name = "azure_key_vault_secret_provider"
+path = "../../tests/core/infrastructure/azure/azure_key_vault_secret_provider_test.rs"
+
+[[test]]
+name = "azure_chain"
+path = "../../tests/core/infrastructure/azure/credentials/chain_test.rs"
+
+[[test]]
+name = "azure_challenge_tenant"
+path = "../../tests/core/infrastructure/azure/credentials/challenge_tenant_test.rs"
+
+[[test]]
+name = "azure_environment"
+path = "../../tests/core/infrastructure/azure/credentials/environment_test.rs"
+
+[[test]]
+name = "azure_powershell"
+path = "../../tests/core/infrastructure/azure/credentials/powershell_test.rs"
+
+[[test]]
+name = "azure_selection"
+path = "../../tests/core/infrastructure/azure/credentials/selection_test.rs"
+
+[[test]]
+name = "azure_workload_identity"
+path = "../../tests/core/infrastructure/azure/credentials/workload_identity_test.rs"
+
+[[test]]
+name = "provider_settings"
+path = "../../tests/core/application/choose_provider/provider_settings_test.rs"
+
+[[test]]
+name = "create_provider"
+path = "../../tests/core/application/choose_provider/create_provider_test.rs"

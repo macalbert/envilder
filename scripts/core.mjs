@@ -1,7 +1,7 @@
 /**
- * Checks and builds the shared Rust core (`src/core`) in the official
- * Rust image, so nobody needs a local toolchain and every machine produces the
- * same WebAssembly module.
+ * Checks the shared Rust core (`src/core`), native and WebAssembly, and builds
+ * its WebAssembly module in the official Rust image, so nobody needs a local
+ * toolchain and every machine produces the same module.
  *
  *   node scripts/core.mjs check    formatting, lints and tests
  *   node scripts/core.mjs format   formats the Rust sources and tests

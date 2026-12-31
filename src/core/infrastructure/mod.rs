@@ -1,1 +1,13 @@
+#[cfg(not(target_arch = "wasm32"))]
+pub mod aws;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod azure;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod cloud_secret_provider_factory;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod files;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod http_client;
+#[cfg(not(target_arch = "wasm32"))]
+pub mod process;
 pub mod wasm;
