@@ -194,6 +194,46 @@ describe('npm launcher of the native CLI', () => {
     },
   );
 
+  it.skipIf(ON_WINDOWS)(
+    'Should_ForwardTheSignal_When_ItArrivesBeforeSpawnReturns',
+    async () => {
+      // Arrange
+      const ready = join(workspace, 'ready');
+      const script = `process.on("SIGTERM", () => process.exit(42));
+        setTimeout(() => {}, 2000);
+        require("node:fs").writeFileSync(${JSON.stringify(ready)}, "")`;
+      const signalDuringSpawn = join(workspace, 'signalDuringSpawn.cjs');
+      writeFileSync(
+        signalDuringSpawn,
+        `const childProcess = require("node:child_process");
+        const { existsSync } = require("node:fs");
+        const { syncBuiltinESMExports } = require("node:module");
+        const { spawn } = childProcess;
+        childProcess.spawn = (...args) => {
+          const child = spawn(...args);
+          while (!existsSync(${JSON.stringify(ready)})) {}
+          process.kill(process.pid, "SIGTERM");
+          return child;
+        };
+        syncBuiltinESMExports();`,
+      );
+
+      // Act
+      const actual = await collect(
+        spawn(process.execPath, [
+          '--require',
+          signalDuringSpawn,
+          launcherOf(installed),
+          '-e',
+          script,
+        ]),
+      );
+
+      // Assert
+      expect(actual).toMatchObject({ status: 42, signal: null });
+    },
+  );
+
   it('Should_ExplainHowToInstall_When_ThePlatformPackageIsMissing', async () => {
     // Arrange
     const args = ['--version'];
