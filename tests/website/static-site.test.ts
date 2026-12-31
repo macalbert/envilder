@@ -60,6 +60,13 @@ function getTags(html: string, tagName: string): string[] {
   return html.match(new RegExp(`<${tagName}\\b[^>]*>`, 'g')) ?? [];
 }
 
+function getText(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function findDuplicateValues(values: string[]): string[] {
   const counts = new Map<string, number>();
 
@@ -835,28 +842,71 @@ describe('Static website SEO', () => {
       { file: 'ca/index.html', lang: 'ca' },
       { file: 'es/index.html', lang: 'es' },
     ];
-    const expected = homePages.map(({ lang }) => ({
-      preload: 'none',
-      videoUrl: `https://files.envilder.com/envilder-demo-${lang}-v1.mp4`,
-      publishesPoster: true,
-      autoplays: false,
-    }));
+    const expected = homePages.flatMap(({ lang }) => {
+      const video = {
+        preload: 'none',
+        videoUrl: `https://files.envilder.com/envilder-demo-${lang}-v1.mp4`,
+        publishesPoster: true,
+        autoplays: false,
+      };
+
+      return [video, video];
+    });
 
     // Act
-    const actual = homePages.map(({ file }) => {
-      const [video = ''] = getTags(readDistFile(file), 'video');
-
-      return {
+    const actual = homePages.flatMap(({ file }) =>
+      getTags(readDistFile(file), 'video').map((video) => ({
         preload: getAttribute(video, 'preload'),
         videoUrl: getAttribute(video, 'src'),
         publishesPoster: isPublished(getAttribute(video, 'poster')),
         autoplays: video.includes('autoplay'),
-      };
-    });
+      })),
+    );
 
     // Assert
     expect(actual).toEqual(expected);
   });
+
+  it.each([
+    ['index.html', 'Watch the demo (2 min)', 'Close'],
+    ['ca/index.html', 'Mira la demo (2 min)', 'Tanca'],
+    ['es/index.html', 'Ver la demo (2 min)', 'Cerrar'],
+  ])(
+    'Should_OpenTheDemoVideoFromTheHero_When_%sIsBuilt',
+    (file, openText, closeText) => {
+      // Arrange
+      const html = readDistFile(file);
+      const expected = {
+        openText,
+        fallbackHref: '#demo',
+        eventName: 'play_demo_hero',
+        dialogStartsOpen: false,
+        dialogHasName: true,
+        dialogHasVideo: true,
+        closeText,
+      };
+
+      // Act
+      const link =
+        html.match(/<a\b[^>]*data-demo-open[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+      const dialog = html.match(/<dialog\b[\s\S]*?<\/dialog>/)?.[0] ?? '';
+      const [dialogTag = ''] = getTags(dialog, 'dialog');
+      const closeForm =
+        dialog.match(/<form\b[^>]*method="dialog"[\s\S]*?<\/form>/)?.[0] ?? '';
+      const actual = {
+        openText: getText(link),
+        fallbackHref: getAttribute(link, 'href'),
+        eventName: getAttribute(link, 'data-analytics-event'),
+        dialogStartsOpen: /\sopen\b/.test(dialogTag),
+        dialogHasName: Boolean(getAttribute(dialogTag, 'aria-label')),
+        dialogHasVideo: getTags(dialog, 'video').length === 1,
+        closeText: getText(closeForm),
+      };
+
+      // Assert
+      expect(actual).toEqual(expected);
+    },
+  );
 
   it('Should_TrackConversionsWithoutSendingCode_When_IndexablePagesAreBuilt', () => {
     // Arrange

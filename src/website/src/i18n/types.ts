@@ -36,7 +36,6 @@ export interface HeroTranslations {
   descOr: string;
   descSuffix: string;
   getStarted: string;
-  viewOnGithub: string;
   tabGroupCli: string;
   tabGroupSdk: string;
   tabPull: string;
@@ -116,6 +115,7 @@ export interface DemoTranslations {
   videoUrl: string;
   videoLabel: string;
   play: string;
+  close: string;
 }
 
 export interface HowItWorksTranslations {
