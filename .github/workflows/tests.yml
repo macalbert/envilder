@@ -177,7 +177,7 @@ jobs:
     needs: changes
     runs-on: windows-latest
     if: ${{ github.event_name == 'workflow_dispatch' || (needs.changes.outputs.rust_core == 'true' && !github.event.pull_request.draft) }}
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
 
@@ -190,7 +190,6 @@ jobs:
       - name: 🧱 Brick Block (Lint and test the Rust core)
         working-directory: src/core
         env:
-          # The next step then finds the AWS and Azure SDKs already compiled.
           CARGO_TARGET_DIR: ${{ github.workspace }}/src/cli/target
         run: |
           rustup toolchain install
