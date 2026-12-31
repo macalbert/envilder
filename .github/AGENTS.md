@@ -14,12 +14,14 @@ AWS SSM Parameter Store or Azure Key Vault via a Git-versioned map-file format.
 ```bash
 pnpm build              # TypeScript compilation
 pnpm test               # Vitest with coverage
-pnpm lint               # Secretlint + Biome check + tsc --noEmit (read-only)
+pnpm lint               # Secretlint + Biome check + tsc --noEmit + test and layout checks (read-only)
 pnpm format:check       # Biome format check (read-only)
 pnpm build:gha          # Bundle GitHub Action into github-action/dist/index.js
 pnpm verify:gha         # Fails if GHA bundle is stale
 pnpm core:check         # Rust core: rustfmt, clippy and tests (Docker)
 pnpm core:build         # Regenerates the WebAssembly module of the Rust core (Docker)
+pnpm cli:check          # Native CLI: rustfmt, clippy and tests (Docker)
+pnpm cli:build          # Linux binary of the native CLI, in src/envilder-cli/dist (Docker)
 ```
 
 Always run before committing: `pnpm lint && pnpm test && pnpm verify:gha`
@@ -39,6 +41,7 @@ src/envilder/apps/cli/       CLI entry point (commander)
 src/envilder/apps/gha/       GitHub Action entry point
 src/envilder/apps/shared/    Shared DI container configuration
 src/envilder-core/           Shared rules in Rust, embedded in the CLI and GHA (ADR-0015)
+src/envilder-cli/            Native CLI in Rust, not published yet (ADR-0015)
 src/envilder/core/domain/    Pure business logic, ports, errors
 src/envilder/core/application/ Command/Handler use cases
 src/envilder/core/infrastructure/ Provider adapters (AWS, Azure)
@@ -47,8 +50,13 @@ src/website/                 Astro documentation website
 src/lambdas/adoption-stats/  Private .NET Lambda behind the home page numbers
 skills/envilder/             Public Agent Skill for Envilder users (not for contributors)
 tests/                       Mirrors src/ structure
-e2e/                         End-to-end tests (TestContainers)
+e2e/                         Tests that cover no single file (TestContainers)
 ```
+
+**Folder rules (mandatory):** no `src` inside `src`; `tests` mirrors `src`, one
+test file per source file; tests of no single file go in `e2e/`, helpers in
+`support`. Before creating a file, read
+[Where everything goes](../CONTRIBUTING.md#where-everything-goes).
 
 ## Gotchas
 
@@ -58,6 +66,11 @@ e2e/                         End-to-end tests (TestContainers)
   and then `pnpm build:gha`, and commit the generated files: CI rebuilds the
   module and rejects a stale one. The Rust toolchain runs in Docker,
   natively on x64 and arm64.
+- `src/envilder-cli/` has to behave exactly like the Node.js CLI: change both
+  together. `tests/envilder-cli/` compares them when `ENVILDER_NATIVE_BIN`
+  points to the binary (CI does, on Linux and Windows), and is skipped
+  otherwise. On Windows and macOS the Linux binary of `pnpm cli:build` only
+  runs inside a Linux container.
 - `pnpm format` **writes** files (Biome --write). Use `pnpm format:check` for
   validation only.
 - SDKs are independent: they share the map-file format but have zero code

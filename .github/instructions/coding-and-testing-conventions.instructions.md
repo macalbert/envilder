@@ -16,6 +16,8 @@ Apply these conventions as required defaults for source and test changes.
 - For tests, use Vitest naming: `Should_<Expected>_When_<Condition>`.
 - Structure tests with explicit AAA markers: `// Arrange`, `// Act`, `// Assert`: each at most once per test.
 If you need two Acts or Asserts, write two tests.
+- Follow the mandatory folder rules: `tests` mirrors `src` with one test file per source file, tests of no single file go in `e2e/`,
+and helpers go in `support`. See [Where everything goes](../../CONTRIBUTING.md#where-everything-goes).
 - Mock application-layer dependencies at port boundaries using `vi.fn()`.
 - For GitHub Action behavior changes, regenerate and verify the bundle with `pnpm build:gha` and `pnpm verify:gha`.
 - Prefer `pnpm` commands and keep changes compatible with existing scripts and workspace layout.

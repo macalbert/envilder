@@ -106,6 +106,29 @@ describe('SsoLoginRecovery', () => {
     expect(write).toHaveBeenCalledWith('\u2b50 Level cleared.');
   });
 
+  it('Should_NotReportSuccess_When_TheRetriedCommandFails', async () => {
+    // Arrange
+    const run = vi
+      .fn()
+      .mockRejectedValueOnce(new SsoSessionExpiredError('dev'))
+      .mockResolvedValueOnce(undefined);
+    const write = vi.fn();
+    const deps: Partial<RecoveryDeps> = {
+      isInteractive: () => true,
+      confirm: vi.fn().mockResolvedValue(true),
+      runLogin: vi.fn().mockResolvedValue(0),
+      write,
+      succeeded: () => false,
+    };
+
+    // Act
+    await executeWithSsoRecovery(run, deps);
+
+    // Assert
+    expect(run).toHaveBeenCalledTimes(2);
+    expect(write).not.toHaveBeenCalledWith('\u2b50 Level cleared.');
+  });
+
   it('Should_ThrowSilentExitWithoutReoffering_When_RetryRaisesSsoErrorAgain', async () => {
     // Arrange
     const run = vi

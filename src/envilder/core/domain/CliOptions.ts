@@ -1,4 +1,4 @@
-import type { MapFileTarget } from './MapFileUpdate.js';
+import type { MapFileTarget } from './ports/IMapFileUpdater.js';
 
 /**
  * Options for the CLI commands.

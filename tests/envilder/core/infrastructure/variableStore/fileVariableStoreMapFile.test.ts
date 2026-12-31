@@ -4,11 +4,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EnvironmentFileError } from '../../../../../src/envilder/core/domain/errors/DomainErrors';
-import {
-  decideMapFileUpdate,
-  type MapFileUpdateDecision,
-} from '../../../../../src/envilder/core/domain/MapFileUpdate';
+import type { MapFileUpdateDecision } from '../../../../../src/envilder/core/domain/ports/IMapFileUpdater';
 import { ConsoleLogger } from '../../../../../src/envilder/core/infrastructure/logger/ConsoleLogger';
+import { RustEnvFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileParser';
+import { RustEnvFileUpdater } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileUpdater';
+import { RustEnvironmentVariableNameValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvironmentVariableNameValidator';
+import { RustMapFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileParser';
+import { RustMapFileUpdater } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileUpdater';
 import { FileVariableStore } from '../../../../../src/envilder/core/infrastructure/variableStore/FileVariableStore';
 
 function contentOf(decision: MapFileUpdateDecision): string {
@@ -24,7 +26,13 @@ describe('FileVariableStore map file persistence', () => {
 
   beforeEach(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'envilder-map-file-'));
-    sut = new FileVariableStore(new ConsoleLogger());
+    sut = new FileVariableStore(
+      new ConsoleLogger(),
+      new RustEnvironmentVariableNameValidator(),
+      new RustMapFileParser(),
+      new RustEnvFileParser(),
+      new RustEnvFileUpdater(),
+    );
   });
 
   afterEach(async () => {
@@ -130,7 +138,7 @@ describe('FileVariableStore map file persistence', () => {
   it('Should_PersistCreatedFileExactly_When_DecisionIsCreate', async () => {
     // Arrange
     const path = join(tempDir, 'envilder.json');
-    const decision = decideMapFileUpdate(
+    const decision = new RustMapFileUpdater().decideUpdate(
       await sut.readMapFileContent(path),
       'API_KEY',
       '/envilder/demo/api-key',
@@ -152,7 +160,7 @@ describe('FileVariableStore map file persistence', () => {
     // Arrange
     const path = join(tempDir, 'envilder.json');
     await writeFile(path, '{\r\n    "A": "/a"\r\n}\r\n');
-    const decision = decideMapFileUpdate(
+    const decision = new RustMapFileUpdater().decideUpdate(
       await sut.readMapFileContent(path),
       'API_KEY',
       '/k',
@@ -174,7 +182,7 @@ describe('FileVariableStore map file persistence', () => {
     // Arrange
     const path = join(tempDir, 'envilder.json');
     await writeFile(path, '{\n\t"A": "/a"\n}');
-    const decision = decideMapFileUpdate(
+    const decision = new RustMapFileUpdater().decideUpdate(
       await sut.readMapFileContent(path),
       'API_KEY',
       '/k',

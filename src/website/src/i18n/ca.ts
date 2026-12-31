@@ -105,6 +105,15 @@ export const ca: Translations = {
     awsCreditsLabel: 'AWS Open Source Credits',
     snykAlt: 'Snyk Secure Developer Program',
   },
+  demo: {
+    title: 'Mira-ho ',
+    titleAccent: 'en acció',
+    subtitle:
+      "D'una clau d'API que falta a l'app en marxa, sense escriure cap fitxer .env.",
+    videoLabel:
+      "Vídeo de demostració d'Envilder, narrat i subtitulat en anglès",
+    play: 'Mira la demo (1 min)',
+  },
   howItWorks: {
     title: 'Com ',
     titleAccent: 'funciona',

@@ -11,7 +11,7 @@ on:
 
   pull_request:
     branches:
-      - "*"
+      - "**"
     types:
       - opened
       - reopened
@@ -61,9 +61,16 @@ jobs:
             rust_core:
               - ".github/workflows/tests.yml"
               - "scripts/core.mjs"
+              - "scripts/cli.mjs"
+              - "scripts/rust-docker.mjs"
               - "src/envilder-core/**"
               - "tests/envilder-core/**"
-              - "src/envilder/core/infrastructure/rustCore/**"
+              - "src/envilder-cli/**"
+              - "tests/envilder-cli/**"
+              # The native CLI is compared with the Node.js one.
+              - "src/envilder/**"
+              - "package.json"
+              - "pnpm-lock.yaml"
 
   # The skill and schema tests read only repository files, so they run
   # without secrets: fork pull requests that only touch the skill or the
@@ -115,7 +122,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     env:
       IS_RELEVANT: ${{ github.event_name == 'workflow_dispatch' || (needs.changes.outputs.rust_core == 'true' && !github.event.pull_request.draft) }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
 
@@ -133,6 +140,81 @@ jobs:
       - name: 🔍 Inspect the Castle (Verify the embedded module is up to date)
         if: env.IS_RELEVANT == 'true'
         run: node scripts/core.mjs verify
+
+      - name: 🏁 Flagpole (Check the native CLI)
+        if: env.IS_RELEVANT == 'true'
+        run: node scripts/cli.mjs check
+
+      - name: 🏗️ Build the Castle (Native CLI binary)
+        if: env.IS_RELEVANT == 'true'
+        run: node scripts/cli.mjs build
+
+      - name: 📦 Install pnpm
+        if: env.IS_RELEVANT == 'true'
+        uses: pnpm/action-setup@v6
+
+      - name: 🍄 Grab a Mushroom (Setup Node.js with Cache)
+        if: env.IS_RELEVANT == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.x"
+          cache: "pnpm"
+
+      - name: 📦 Open the ? Block (Install packages)
+        if: env.IS_RELEVANT == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: 👯 Mirror Mode (Compare the native CLI with the Node.js CLI)
+        if: env.IS_RELEVANT == 'true'
+        env:
+          ENVILDER_NATIVE_BIN: src/envilder-cli/dist/envilder
+        run: pnpm build && pnpm exec vitest run tests/envilder-cli
+
+  # Releases will ship a Windows binary, which the pinned Linux image cannot
+  # build, so the runner's own rustup installs the toolchain of the crate.
+  native-cli-windows:
+    needs: changes
+    runs-on: windows-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || (needs.changes.outputs.rust_core == 'true' && !github.event.pull_request.draft) }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+
+    steps:
+      - name: 🧱 Enter the Pipe (Checkout)
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 🏁 Flagpole (Lint and test the native CLI)
+        working-directory: src/envilder-cli
+        run: |
+          rustup toolchain install
+          cargo clippy --locked --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo build --locked --release
+
+      - name: 📦 Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: 🍄 Grab a Mushroom (Setup Node.js with Cache)
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.x"
+          cache: "pnpm"
+
+      - name: 📦 Open the ? Block (Install packages)
+        run: pnpm install --frozen-lockfile
+
+      - name: 👯 Mirror Mode (Compare the native CLI with the Node.js CLI)
+        env:
+          ENVILDER_NATIVE_BIN: src/envilder-cli/target/release/envilder.exe
+        run: |
+          pnpm build
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm exec vitest run tests/envilder-cli
 
   powerup-test:
     needs: changes

@@ -18,3 +18,5 @@ and implement them only in infrastructure.
 - Register new handlers and services in startup container configuration and symbol registries in `src/envilder/core/types.ts`.
 - Prefer domain-specific errors from `src/envilder/core/domain/errors`; let errors bubble to CLI/GHA entry points.
 - Keep GitHub Action behavior pull-only unless the requirement explicitly changes that product constraint.
+- Put each file where [Where everything goes](../../CONTRIBUTING.md#where-everything-goes) says: no folder inside `src` is named `src`,
+and `tests` mirrors `src`.

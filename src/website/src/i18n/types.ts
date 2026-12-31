@@ -109,6 +109,14 @@ export interface StepItem {
   description: string;
 }
 
+export interface DemoTranslations {
+  title: string;
+  titleAccent: string;
+  subtitle: string;
+  videoLabel: string;
+  play: string;
+}
+
 export interface HowItWorksTranslations {
   title: string;
   titleAccent: string;
@@ -1678,6 +1686,7 @@ export interface Translations {
   trust: TrustTranslations;
   proof: ProofTranslations;
   sponsors: SponsorsTranslations;
+  demo: DemoTranslations;
   howItWorks: HowItWorksTranslations;
   features: FeaturesTranslations;
   providers: ProvidersTranslations;

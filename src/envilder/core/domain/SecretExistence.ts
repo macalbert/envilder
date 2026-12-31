@@ -31,35 +31,3 @@ export type RemoteKeyCheck = SecretExistence & {
   readonly variable: string;
   readonly path: string;
 };
-
-/** Every failing status, in the order a summary lists them. */
-const FAILING_STATUSES: readonly SecretExistenceStatus[] = [
-  'missing',
-  'access_denied',
-  'authentication_failed',
-  'provider_error',
-];
-
-/** How a status reads in text output: `access denied`, not `access_denied`. */
-export function describeSecretExistenceStatus(
-  status: SecretExistenceStatus,
-): string {
-  return status.replace(/_/g, ' ');
-}
-
-/**
- * Counts the failing checks by status, for example `2 missing, 1 access
- * denied`. Empty when every secret exists.
- */
-export function summarizeFailures(checks: readonly RemoteKeyCheck[]): string {
-  return FAILING_STATUSES.map((status) => ({
-    status,
-    count: checks.filter((check) => check.status === status).length,
-  }))
-    .filter(({ count }) => count > 0)
-    .map(
-      ({ status, count }) =>
-        `${count} ${describeSecretExistenceStatus(status)}`,
-    )
-    .join(', ');
-}

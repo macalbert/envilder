@@ -11,6 +11,7 @@ import type { IProcessContext } from '../../../../../src/envilder/core/domain/po
 import type { ISecretMasker } from '../../../../../src/envilder/core/domain/ports/ISecretMasker';
 import type { ISecretProvider } from '../../../../../src/envilder/core/domain/ports/ISecretProvider';
 import type { IVariableStore } from '../../../../../src/envilder/core/domain/ports/IVariableStore';
+import { RustSecretResolutionRules } from '../../../../../src/envilder/core/infrastructure/rustCore/RustSecretResolutionRules';
 
 const DB_PASSWORD_PATH = '/app/dev/db-password';
 const API_KEY_PATH = '/app/dev/api-key';
@@ -66,6 +67,7 @@ describe('ExportSecretsToEnvironmentCommandHandler', () => {
       mockSecretMasker,
       fakeProcessContext,
       mockExporter,
+      new RustSecretResolutionRules(),
     );
   });
 

@@ -1,5 +1,5 @@
 import { SecretsFetchError } from '../../../core/domain/errors/DomainErrors.js';
-import { describeError } from '../../../core/infrastructure/describeError.js';
+import { describeError } from '../../../core/domain/errors/describeError.js';
 
 /**
  * Renders an error into log lines for the GitHub Action, keeping the

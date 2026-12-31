@@ -6,6 +6,10 @@ import {
   InvalidArgumentError,
 } from '../../../../../src/envilder/core/domain/errors/DomainErrors';
 import { ConsoleLogger } from '../../../../../src/envilder/core/infrastructure/logger/ConsoleLogger';
+import { RustEnvFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileParser';
+import { RustEnvFileUpdater } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvFileUpdater';
+import { RustEnvironmentVariableNameValidator } from '../../../../../src/envilder/core/infrastructure/rustCore/RustEnvironmentVariableNameValidator';
+import { RustMapFileParser } from '../../../../../src/envilder/core/infrastructure/rustCore/RustMapFileParser';
 import {
   FileVariableStore,
   readMapFileConfig,
@@ -154,7 +158,13 @@ describe('FileVariableStore', () => {
   const invalidJsonPath = './tests/invalid-map.json';
 
   beforeEach(() => {
-    sut = new FileVariableStore(new ConsoleLogger());
+    sut = new FileVariableStore(
+      new ConsoleLogger(),
+      new RustEnvironmentVariableNameValidator(),
+      new RustMapFileParser(),
+      new RustEnvFileParser(),
+      new RustEnvFileUpdater(),
+    );
   });
 
   afterEach(async () => {
@@ -170,7 +180,13 @@ describe('FileVariableStore', () => {
     it('Should_ThrowError_When_LoggerIsMissing', () => {
       // Act
       const action = () =>
-        new FileVariableStore(undefined as unknown as ConsoleLogger);
+        new FileVariableStore(
+          undefined as unknown as ConsoleLogger,
+          new RustEnvironmentVariableNameValidator(),
+          new RustMapFileParser(),
+          new RustEnvFileParser(),
+          new RustEnvFileUpdater(),
+        );
 
       // Assert
       expect(action).toThrow('Logger must be specified');
@@ -282,7 +298,13 @@ describe('FileVariableStore', () => {
       // Arrange
       const logger = new ConsoleLogger();
       const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
-      const store = new FileVariableStore(logger);
+      const store = new FileVariableStore(
+        logger,
+        new RustEnvironmentVariableNameValidator(),
+        new RustMapFileParser(),
+        new RustEnvFileParser(),
+        new RustEnvFileUpdater(),
+      );
 
       // Act
       await store.saveEnvironment(mockEnvFilePath, {
@@ -301,7 +323,13 @@ describe('FileVariableStore', () => {
       // Arrange
       const logger = new ConsoleLogger();
       const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {});
-      const store = new FileVariableStore(logger);
+      const store = new FileVariableStore(
+        logger,
+        new RustEnvironmentVariableNameValidator(),
+        new RustMapFileParser(),
+        new RustEnvFileParser(),
+        new RustEnvFileUpdater(),
+      );
 
       // Act
       await store.saveEnvironment(mockEnvFilePath, {
