@@ -1,0 +1,173 @@
+name: 📦 Native CLI Packages
+
+# Builds the native CLI for every platform and assembles its npm packages as
+# artifacts. It publishes nothing and needs no secrets (ADR-0015).
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+
+  pull_request:
+    branches:
+      - "**"
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+    # Not a required check, so a skipped run cannot block a merge.
+    paths:
+      - ".github/workflows/native-cli-packaging.yml"
+      - "scripts/cli.mjs"
+      - "scripts/rust-docker.mjs"
+      - "scripts/npm-packages.mjs"
+      - "src/envilder-cli/**"
+      - "src/envilder-core/**"
+      - "tests/envilder-cli/**"
+      - "tests/scripts/npm-packages.test.ts"
+      - "package.json"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  # Every platform builds on a runner of its own architecture, so each binary
+  # runs the parity suite where it was built. Linux builds a static musl binary
+  # in the pinned Rust image; macOS and Windows use the runner's rustup.
+  build:
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x64
+            runner: ubuntu-24.04
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+          - platform: darwin-x64
+            runner: macos-15-intel
+            target: x86_64-apple-darwin
+          - platform: darwin-arm64
+            runner: macos-15
+            target: aarch64-apple-darwin
+          - platform: win32-x64
+            runner: windows-2025
+            target: x86_64-pc-windows-msvc
+          - platform: win32-arm64
+            runner: windows-11-arm
+            target: aarch64-pc-windows-msvc
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+
+    steps:
+      - name: 🧱 Enter the Pipe (Checkout)
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 🏗️ Build the Castle (Static Linux binary)
+        if: runner.os == 'Linux'
+        run: |
+          node scripts/cli.mjs release
+          binary=src/envilder-cli/dist/release/envilder
+          if readelf --program-headers "$binary" | grep --quiet INTERP; then
+            echo "::error::$binary needs a dynamic loader"
+            exit 1
+          fi
+          echo "BINARY=$binary" >> "$GITHUB_ENV"
+
+      # A static C runtime, so a clean Windows needs no redistributable. The
+      # prebuilt NASM objects are what the AWS TLS library falls back to.
+      - name: 🏗️ Build the Castle (macOS and Windows binary)
+        if: runner.os != 'Linux'
+        shell: bash
+        working-directory: src/envilder-cli
+        env:
+          TARGET: ${{ matrix.target }}
+          RUSTFLAGS: ${{ runner.os == 'Windows' && '-C target-feature=+crt-static' || '' }}
+          AWS_LC_SYS_PREBUILT_NASM: "1"
+        run: |
+          rustup toolchain install
+          rustup target add "$TARGET"
+          cargo build --locked --release --target "$TARGET"
+          extension="${{ runner.os == 'Windows' && '.exe' || '' }}"
+          echo "BINARY=src/envilder-cli/target/$TARGET/release/envilder$extension" >> "$GITHUB_ENV"
+
+      - name: 🔍 Inspect the Castle (Version of the binary)
+        shell: bash
+        run: |
+          expected="$(node -p "require('./package.json').version")"
+          actual="$("./$BINARY" --version)"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::envilder --version printed '$actual', expected '$expected'"
+            exit 1
+          fi
+
+      - name: 📦 Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: 🍄 Grab a Mushroom (Setup Node.js with Cache)
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.x"
+          cache: "pnpm"
+
+      - name: 📦 Open the ? Block (Install packages)
+        run: pnpm install --frozen-lockfile
+
+      # Parity with the Node.js CLI, the npm launcher and an install of the
+      # assembled packages.
+      - name: 👯 Mirror Mode (Test the native CLI and its packages)
+        shell: bash
+        run: |
+          pnpm build
+          ENVILDER_NATIVE_BIN="$BINARY" pnpm exec vitest run tests/envilder-cli tests/scripts/npm-packages.test.ts
+
+      - name: 🪙 Collect Coins (Upload the binary)
+        uses: actions/upload-artifact@v7
+        with:
+          name: envilder-${{ matrix.platform }}
+          path: ${{ env.BINARY }}
+          if-no-files-found: error
+          retention-days: 7
+
+  packages:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: 🧱 Enter the Pipe (Checkout)
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 🍄 Grab a Mushroom (Setup Node.js)
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.x"
+
+      - name: 🪙 Collect Coins (Download the binaries)
+        uses: actions/download-artifact@v8
+        with:
+          pattern: envilder-*
+          path: binaries
+
+      - name: 🏗️ Build the Castle (Assemble and pack the npm packages)
+        run: |
+          node scripts/npm-packages.mjs --binaries binaries --out packages
+          mkdir tarballs
+          for directory in packages/*/; do
+            npm pack "./$directory" --pack-destination tarballs
+          done
+
+      - name: 🪙 Collect Coins (Upload the npm packages)
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-packages
+          path: tarballs/*.tgz
+          if-no-files-found: error
+          retention-days: 7

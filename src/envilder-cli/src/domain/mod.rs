@@ -1,4 +1,10 @@
 pub mod cli_error;
+pub mod javascript_object;
 pub mod map_file_path;
+pub mod masked;
+pub mod portable_env_file_name;
 pub mod ports;
+pub mod secret_outcome;
+pub mod secret_source;
 pub mod supported_providers;
+pub mod utf16;

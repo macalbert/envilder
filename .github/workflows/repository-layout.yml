@@ -1,0 +1,53 @@
+name: 🗂️ Repository Layout
+
+permissions:
+  contents: read
+
+# Fails when a tracked path breaks the folder rules of ADR-0016 (no `src`
+# inside the root `src`, `tests` mirrors `src`, helpers in `support`) and is
+# not in scripts/check-repository-layout.pending.txt, or when that list names
+# a path that no longer breaks them. The script has no dependencies, so no
+# install step is needed.
+on:
+  workflow_dispatch:
+
+  pull_request:
+    branches:
+      - "**"
+    types:
+      - opened
+      - reopened
+      - synchronize
+      - ready_for_review
+    paths:
+      - ".github/workflows/repository-layout.yml"
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+      - "**/*.test.*"
+      - "**/*.spec.*"
+      - "**/*_test.rs"
+      - "**/*Tests.cs"
+      - "**/test_*.py"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  repository-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 🧱 Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: 🍄 Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.x"
+
+      - name: 🗂️ Check the folder rules
+        run: node scripts/check-repository-layout.mjs

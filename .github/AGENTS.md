@@ -14,7 +14,7 @@ AWS SSM Parameter Store or Azure Key Vault via a Git-versioned map-file format.
 ```bash
 pnpm build              # TypeScript compilation
 pnpm test               # Vitest with coverage
-pnpm lint               # Secretlint + Biome check + tsc --noEmit (read-only)
+pnpm lint               # Secretlint + Biome check + tsc --noEmit + test and layout checks (read-only)
 pnpm format:check       # Biome format check (read-only)
 pnpm build:gha          # Bundle GitHub Action into github-action/dist/index.js
 pnpm verify:gha         # Fails if GHA bundle is stale
@@ -50,8 +50,13 @@ src/website/                 Astro documentation website
 src/lambdas/adoption-stats/  Private .NET Lambda behind the home page numbers
 skills/envilder/             Public Agent Skill for Envilder users (not for contributors)
 tests/                       Mirrors src/ structure
-e2e/                         End-to-end tests (TestContainers)
+e2e/                         Tests that cover no single file (TestContainers)
 ```
+
+**Folder rules (mandatory):** no `src` inside `src`; `tests` mirrors `src`, one
+test file per source file; tests of no single file go in `e2e/`, helpers in
+`support`. Before creating a file, read
+[Where everything goes](../CONTRIBUTING.md#where-everything-goes).
 
 ## Gotchas
 

@@ -96,6 +96,10 @@ and files) lives in a second crate, `src/envilder-cli`, with its own use cases,
 ports and adapters. It depends on the core and is never compiled to
 WebAssembly. Calls to AWS and Azure made by the SDKs stay in each language.
 
+The native `exec` supervises the command as Node.js does, on every platform.
+Replacing its own process with `execvp` is rejected: it exists only on Unix,
+and signals, exit codes and messages would differ between platforms.
+
 ### 3. WebAssembly for Node.js
 
 Node.js loads the core as WebAssembly behind ports (`IMapFileValidator`,
@@ -143,7 +147,7 @@ compares output, streams and exit code.
 | Test framework and assertions | `cargo test`, `assert_eq!` |
 | Format | `rustfmt` |
 | Lint | `clippy`, warnings are errors |
-| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in the core; `terminal_size` and `enable-ansi-support` in the CLI |
+| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in the core; the AWS and Azure SDKs, `terminal_size` and `enable-ansi-support` in the CLI; `rustix` (Unix) and `win32job` (Windows) to stop the child of `exec` |
 
 A push rewrites the map file, and the result must be the one JavaScript writes:
 integer-like keys first, numbers printed as doubles and half a surrogate pair
@@ -172,6 +176,104 @@ the package and its version. CI rebuilds the module on both architectures.
 The image only builds for Linux, so CI also builds and tests the CLI on Windows
 with the toolchain of the runner, at the same version.
 
+### 5. Azure Sign-in in the Native CLI
+
+The Rust Azure SDK has no `DefaultAzureCredential`, so the CLI builds the chain
+of `@azure/identity` in the same order, with the same `AZURE_TOKEN_CREDENTIALS`
+values: environment (client secret or certificate), workload identity, managed
+identity, Azure CLI, Azure PowerShell and Azure Developer CLI.
+
+It does not support these, which the Node.js CLI does:
+
+- a certificate with an encrypted key, or `AZURE_CLIENT_CERTIFICATE_PASSWORD`
+- sign-in with `AZURE_USERNAME` and `AZURE_PASSWORD`
+- `AZURE_ADDITIONALLY_ALLOWED_TENANTS`
+- managed identity of Azure Arc, Cloud Shell, Service Fabric and Azure Machine
+  Learning, or token exchange through `ManagedIdentityCredential` alone
+
+On a machine without CA certificates, as a slim container, both providers trust
+the roots bundled in the binary.
+
+### 6. Packaging the Native CLI
+
+`native-cli-packaging.yml` builds the CLI for six platforms, each on a runner of
+its own architecture, runs the parity suite and an install of the assembled
+packages there, and keeps the binaries and npm tarballs as artifacts. It
+publishes nothing.
+
+| Platform | Rust target | Built on |
+| -------- | ----------- | -------- |
+| `linux-x64`, `linux-arm64` | `*-unknown-linux-musl`, static | the pinned `rust:alpine` image |
+| `darwin-x64`, `darwin-arm64` | `*-apple-darwin` | `macos-15-intel`, `macos-15` |
+| `win32-x64`, `win32-arm64` | `*-pc-windows-msvc`, static C runtime | `windows-2025`, `windows-11-arm` |
+
+- **Static musl on Linux**: one binary runs on Alpine and on glibc
+  distributions of any age, so the packages declare no `libc`. A glibc build
+  would need a second package per architecture and a minimum glibc version.
+- **TLS**: the default stacks of the AWS SDK (rustls with `aws-lc-rs`) and of
+  `azure_core` (rustls through `reqwest`) need a C compiler for the target and
+  nothing else. Native runners avoid cross compilers.
+- **Certificates**: the CLI reads the system store (or `SSL_CERT_FILE`) and falls
+  back to the roots bundled in the binary when there is none, as in
+  `debian:*-slim`.
+- **npm layout** (`scripts/npm-packages.mjs`): `@envilder/cli-<os>-<cpu>` holds
+  one binary and declares `os` and `cpu`. `envilder` lists the six as
+  `optionalDependencies` at its exact version, so npm installs only the one that
+  matches, and its `bin` is a launcher (`src/envilder-cli/npm/launcher.js`) that
+  runs it with the same arguments, streams, signals and exit code. There is no
+  install script and nothing is downloaded after the install, so
+  `--ignore-scripts`, `npx envilder` and `pnpm dlx envilder` work. When the
+  platform package is missing (`--omit=optional`, or a lock file that left it
+  out) the launcher says how to fix it (ADR-0010).
+- With npm the launcher is a Node.js process in front of the binary. Running
+  without Node.js needs the binary from somewhere else, which is not decided.
+
+### 7. The GitHub Action Stays on Node.js
+
+The action runs `github-action/dist/index.js`, built from the TypeScript core.
+Switching it needs:
+
+- in the native CLI, what only the action does: export to `GITHUB_ENV`, mask
+  values, the `command` input run with bash, the `env-file-path` output and its
+  own error presentation;
+- binaries at a place the action can download from by version, for example
+  assets of the GitHub release, with a checksum or attestation check, for every
+  runner OS and architecture;
+- `action.yml` and `github-action/action.yml` choosing the binary of the runner
+  instead of setting up Node.js, and `publish-action.yml` releasing it.
+
+Until then the TypeScript code the action is built from stays, whatever happens
+to the Node.js CLI.
+
+### 8. Cutover Checklist
+
+Before the Node.js CLI (`src/envilder/apps/cli`) is deleted:
+
+- [ ] Every command runs in the native CLI and the parity suite passes on the
+  six platforms.
+- [ ] Sign-in was tried against real AWS and Azure accounts with each method
+  users rely on (environment keys, profiles, SSO, roles, managed identity,
+  Azure CLI).
+- [ ] Certificates and proxies are decided: Node.js ships its own roots and
+  reads `NODE_EXTRA_CA_CERTS`, the native CLI prefers the system store.
+- [ ] The packages ship the licence notices of the crates compiled into them.
+- [ ] It is accepted that `envilder` no longer exports a JavaScript entry point
+  (`main`, `lib/`).
+- [ ] The publish workflow builds the matrix, publishes the six platform
+  packages before `envilder`, and also runs on changes to the crates.
+- [ ] The documentation says which platforms are supported.
+
+Manual steps for the owner:
+
+1. Confirm the npm account that publishes `envilder` can publish under the
+   `@envilder` scope (it holds `@envilder/sdk`). The six
+   `@envilder/cli-*` names were free on 2026-12-30.
+2. Publish each platform package once by hand with two-factor authentication:
+   npm configures trusted publishing in the settings of an existing package.
+3. For each of the seven packages, set the trusted publisher to the workflow
+   that publishes, and allow `npm publish`. A new configuration expires if no
+   publish uses it within two days.
+
 ## Alternatives Considered
 
 - **.NET as the core**: with Native AOT it can be called from other languages,
@@ -181,6 +283,10 @@ with the toolchain of the runner, at the same version.
   engine to call it.
 - **Keep the copies and add a conformance suite**: finds drift, but every rule
   is still written four times.
+- **An install script that downloads the binary**: breaks with
+  `--ignore-scripts`, offline installs and pnpm's default.
+- **All binaries in one npm package**: every install would download six.
+- **glibc Linux binaries**: see packaging above.
 - **`wasm-bindgen` or `napi-rs`**: more tooling, and per-platform packages in
   the second case, for an interface of a few functions.
 

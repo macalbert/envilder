@@ -11,13 +11,62 @@ name = "envilder"
 path = "src/apps/cli/entry/main.rs"
 
 [dependencies]
+async-trait = "0.1"
+aws-config = { version = "1.15.1", default-features = false, features = [
+    "behavior-version-latest",
+    "credentials-login",
+    "credentials-process",
+    "default-https-client",
+    "rt-tokio",
+    "sso",
+] }
+aws-credential-types = "1.4.0"
+aws-sdk-ssm = { version = "1.145.0", default-features = false, features = [
+    "default-https-client",
+    "rt-tokio",
+] }
+aws-lc-rs = "1.20.0"
+aws-smithy-http-client = { version = "1.6.2", default-features = false, features = [
+    "rustls-aws-lc",
+] }
+aws-sdk-sts = { version = "1.136.0", default-features = false, features = [
+    "default-https-client",
+    "rt-tokio",
+] }
+azure_core = "1.1.0"
+azure_identity = "1.0.0"
+azure_security_keyvault_secrets = "1.0.1"
+base64 = "0.23"
 envilder-core = { path = "../envilder-core" }
-serde = { version = "1.0.230", features = ["derive"] }
+futures = "0.3"
+percent-encoding = "2.3"
+reqwest = { version = "0.13", default-features = false, features = [
+    "deflate",
+    "gzip",
+    "rustls",
+    "stream",
+] }
+rustls-native-certs = "0.8"
+rustls-pki-types = "1"
 serde_json = "1.0.157"
 terminal_size = "0.4.4"
+tokio = { version = "1.55.1", features = [
+    "macros",
+    "net",
+    "process",
+    "rt",
+    "signal",
+    "time",
+] }
+url = "2.5.9"
+webpki-root-certs = "1.0.12"
+
+[target.'cfg(unix)'.dependencies]
+rustix = { version = "1.1.7", features = ["process"] }
 
 [target.'cfg(windows)'.dependencies]
 enable-ansi-support = "0.3.1"
+win32job = "2.1.0"
 
 [build-dependencies]
 serde_json = "1.0.157"
@@ -57,3 +106,47 @@ path = "../../tests/envilder-cli/application/validate_map_file/validate_map_file
 [[test]]
 name = "command_line_formatter"
 path = "../../tests/envilder-cli/application/exec_with_secrets/command_line_formatter_test.rs"
+
+[[test]]
+name = "pull"
+path = "../../tests/envilder-cli/apps/cli/pull_test.rs"
+
+[[test]]
+name = "push"
+path = "../../tests/envilder-cli/apps/cli/push_test.rs"
+
+[[test]]
+name = "validate_remote"
+path = "../../tests/envilder-cli/apps/cli/validate_remote_test.rs"
+
+[[test]]
+name = "exec"
+path = "../../tests/envilder-cli/apps/cli/exec_test.rs"
+
+[[test]]
+name = "sso_login_recovery"
+path = "../../tests/envilder-cli/apps/cli/recovery/sso_login_recovery_test.rs"
+
+[[test]]
+name = "windows_launch"
+path = "../../tests/envilder-cli/infrastructure/process/windows_launch_test.rs"
+
+[[test]]
+name = "system_process_runner"
+path = "../../tests/envilder-cli/infrastructure/process/system_process_runner_test.rs"
+
+[[test]]
+name = "aws_cli_login"
+path = "../../tests/envilder-cli/infrastructure/process/aws_cli_login_test.rs"
+
+[[test]]
+name = "sso_session"
+path = "../../tests/envilder-cli/infrastructure/aws/sso_session_test.rs"
+
+[[test]]
+name = "azure_key_vault_secret_provider"
+path = "../../tests/envilder-cli/infrastructure/azure/azure_key_vault_secret_provider_test.rs"
+
+[[test]]
+name = "azure_credential_chain"
+path = "../../tests/envilder-cli/infrastructure/azure/credential_chain_test.rs"

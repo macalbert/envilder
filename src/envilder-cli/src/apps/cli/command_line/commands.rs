@@ -1,3 +1,5 @@
+use envilder_core::domain::exec_exit_code;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CommandKind {
     Root,
@@ -29,6 +31,8 @@ pub struct OptionSpec {
     pub description: &'static str,
 }
 
+pub const ENVILDER_FAILURE: u8 = exec_exit_code::ENVILDER_FAILURE as u8;
+
 #[derive(Debug)]
 pub struct CommandSpec {
     pub kind: CommandKind,
@@ -53,7 +57,7 @@ impl CommandKind {
 
     pub fn parse_error_exit_code(self) -> u8 {
         match self {
-            Self::Exec => 125,
+            Self::Exec => ENVILDER_FAILURE,
             Self::Root | Self::Validate => 1,
         }
     }

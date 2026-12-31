@@ -62,97 +62,66 @@ fn Should_NotEchoTheValue_When_AnOptionIsMistyped() {
 }
 
 #[test]
-fn Should_ExitWithOne_When_PullingIsNotAvailable() {
+fn Should_PrintNoIdentityBanner_When_PullingFromAzure() {
     // Arrange
-    let sut = CliRun::with_map_file("{}");
+    let sut = CliRun::with_map_file(
+        r#"{"$config":{"provider":"azure","vaultUrl":"https://fake.vault.azure.net"},"A":"fake-a"}"#,
+    )
+    .with_secret("fake-a", "fake-value");
 
     // Act
     let actual = sut.run(&[]);
 
     // Assert
-    assert_eq!(actual.exit_code, 1);
-    assert_eq!(
-        actual.stderr,
-        "error: pulling and pushing secrets is not available in this build yet.\n"
-    );
+    assert_eq!(actual.exit_code, 0);
+    assert!(!actual.stdout.contains("identity"), "{}", actual.stdout);
 }
 
 #[test]
-fn Should_ExitWith125_When_ExecIsNotAvailable() {
+fn Should_NameOnlyTheVaultOrigin_When_PushingOneSecretToAzure() {
     // Arrange
-    let sut = CliRun::with_map_file("{}");
+    let sut = CliRun::default();
 
     // Act
-    let actual = sut.run(&["exec", "--", "node"]);
+    let actual = sut.run(&[
+        "--push",
+        "--provider=azure",
+        "--vault-url=https://user:placeholder-password@fake.vault.azure.net/path?sig=fake",
+        "--key=A",
+        "--value=fake-value",
+        "--secret-path=fake-a",
+        "--no-map-update",
+    ]);
 
     // Assert
-    assert_eq!(actual.exit_code, 125);
-    assert_eq!(
-        actual.stderr,
-        "error: exec is not available in this build yet.\n"
-    );
-}
-
-#[test]
-fn Should_ExitWithOne_When_RemoteValidationIsNotAvailable() {
-    // Arrange
-    let sut = CliRun::with_map_file("{}");
-
-    // Act
-    let actual = sut.run(&["validate"]);
-
-    // Assert
-    assert_eq!(actual.exit_code, 1);
-    assert_eq!(
-        actual.stderr,
-        "error: validate without --offline is not available in this build yet.\n"
-    );
-}
-
-#[test]
-fn Should_ExitWithOne_When_EnvFileComparisonIsNotAvailable() {
-    // Arrange
-    let sut = CliRun::with_map_file("{}");
-
-    // Act
-    let actual = sut.run(&["validate", "--offline", "--envfile=.env"]);
-
-    // Assert
-    assert_eq!(actual.exit_code, 1);
-    assert_eq!(
-        actual.stderr,
-        "error: validate --envfile is not available in this build yet.\n"
-    );
-}
-
-#[test]
-fn Should_PrintOneJsonDocument_When_TheValidationIsUnavailable() {
-    let cases: [(&[&str], bool, &str); 2] = [
-        (&[], false, "validate without --offline is"),
-        (
-            &["--offline", "--envfile=.env"],
-            true,
-            "validate --envfile is",
+    assert_eq!(actual.exit_code, 0);
+    assert!(
+        actual.stdout.starts_with(
+            "Using configuration: provider=azure, vault=https://fake.vault.azure.net\n"
         ),
-    ];
-    for (options, offline, feature) in cases {
-        // Arrange
-        let sut = CliRun::with_map_file(r#"{"A":"/fake/a"}"#);
-        let args = [&["validate", "--format=json"], options].concat();
+        "{}",
+        actual.stdout
+    );
+}
 
-        // Act
-        let actual = sut.run(&args);
+#[test]
+fn Should_NameTheVaultHost_When_ValidatingAzureSecrets() {
+    // Arrange
+    let sut = CliRun::with_map_file(r#"{"A":"fake-a"}"#);
 
-        // Assert
-        let message = format!("{feature} not available in this build yet.");
-        assert_eq!(actual.exit_code, 1);
-        assert_eq!(actual.stderr, format!("error: {message}\n"));
-        assert_eq!(
-            actual.stdout,
-            format!(
-                "{{\n  \"valid\": false,\n  \"offline\": {offline},\n  \"error\": {{\n    \
-                 \"message\": \"{message}\"\n  }}\n}}\n"
-            )
-        );
-    }
+    // Act
+    let actual = sut.run(&[
+        "validate",
+        "--provider=azure",
+        "--vault-url=https://user:placeholder-password@fake.vault.azure.net:8443/path",
+    ]);
+
+    // Assert
+    assert!(
+        actual
+            .stdout
+            .contains("Checking 1 secret in azure, vault=fake.vault.azure.net:8443"),
+        "{}",
+        actual.stdout
+    );
 }

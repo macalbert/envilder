@@ -11,7 +11,7 @@ export default defineConfig({
     globals: false,
     environment: 'node',
     pool: 'forks',
-    include: ['tests/sdks/nodejs/**/*.test.ts'],
+    include: ['tests/sdks/nodejs/**/*.test.{ts,tsx}'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov'],
