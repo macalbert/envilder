@@ -10,7 +10,8 @@
 
 * **`command` input forwards signals that arrive while the command is
   starting**: a termination signal received at that moment now reaches the
-  command instead of leaving it running on its own
+  `bash` shell that runs the input, and the Action waits for that shell. As
+  before, programs started by the shell do not get the signal from the Action
   ([#772](https://github.com/macalbert/envilder/pull/772))
 
 ---

@@ -42,9 +42,12 @@ For SDK-specific changes, see `sdk-dotnet.md`, `sdk-python.md`, or `sdk-nodejs.m
 
 * **`envilder exec` forwards signals that arrive while the command is
   starting**: a `SIGTERM`, `SIGHUP` or `SIGINT` received at that moment ended
-  Envilder and left the command running on its own. The command now gets the
-  signal, and Envilder waits for it and returns its exit code
-  ([#772](https://github.com/macalbert/envilder/pull/772))
+  Envilder and could leave the command running on its own. Envilder now
+  forwards it, waits for the command and returns its exit code. As before, in
+  an interactive terminal `SIGINT` is not forwarded, because Ctrl+C already
+  reaches the command
+  ([#772](https://github.com/macalbert/envilder/pull/772)).
+  [Guide](../exec-command.md#signals)
 
 ---
 
