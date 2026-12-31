@@ -56,6 +56,10 @@ export class HiddenLine {
     if (this.isCancelled || this.belongsToEscape(character)) {
       return;
     }
+    if (character === CTRL_C) {
+      this.isCancelled = true;
+      return;
+    }
     if (this.isSubmitted) {
       this.hasMoreLines ||= !isControl(character) && character.trim() !== '';
       return;
@@ -70,10 +74,6 @@ export class HiddenLine {
   private press(key: string): void {
     if (LINE_ENDINGS.includes(key)) {
       this.isSubmitted = true;
-      return;
-    }
-    if (key === CTRL_C) {
-      this.isCancelled = true;
       return;
     }
     if (key === DELETE || key === BACKSPACE) {

@@ -61,6 +61,10 @@ impl HiddenLine {
         if self.is_cancelled || self.belongs_to_escape(character) {
             return;
         }
+        if character == CTRL_C {
+            self.is_cancelled = true;
+            return;
+        }
         if self.is_submitted {
             self.has_more_lines |= !is_control(character) && !character.is_whitespace();
             return;
@@ -75,7 +79,6 @@ impl HiddenLine {
     fn press(&mut self, key: char) {
         match key {
             '\r' | '\n' | CTRL_D => self.is_submitted = true,
-            CTRL_C => self.is_cancelled = true,
             DELETE | BACKSPACE => {
                 self.text.pop();
             }

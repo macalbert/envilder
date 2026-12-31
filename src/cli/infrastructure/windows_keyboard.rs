@@ -37,7 +37,8 @@ impl Keyboard {
         Ok(self.take_text())
     }
 
-    /// The rest of a paste, or nothing once no more keys arrive.
+    /// The rest of a paste, or nothing once no more keys arrive. A character cut at the end of
+    /// the paste is still text, so it comes back as the replacement character.
     pub fn read_pasted(&mut self) -> io::Result<String> {
         let deadline = Instant::now() + PASTE_GAP;
         while Instant::now() < deadline {
@@ -50,7 +51,8 @@ impl Keyboard {
             }
             sleep(POLL_INTERVAL);
         }
-        Ok(String::new())
+        let cut = std::mem::take(&mut self.pending);
+        Ok(String::from_utf16_lossy(&cut))
     }
 
     fn press(&mut self, record: &InputRecord) {

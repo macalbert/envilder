@@ -5,7 +5,7 @@ use super::command_line::parser::{Invocation, Options};
 use super::error_presenter::{FAILURE, present_error};
 use super::identity_banner::identity_banner;
 use super::output::Output;
-use super::prompt::hidden_value_prompt::{ask_hidden_value, can_ask_for_value};
+use super::prompt::hidden_value_prompt::{RequestedSecret, ask_hidden_value, can_ask_for_value};
 use super::provider_setup::{Configuration, Stop, create_provider};
 use super::recovery::sso_login_recovery::{Attempt, SsoRecovery, with_sso_recovery};
 use super::run::Host;
@@ -78,7 +78,15 @@ fn dispatch(host: &Host, output: &mut Output, options: &Options) -> Result<(), S
             };
             let value = match single.value {
                 Some(value) => value.to_owned(),
-                None => ask_hidden_value(host, output, single.key)?,
+                None => ask_hidden_value(
+                    host,
+                    output,
+                    &RequestedSecret {
+                        key: single.key,
+                        secret_path: single.secret_path,
+                        map_file: map_file.as_deref(),
+                    },
+                )?,
             };
             Action::PushSingle(PushSingleCommand {
                 key: single.key.to_owned(),

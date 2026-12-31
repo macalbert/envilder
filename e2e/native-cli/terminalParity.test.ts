@@ -18,10 +18,14 @@ const SKIP_REASON = CAN_RUN
   : ' (skipped: needs Linux and ENVILDER_NATIVE_BIN)';
 const QUESTION = 'Value for NEW_KEY (hidden): ';
 
+function shellQuoted(path: string): string {
+  return `'${path.replaceAll("'", `'\\''`)}'`;
+}
+
 /** `script` gives the command a terminal and prints what its screen shows. */
 async function observe(
   command: string,
-  keys: string,
+  keys: string | Uint8Array,
   onTestFinished: TestContext['onTestFinished'],
 ) {
   const workspace = await mkdtemp(join(tmpdir(), 'envilder-terminal-parity-'));
@@ -77,14 +81,14 @@ describe.skipIf(!CAN_RUN)(`Native CLI terminal parity${SKIP_REASON}`, () => {
     async ({ keys, status, writes }, { onTestFinished }) => {
       // Arrange
       const expected = await observe(
-        `'${process.execPath}' '${NODE_CLI}'`,
+        `${shellQuoted(process.execPath)} ${shellQuoted(NODE_CLI)}`,
         keys,
         onTestFinished,
       );
 
       // Act
       const actual = await observe(
-        `'${resolve(NATIVE_BINARY as string)}'`,
+        shellQuoted(resolve(NATIVE_BINARY as string)),
         keys,
         onTestFinished,
       );

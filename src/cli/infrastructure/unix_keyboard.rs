@@ -31,11 +31,18 @@ impl Keyboard {
         Ok(self.take_text())
     }
 
-    /// The rest of a paste, or nothing once no more keys arrive.
+    /// The rest of a paste, or nothing once no more keys arrive. A character cut at the end of
+    /// the paste is still text, so it comes back as the replacement character.
     pub fn read_pasted(&mut self) -> io::Result<String> {
         self.wait_for(0, PASTE_GAP_TENTHS)?;
-        self.fill()?;
-        Ok(self.take_text())
+        while self.fill()? > 0 {
+            let text = self.take_text();
+            if !text.is_empty() {
+                return Ok(text);
+            }
+        }
+        let cut = std::mem::take(&mut self.pending);
+        Ok(String::from_utf8_lossy(&cut).into_owned())
     }
 
     fn wait_for(&self, bytes: u8, tenths: u8) -> io::Result<()> {

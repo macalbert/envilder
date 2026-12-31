@@ -1650,7 +1650,7 @@ export const en: Translations = {
       optValue:
         'Value to store. It must not be empty. When it is left out, Envilder asks for it.',
       askValue:
-        'Without --value, Envilder asks for the value on the terminal and does not show what you type, so it never reaches your shell history (CLI 0.23 or later). An empty answer or Ctrl+C pushes nothing. It does not ask without an interactive terminal or when the CI variable is set: the command fails instead of waiting. A pasted value with several lines, such as a PEM key, is refused: put it in a .env file and run envilder --push.',
+        'Without --value, Envilder asks for the value on the terminal and does not show what you type, so it never reaches your shell history (CLI 0.23 or later). An empty answer or Ctrl+C pushes nothing. It does not ask without an interactive terminal or when the CI variable is set: the command fails instead of waiting. A pasted value with several lines, such as a PEM key, is refused: add the mapping to envilder.json, put the value in a .env file and run envilder --push.',
       optSecretPath:
         'Parameter name in AWS SSM, or the secret reference for Key Vault. Recorded as written.',
       optMapSingle:

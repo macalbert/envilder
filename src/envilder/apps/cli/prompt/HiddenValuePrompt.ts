@@ -15,6 +15,12 @@ type PromptStreams = {
   readonly output: NodeJS.WritableStream;
 };
 
+type RequestedSecret = {
+  readonly key: string;
+  readonly secretPath: string;
+  readonly mapFile?: string;
+};
+
 type PromptHost = {
   readonly stdin: { readonly isTTY?: boolean };
   readonly stderr: { readonly isTTY?: boolean };
@@ -33,14 +39,21 @@ function readHiddenLine(input: TerminalInput): Promise<HiddenLineOutcome> {
   return new Promise((resolve) => {
     let pasteTimer: NodeJS.Timeout | undefined;
 
-    const finish = () => {
+    const close = (outcome: HiddenLineOutcome) => {
       clearTimeout(pasteTimer);
       input.removeListener('data', onData);
       input.removeListener('end', finish);
-      input.removeListener('error', finish);
+      input.removeListener('error', cancel);
       input.setRawMode(false);
       input.pause();
-      resolve(line.outcome ?? { kind: 'cancelled' });
+      resolve(outcome);
+    };
+
+    const cancel = () => close({ kind: 'cancelled' });
+
+    const finish = () => {
+      line.feed(decoder.end());
+      close(line.outcome ?? { kind: 'cancelled' });
     };
 
     const onData = (chunk: Buffer) => {
@@ -57,16 +70,29 @@ function readHiddenLine(input: TerminalInput): Promise<HiddenLineOutcome> {
 
     input.on('data', onData);
     input.on('end', finish);
-    input.on('error', finish);
+    input.on('error', cancel);
   });
 }
 
+function multipleLinesMessage({
+  key,
+  secretPath,
+  mapFile = 'your map file',
+}: RequestedSecret): string {
+  return [
+    'The value has more than one line. Nothing was pushed. To push it:',
+    `  1. Make sure ${mapFile} has the entry "${key}": "${secretPath}".`,
+    `  2. Add ${key} to your .env file, with the value in double quotes.`,
+    '  3. Run envilder --push with the same options, without --key and --secret-path.',
+  ].join('\n');
+}
+
 export async function askHiddenValue(
-  key: string,
+  secret: RequestedSecret,
   { input, output }: PromptStreams,
 ): Promise<string> {
   const reading = readHiddenLine(input);
-  output.write(`Value for ${key} (hidden): `);
+  output.write(`Value for ${secret.key} (hidden): `);
   const outcome = await reading;
   output.write('\n');
 
@@ -78,10 +104,7 @@ export async function askHiddenValue(
         'No value was entered. Nothing was pushed.',
       );
     case 'multipleLines':
-      throw new InvalidArgumentError(
-        'The value has more than one line. Nothing was pushed. ' +
-          'Put it in a .env file and run envilder --push.',
-      );
+      throw new InvalidArgumentError(multipleLinesMessage(secret));
     case 'cancelled':
       output.write('Cancelled. Nothing was pushed.\n');
       throw new SilentExitError(INTERRUPTED);

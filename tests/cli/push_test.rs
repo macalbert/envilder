@@ -147,8 +147,10 @@ fn Should_PushNothing_When_NoSingleLineIsTyped() {
         (
             HiddenLineOutcome::MultipleLines,
             1,
-            "The value has more than one line. Nothing was pushed. \
-             Put it in a .env file and run envilder --push.",
+            "The value has more than one line. Nothing was pushed. To push it:\n\
+             \x20 1. Make sure envilder.json has the entry \"API_KEY\": \"/fake/key\".\n\
+             \x20 2. Add API_KEY to your .env file, with the value in double quotes.\n\
+             \x20 3. Run envilder --push with the same options, without --key and --secret-path.",
         ),
         (
             HiddenLineOutcome::Cancelled,

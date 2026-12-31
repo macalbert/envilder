@@ -79,11 +79,14 @@ fn Should_NoticeTheOtherLines_When_SeveralArePasted() {
 
 #[test]
 fn Should_BeCancelled_When_CtrlCIsPressed() {
+    // Arrange
+    let lines: [&[&str]; 2] = [&["abc\u{3}"], &["abc\r", "\u{3}"]];
+
     // Act
-    let actual = outcome_of(&["abc\u{3}"]);
+    let actual = lines.map(outcome_of);
 
     // Assert
-    assert_eq!(actual, Some(HiddenLineOutcome::Cancelled));
+    assert_eq!(actual, [const { Some(HiddenLineOutcome::Cancelled) }; 2]);
 }
 
 #[test]

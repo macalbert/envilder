@@ -1665,7 +1665,7 @@ export const ca: Translations = {
       optValue:
         "Valor que es desa. No pot ser buit. Si no el poses, Envilder te'l demana.",
       askValue:
-        "Sense --value, Envilder demana el valor al terminal i no mostra el que escrius, així que no arriba mai a l'historial del shell (CLI 0.23 o posterior). Una resposta buida o Ctrl+C no puja res. No pregunta si no hi ha un terminal interactiu o si la variable CI està definida: l'ordre falla en lloc d'esperar. Un valor enganxat amb diverses línies, com una clau PEM, es rebutja: posa'l en un fitxer .env i executa envilder --push.",
+        "Sense --value, Envilder demana el valor al terminal i no mostra el que escrius, així que no arriba mai a l'historial del shell (CLI 0.23 o posterior). Una resposta buida o Ctrl+C no puja res. No pregunta si no hi ha un terminal interactiu o si la variable CI està definida: l'ordre falla en lloc d'esperar. Un valor enganxat amb diverses línies, com una clau PEM, es rebutja: afegeix el mapatge a envilder.json, posa el valor en un fitxer .env i executa envilder --push.",
       optSecretPath:
         "Nom del paràmetre a AWS SSM, o la referència del secret per a Key Vault. Es registra tal com s'escriu.",
       optMapSingle:

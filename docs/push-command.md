@@ -172,7 +172,7 @@ Pass `--provider`/`--vault-url` to override.
 - **Empty answer or Ctrl+C:** nothing is pushed and the map file is not touched. The exit code is 1 for an empty
   answer and 130 for Ctrl+C.
 - **Values with several lines**, such as a PEM key: a paste with more than one line is refused and nothing is
-  pushed. Put the value in a `.env` file and run `envilder --push`.
+  pushed. Add the mapping to `envilder.json`, put the value in a `.env` file and run `envilder --push`.
 
 #### Map file update
 

@@ -1668,7 +1668,7 @@ export const es: Translations = {
       optValue:
         'Valor que se guarda. No puede estar vacío. Si no lo pones, Envilder te lo pide.',
       askValue:
-        'Sin --value, Envilder pide el valor en el terminal y no muestra lo que escribes, así que nunca llega al historial del shell (CLI 0.23 o posterior). Una respuesta vacía o Ctrl+C no sube nada. No pregunta si no hay un terminal interactivo o si la variable CI está definida: el comando falla en lugar de esperar. Un valor pegado con varias líneas, como una clave PEM, se rechaza: ponlo en un archivo .env y ejecuta envilder --push.',
+        'Sin --value, Envilder pide el valor en el terminal y no muestra lo que escribes, así que nunca llega al historial del shell (CLI 0.23 o posterior). Una respuesta vacía o Ctrl+C no sube nada. No pregunta si no hay un terminal interactivo o si la variable CI está definida: el comando falla en lugar de esperar. Un valor pegado con varias líneas, como una clave PEM, se rechaza: añade el mapeo a envilder.json, pon el valor en un archivo .env y ejecuta envilder --push.',
       optSecretPath:
         'Nombre del parámetro en AWS SSM, o la referencia del secreto para Key Vault. Se registra tal como se escribe.',
       optMapSingle:

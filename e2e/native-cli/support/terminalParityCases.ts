@@ -2,7 +2,7 @@ export const TYPED_VALUE = 'fake-typed-value';
 
 export type TerminalParityCase = {
   readonly name: string;
-  readonly keys: string;
+  readonly keys: string | Uint8Array;
   readonly status: number;
   readonly writes: readonly string[];
 };
@@ -27,6 +27,21 @@ export const TERMINAL_PARITY_CASES: readonly TerminalParityCase[] = [
     name: 'SeveralLinesArePasted',
     keys: `${TYPED_VALUE}\r${TYPED_VALUE}\r`,
     status: 1,
+    writes: [],
+  },
+  {
+    name: 'APasteEndsInTheMiddleOfACharacter',
+    keys: Buffer.concat([
+      Buffer.from(`${TYPED_VALUE}\r`),
+      Buffer.from('é').subarray(0, 1),
+    ]),
+    status: 1,
+    writes: [],
+  },
+  {
+    name: 'TheQuestionIsCancelledAfterEnter',
+    keys: `${TYPED_VALUE}\r\u0003`,
+    status: 130,
     writes: [],
   },
   {

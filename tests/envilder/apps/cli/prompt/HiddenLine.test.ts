@@ -93,6 +93,11 @@ const CASES: readonly LineCase[] = [
     typed: ['abc\x03'],
     expected: { kind: 'cancelled' },
   },
+  {
+    name: 'CtrlCFollowsEnter',
+    typed: ['abc\r', '\x03'],
+    expected: { kind: 'cancelled' },
+  },
 ];
 
 describe('HiddenLine', () => {

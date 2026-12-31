@@ -297,11 +297,15 @@ export async function main() {
           logger.info(`Using ${source}: provider=${providerName}${vaultInfo}`);
         }
 
-        if (asksForValue && options.key) {
-          resolvedOptions.value = await askHiddenValue(options.key, {
-            input: process.stdin,
-            output: process.stderr,
-          });
+        if (asksForValue && options.key && options.secretPath) {
+          resolvedOptions.value = await askHiddenValue(
+            {
+              key: options.key,
+              secretPath: options.secretPath,
+              mapFile: resolvedMap,
+            },
+            { input: process.stdin, output: process.stderr },
+          );
         }
 
         await executeWithSsoRecovery(() => executeCommand(resolvedOptions));
