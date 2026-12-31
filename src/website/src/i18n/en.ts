@@ -55,7 +55,6 @@ export const en: Translations = {
     descOr: '·',
     descSuffix: ' · GitHub Action · Runtime SDKs',
     getStarted: '▶ Get started',
-    viewOnGithub: '★ View on GitHub',
     tabGroupCli: 'CLI',
     tabGroupSdk: 'SDK',
     tabPull: 'pull',
@@ -112,6 +111,7 @@ export const en: Translations = {
     videoUrl: 'https://files.envilder.com/envilder-demo-en-v1.mp4',
     videoLabel: 'Envilder demo video, narrated and subtitled in English',
     play: 'Watch the demo (2 min)',
+    close: 'Close',
   },
   howItWorks: {
     title: 'How it ',
