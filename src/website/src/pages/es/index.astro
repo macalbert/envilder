@@ -1,16 +1,13 @@
 ---
 import Demo from '../../components/Demo.astro';
+import Developers from '../../components/Developers.astro';
 import Faq from '../../components/Faq.astro';
-import FeaturesGrid from '../../components/FeaturesGrid.astro';
 import Footer from '../../components/Footer.astro';
 import GetStarted from '../../components/GetStarted.astro';
 import Hero from '../../components/Hero.astro';
 import HowItWorks from '../../components/HowItWorks.astro';
 import Navbar from '../../components/Navbar.astro';
-import NewKey from '../../components/NewKey.astro';
-import Providers from '../../components/Providers.astro';
 import Sponsors from '../../components/Sponsors.astro';
-import TrustBadges from '../../components/TrustBadges.astro';
 import { useTranslations } from '../../i18n/utils';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
@@ -26,15 +23,12 @@ const t = useTranslations(lang);
   <Navbar lang={lang} />
   <main id="main-content">
     <Hero lang={lang} />
-    <NewKey lang={lang} />
-    <Demo lang={lang} />
-    <TrustBadges lang={lang} />
-    <Sponsors lang={lang} />
     <HowItWorks lang={lang} />
-    <FeaturesGrid lang={lang} />
-    <Providers lang={lang} />
+    <Demo lang={lang} />
     <Faq lang={lang} />
+    <Developers lang={lang} />
     <GetStarted lang={lang} />
+    <Sponsors lang={lang} />
   </main>
   <Footer lang={lang} />
 </BaseLayout>

@@ -78,3 +78,15 @@ export function displayCount(value: unknown, lang: string): string {
     maximumFractionDigits: 1,
   }).format(value);
 }
+
+/**
+ * Downloads of last month in every registry, rounded down to thousands.
+ * Empty when the total is unknown or under a thousand, which stays hidden.
+ */
+export function displayDownloads(stats: AdoptionStats, lang: string): string {
+  const total = [stats.npmLastMonth, stats.pypiLastMonth, stats.nugetLastMonth]
+    .filter((count) => typeof count === 'number' && count > 0)
+    .reduce<number>((sum, count) => sum + Number(count), 0);
+  const thousands = Math.floor(total / 1000) * 1000;
+  return thousands > 0 ? new Intl.NumberFormat(lang).format(thousands) : '';
+}
