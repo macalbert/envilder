@@ -78,7 +78,8 @@ reasons.
 4. A test that covers no single file goes in `e2e/`: end to end, acceptance,
    parity between the two CLIs, schema and public contract.
 5. A test helper (fake, container, fixture) goes in the `support` folder of its
-   package under `tests`. Only helpers go there, never tests.
+   package under `tests`. A helper that only tests in `e2e/` use goes in a `support`
+   folder next to them. Only helpers go there, never tests.
 
 CI runs `e2e/` with the root Vitest configuration, and the native CLI jobs run
 `e2e/native-cli/` again with the binary they build. The Python and .NET SDK jobs
@@ -115,6 +116,7 @@ request that moves a component updates its row.
 | Test of one file | n/a | The path of that file under `tests`, without any inner `src` | With its source file | `tests/envilder/apps/cli/entry/Cli.test.ts` |
 | Test that covers no single file | n/a | `e2e/` | Does not move | `e2e/validate.test.ts` |
 | Test helper | n/a | `support` folder of its package under `tests` | With its package | `tests/cli/support/fake_vault.rs` |
+| Helper of `e2e/` tests only | n/a | `support` folder next to those tests | Does not move | `e2e/native-cli/support/fakeAws.ts` |
 | Documentation | `docs/` | n/a | Does not move | `docs/exec-command.md` |
 | Architecture decision (ADR) | `docs/adr/`, with the next free number | n/a | Does not move | `docs/adr/0016-repository-layout.md` |
 

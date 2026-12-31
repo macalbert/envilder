@@ -12,13 +12,13 @@ import spawn from 'cross-spawn';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PLATFORMS } from '../../scripts/npm-packages.mjs';
 import {
-  type PackedPackage,
-  startFakeRegistry,
-} from '../../tests/cli/support/fakeRegistry.js';
-import {
   assembleWithHostBinary,
   HOST_PLATFORM,
 } from '../../tests/cli/support/nativePackages.js';
+import {
+  type PackedPackage,
+  startFakeRegistry,
+} from './support/fakeRegistry.js';
 
 const NATIVE_BINARY = process.env.ENVILDER_NATIVE_BIN;
 const SKIP_REASON = NATIVE_BINARY

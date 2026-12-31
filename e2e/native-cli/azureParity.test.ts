@@ -14,13 +14,13 @@ import {
 import {
   AZURE_PARITY_CASES,
   type AzureParityCase,
-} from '../../tests/cli/support/azureParityCases.js';
+} from './support/azureParityCases.js';
 import {
   createFakeCertificates,
   FAKE_VAULT_HOST,
   type FakeCertificates,
   startFakeAzure,
-} from '../../tests/cli/support/fakeAzure.js';
+} from './support/fakeAzure.js';
 
 const NATIVE_BINARY = process.env.ENVILDER_NATIVE_BIN;
 const NODE_CLI = resolve('lib/envilder/apps/cli/entry/Index.js');

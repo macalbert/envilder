@@ -6,8 +6,8 @@ import { describe, expect, it, type TestContext } from 'vitest';
 import {
   CLOUD_PARITY_CASES,
   type CloudParityCase,
-} from '../../tests/cli/support/cloudParityCases.js';
-import { startFakeAws } from '../../tests/cli/support/fakeAws.js';
+} from './support/cloudParityCases.js';
+import { startFakeAws } from './support/fakeAws.js';
 
 const NATIVE_BINARY = process.env.ENVILDER_NATIVE_BIN;
 const NODE_CLI = resolve('lib/envilder/apps/cli/entry/Index.js');

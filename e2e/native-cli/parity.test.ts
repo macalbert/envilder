@@ -7,7 +7,7 @@ import {
   MAP_FILES,
   PARITY_CASES,
   type ParityCase,
-} from '../../tests/cli/support/parityCases.js';
+} from './support/parityCases.js';
 
 const NATIVE_BINARY = process.env.ENVILDER_NATIVE_BIN;
 const NODE_CLI = resolve('lib/envilder/apps/cli/entry/Index.js');
