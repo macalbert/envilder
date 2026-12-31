@@ -108,7 +108,7 @@ export const en: Translations = {
     titleAccent: 'in action',
     subtitle:
       'From a missing API key to a running app, without writing a .env file.',
-    videoUrl: 'https://files.envilder.com/envilder-demo-en-v3.mp4',
+    videoUrl: 'https://files.envilder.com/envilder-demo-en-v4.mp4',
     videoLabel: 'Envilder demo video, narrated and subtitled in English',
     play: 'Watch the demo (2 min)',
     close: 'Close',
