@@ -186,7 +186,7 @@ export const ca: Translations = {
       },
       {
         q: "En què es diferencia d'altres eines?",
-        a: 'No heu de canviar de lloc: les contrasenyes es queden al compte que ja teniu. Altres eines les desen al seu servei o en fitxers xifrats dins del projecte.',
+        a: 'No heu de canviar de lloc: les contrasenyes es queden al compte que ja teniu. Algunes altres eines les desen al seu servei o en fitxers xifrats dins del projecte.',
         links: [
           {
             label: 'Compara-les',

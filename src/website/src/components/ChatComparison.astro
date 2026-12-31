@@ -65,17 +65,9 @@ const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
 
 <style>
   .chat {
-    --chat-bad: #f0917c;
-    --chat-good: var(--color-primary);
-
     position: relative;
     min-width: 0;
     border: 0;
-  }
-
-  :global([data-theme='light']) .chat,
-  :global([data-theme='cream']) .chat {
-    --chat-bad: #8f3b3b;
   }
 
   legend,
@@ -108,12 +100,12 @@ const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
   }
 
   #chat-without:checked ~ .chat-switch .chat-tab-without {
-    background: var(--chat-bad);
+    background: var(--color-chat-bad);
     color: var(--color-btn-text);
   }
 
   #chat-with:checked ~ .chat-switch .chat-tab-with {
-    background: var(--chat-good);
+    background: var(--color-primary);
     color: var(--color-btn-text);
   }
 
@@ -166,16 +158,16 @@ const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
     width: 38px;
     height: 38px;
     font-weight: 700;
-    color: #182016;
-    background: #a2cd41;
+    color: var(--color-chat-avatar-text);
+    background: var(--color-chat-avatar-1);
   }
 
   .chat-avatar-1 {
-    background: #6fb6b0;
+    background: var(--color-chat-avatar-2);
   }
 
   .chat-avatar-2 {
-    background: #d9b36c;
+    background: var(--color-chat-avatar-3);
   }
 
   .chat-author {
@@ -189,8 +181,8 @@ const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
   }
 
   code {
-    border-color: var(--chat-bad);
-    color: var(--chat-bad);
+    border-color: var(--color-chat-bad);
+    color: var(--color-chat-bad);
     white-space: nowrap;
   }
 
@@ -199,10 +191,10 @@ const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
     padding-top: var(--space-md);
     border-top: 1px solid var(--color-border);
     font-weight: 600;
-    color: var(--chat-good);
+    color: var(--color-primary);
   }
 
   .chat-panel-without .chat-result {
-    color: var(--chat-bad);
+    color: var(--color-chat-bad);
   }
 </style>

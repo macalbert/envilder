@@ -185,7 +185,7 @@ export const en: Translations = {
       },
       {
         q: 'How is it different from other tools?',
-        a: "You don't have to move anything: the passwords stay in the account you already have. Other tools keep them in their own service, or in encrypted files inside the project.",
+        a: "You don't have to move anything: the passwords stay in the account you already have. Some other tools keep them in their own service, or in encrypted files inside the project.",
         links: [
           {
             label: 'Compare them',

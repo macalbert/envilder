@@ -68,6 +68,11 @@ html.smooth-scroll {
   --color-sponsor: #db61a2; /* GitHub sponsor pink */
   --color-prompt: #d782c4; /* terminal prompt accent (Starship-style) */
   --color-path: #6fb6b0; /* terminal directory segment (teal) */
+  --color-chat-bad: #f0917c; /* chat: password shared by hand */
+  --color-chat-avatar-text: #182016; /* chat initials, same in every theme */
+  --color-chat-avatar-1: #a2cd41;
+  --color-chat-avatar-2: #6fb6b0;
+  --color-chat-avatar-3: #d9b36c;
 
   /* Typography */
   --font-pixel: "Press Start 2P", monospace;
@@ -139,6 +144,7 @@ html.smooth-scroll {
   --color-sponsor: #c74b8e; /* GitHub sponsor pink — light */
   --color-prompt: #b0468a; /* terminal prompt accent (Starship-style) */
   --color-path: #3f7d8c; /* terminal directory segment (teal) */
+  --color-chat-bad: #8f3b3b; /* chat: password shared by hand */
 
   --pixel-shadow: 4px 4px 0 var(--color-border);
   --pixel-shadow-primary: 4px 4px 0 var(--color-primary-dim);
@@ -187,6 +193,7 @@ html.smooth-scroll {
   --color-sponsor: #9b3a6e; /* GitHub sponsor pink — light */
   --color-prompt: #973c76; /* terminal prompt accent (Starship-style) */
   --color-path: #336571; /* terminal directory segment (teal) */
+  --color-chat-bad: #8f3b3b; /* chat: password shared by hand */
 
   --pixel-shadow: 4px 4px 0 var(--color-border);
   --pixel-shadow-primary: 4px 4px 0 var(--color-primary-dim);

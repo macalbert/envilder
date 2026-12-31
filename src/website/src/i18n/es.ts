@@ -186,7 +186,7 @@ export const es: Translations = {
       },
       {
         q: '¿En qué se diferencia de otras herramientas?',
-        a: 'No tenéis que cambiar de sitio: las contraseñas se quedan en la cuenta que ya tenéis. Otras herramientas las guardan en su servicio o en archivos cifrados dentro del proyecto.',
+        a: 'No tenéis que cambiar de sitio: las contraseñas se quedan en la cuenta que ya tenéis. Algunas otras herramientas las guardan en su servicio o en archivos cifrados dentro del proyecto.',
         links: [
           {
             label: 'Compáralas',
