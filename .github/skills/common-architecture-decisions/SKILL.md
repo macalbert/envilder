@@ -38,7 +38,7 @@ behind tooling choices and architectural patterns before proposing changes.
 | [ADR-0009](../../../docs/adr/0009-sdk-dependency-compatibility-policy.md) | SDK Dependency Compatibility Policy | All SDKs | Minimum viable engine + dep versions in published SDKs; devDeps unconstrained; acceptance tests verify minimum |
 | [ADR-0013](../../../docs/adr/0013-verification-first-agent-workflow.md) | Verification-First Agent Workflow | AI workflow | Independent verification contracts, intent-specific oracles, isolated implementation, review, and final evaluation |
 | [ADR-0014](../../../docs/adr/0014-localstack-azure-key-vault-emulator.md) | Azure Key Vault Emulator | All test suites | LocalStack for Azure replaces Lowkey Vault; vault created through ARM; local managed identity token endpoint for `DefaultAzureCredential` |
-| [ADR-0015](../../../docs/adr/0015-shared-rust-core.md) | One Shared Core in Rust | All components | Rules written once in `src/envilder-core`; Node.js loads it as committed WebAssembly; phases: core, SDKs, native CLI; never two CLIs |
+| [ADR-0015](../../../docs/adr/0015-shared-rust-core.md) | One Shared Core in Rust | All components | Rules written once in `src/core`; Node.js loads it as committed WebAssembly; phases: core, SDKs, native CLI; never two CLIs |
 | [ADR-0016](../../../docs/adr/0016-repository-layout.md) | Repository Layout | All components | No `src` inside `src`; `tests` mirrors `src` one to one; tests of no single file in `e2e/`; helpers in `support`; checked by `scripts/check-repository-layout.mjs` |
 
 ## Quick Reference: Test Doubles per Stack

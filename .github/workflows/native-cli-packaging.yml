@@ -23,9 +23,10 @@ on:
       - "scripts/cli.mjs"
       - "scripts/rust-docker.mjs"
       - "scripts/npm-packages.mjs"
-      - "src/envilder-cli/**"
-      - "src/envilder-core/**"
-      - "tests/envilder-cli/**"
+      - "src/cli/**"
+      - "src/core/**"
+      - "tests/cli/**"
+      - "e2e/native-cli/**"
       - "tests/scripts/npm-packages.test.ts"
       - "package.json"
 
@@ -72,7 +73,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           node scripts/cli.mjs release
-          binary=src/envilder-cli/dist/release/envilder
+          binary=src/cli/dist/release/envilder
           if readelf --program-headers "$binary" | grep --quiet INTERP; then
             echo "::error::$binary needs a dynamic loader"
             exit 1
@@ -84,7 +85,7 @@ jobs:
       - name: 🏗️ Build the Castle (macOS and Windows binary)
         if: runner.os != 'Linux'
         shell: bash
-        working-directory: src/envilder-cli
+        working-directory: src/cli
         env:
           TARGET: ${{ matrix.target }}
           RUSTFLAGS: ${{ runner.os == 'Windows' && '-C target-feature=+crt-static' || '' }}
@@ -94,7 +95,7 @@ jobs:
           rustup target add "$TARGET"
           cargo build --locked --release --target "$TARGET"
           extension="${{ runner.os == 'Windows' && '.exe' || '' }}"
-          echo "BINARY=src/envilder-cli/target/$TARGET/release/envilder$extension" >> "$GITHUB_ENV"
+          echo "BINARY=src/cli/target/$TARGET/release/envilder$extension" >> "$GITHUB_ENV"
 
       - name: 🔍 Inspect the Castle (Version of the binary)
         shell: bash
@@ -124,7 +125,7 @@ jobs:
         shell: bash
         run: |
           pnpm build
-          ENVILDER_NATIVE_BIN="$BINARY" pnpm exec vitest run tests/envilder-cli tests/scripts/npm-packages.test.ts
+          ENVILDER_NATIVE_BIN="$BINARY" pnpm exec vitest run tests/cli e2e/native-cli tests/scripts/npm-packages.test.ts
 
       - name: 🪙 Collect Coins (Upload the binary)
         uses: actions/upload-artifact@v7

@@ -26,8 +26,8 @@ each one and the rules that every folder follows:
 | Component | Path | Build System |
 | --------- | ---- | ------------ |
 | CLI (TypeScript) | `src/envilder/` | pnpm (root) |
-| Shared core (Rust) | `src/envilder-core/` | Cargo, through `scripts/core.mjs` |
-| Native CLI (Rust) | `src/envilder-cli/` | Cargo, through `scripts/cli.mjs` |
+| Shared core (Rust) | `src/core/` | Cargo, through `scripts/core.mjs` |
+| Native CLI (Rust) | `src/cli/` | Cargo, through `scripts/cli.mjs` |
 | GitHub Action | `github-action/` | esbuild bundle |
 | Website (Astro) | `src/website/` | pnpm workspace |
 | Adoption numbers Lambda (.NET) | `src/lambdas/adoption-stats/` | dotnet |

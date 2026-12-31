@@ -51,10 +51,10 @@ tests/                  The same tree
 e2e/                    Tests that cover no single file
 ```
 
-| Now | Target | Notes |
+| Before | Target | Notes |
 | --- | ------ | ----- |
-| `src/envilder-core/` | `src/core/` | Without its inner `src` |
-| `src/envilder-cli/` | `src/cli/` | Without its inner `src`; the content of `apps/cli` moves up |
+| `src/envilder-core/` | `src/core/` | Moved, without its inner `src` |
+| `src/envilder-cli/` | `src/cli/` | Moved, without its inner `src`; the content of `apps/cli` moved up |
 | `src/sdks/nodejs/src/` | `src/sdks/nodejs/` | The names of the SDK folders do not change |
 | `src/website/` | `src/apps/website/` | Its inner `src` becomes `app` |
 | `src/lambdas/adoption-stats/` | `src/apps/website-stats/` | Only the folder name changes, not the AWS resource |
@@ -81,8 +81,8 @@ line in the same change.
 The check reads names, not contents:
 
 - **Inner `src` folders do not count for the mirror.** The check drops them from
-  the path of a source file, so `src/envilder-core/src/domain/map_file.rs` is
-  mirrored by `tests/envilder-core/domain/map_file_test.rs`. The tests already
+  the path of a source file, so `src/website/src/utils/markdown.ts` is
+  mirrored by `tests/website/utils/markdown.test.ts`. The tests already
   have that layout. Each inner folder is one pending path, instead of one for
   every test below it.
 - **The root `scripts/` is mirrored by `tests/scripts/`**, the same place its

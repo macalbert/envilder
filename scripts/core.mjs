@@ -1,5 +1,5 @@
 /**
- * Checks and builds the shared Rust core (`src/envilder-core`) in the official
+ * Checks and builds the shared Rust core (`src/core`) in the official
  * Rust image, so nobody needs a local toolchain and every machine produces the
  * same WebAssembly module.
  *
@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { REPOSITORY, runCommand, runInRustImage } from './rust-docker.mjs';
 
-const CRATE = 'src/envilder-core';
+const CRATE = 'src/core';
 const WASM_FILE = '/target/wasm32-unknown-unknown/release/envilder_core.wasm';
 const GENERATED_FILE = path.join(
   REPOSITORY,
@@ -42,7 +42,7 @@ function generateModule() {
     'pipe',
   );
   return [
-    '// Generated from src/envilder-core by `pnpm core:build`. Do not edit.',
+    '// Generated from src/core by `pnpm core:build`. Do not edit.',
     'export const ENVILDER_CORE_WASM_BASE64: string =',
     `  '${base64}';`,
     '',
