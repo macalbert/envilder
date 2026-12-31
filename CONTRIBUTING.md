@@ -101,7 +101,8 @@ request that moves a component updates its row.
 
 | What you add | Code | Tests | Moves to | Example |
 |--------------|------|-------|----------|---------|
-| Rule, use case or provider of the native CLI, and rules shared by several components | `src/core/` | `tests/core/` | Does not move | `domain/map_file.rs` |
+| Rule shared by several components | `src/core/` | `tests/core/` | Does not move | `domain/map_file.rs` |
+| CLI use case or provider | `src/core/`, and the same change in `src/envilder/` until the native CLI replaces it | `tests/core/`, `tests/envilder/` | Does not move | `infrastructure/files/local_files.rs` |
 | CLI commands, options and output | `src/cli/`, and the same change in `src/envilder/` until the native CLI replaces it | `tests/cli/`, `tests/envilder/` | Does not move | `commands/validate/run.rs` |
 | GitHub Action behaviour | `src/envilder/` | `tests/envilder/` | Does not move | `apps/gha/entry/Gha.ts` |
 | CLI packaging (npm) | `src/cli/npm/` | `tests/cli/npm/` | Does not move | `launcher.js` |

@@ -149,7 +149,7 @@ is organized by command:
 | ------------ | ------------- |
 | `main.rs`, `host.rs`, `run.rs` | The adapters the program runs with, and the path from the arguments to one command |
 | `commands/mod.rs` | The list of commands |
-| `commands/<command>/` | `definition.rs` (options, help, exit code of a wrong command line), `run.rs` (calls the use case) and `output.rs` (what it prints) |
+| `commands/<command>/` | `definition.rs` (options, help, exit code of a wrong command line), `run.rs` (calls the use case) and `output.rs`, or an `output/` folder (what it prints) |
 | `commands/shared/` | Only what two or more commands use. No command imports another |
 | `parser/` | Options, help and parse errors of any list of commands. It knows no command by name |
 | `terminal/` | Colors, streams, alignment, errors and questions. It knows no command and no option |
