@@ -113,6 +113,7 @@ export interface DemoTranslations {
   title: string;
   titleAccent: string;
   subtitle: string;
+  videoUrl: string;
   videoLabel: string;
   play: string;
 }
