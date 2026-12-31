@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
 const REPOSITORY = path.resolve(fileURLToPath(import.meta.url), '../..');
-const LAUNCHER = 'src/envilder-cli/npm/launcher.js';
+const LAUNCHER = 'src/cli/npm/launcher.js';
 
 export const PLATFORMS = [
   'linux-x64',

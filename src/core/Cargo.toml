@@ -1,0 +1,166 @@
+[package]
+name = "envilder-core"
+version = "0.0.0"
+description = "Shared rules of Envilder: map file, variable names and provider choice."
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+path = "lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Formats numbers as JavaScript does.
+ryu-js = "1.0.4"
+serde = { version = "1.0.230", features = ["derive"] }
+# preserve_order: violations are reported in the order of the document.
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+url = "2.5.9"
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+
+# The module ships inside the npm package and the GitHub Action bundle.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Tests live in the mirrored folder every stack of this repository uses.
+[[test]]
+name = "environment_variable_name"
+path = "../../tests/core/domain/environment_variable_name_test.rs"
+
+[[test]]
+name = "map_file_validator"
+path = "../../tests/core/domain/map_file_validator_test.rs"
+
+[[test]]
+name = "provider_configuration"
+path = "../../tests/core/domain/provider_configuration_test.rs"
+
+[[test]]
+name = "validate_map_file_command_handler"
+path = "../../tests/core/application/validate_map_file/validate_map_file_command_handler_test.rs"
+
+[[test]]
+name = "map_file_validation_endpoint"
+path = "../../tests/core/infrastructure/wasm/map_file_validation_endpoint_test.rs"
+
+[[test]]
+name = "environment_variable_name_endpoint"
+path = "../../tests/core/infrastructure/wasm/environment_variable_name_endpoint_test.rs"
+
+[[test]]
+name = "provider_selection_endpoint"
+path = "../../tests/core/infrastructure/wasm/provider_selection_endpoint_test.rs"
+
+[[test]]
+name = "json_document"
+path = "../../tests/core/domain/json_document_test.rs"
+
+[[test]]
+name = "map_file"
+path = "../../tests/core/domain/map_file_test.rs"
+
+[[test]]
+name = "map_file_target"
+path = "../../tests/core/domain/map_file_target_test.rs"
+
+[[test]]
+name = "map_file_update"
+path = "../../tests/core/domain/map_file_update_test.rs"
+
+[[test]]
+name = "map_file_reading_endpoint"
+path = "../../tests/core/infrastructure/wasm/map_file_reading_endpoint_test.rs"
+
+[[test]]
+name = "map_file_update_endpoint"
+path = "../../tests/core/infrastructure/wasm/map_file_update_endpoint_test.rs"
+
+[[test]]
+name = "env_file"
+path = "../../tests/core/domain/env_file_test.rs"
+
+[[test]]
+name = "env_file_comparison"
+path = "../../tests/core/domain/env_file_comparison_test.rs"
+
+[[test]]
+name = "env_file_reading_endpoint"
+path = "../../tests/core/infrastructure/wasm/env_file_reading_endpoint_test.rs"
+
+[[test]]
+name = "env_file_comparison_endpoint"
+path = "../../tests/core/infrastructure/wasm/env_file_comparison_endpoint_test.rs"
+
+[[test]]
+name = "env_file_update"
+path = "../../tests/core/domain/env_file_update_test.rs"
+
+[[test]]
+name = "env_file_update_endpoint"
+path = "../../tests/core/infrastructure/wasm/env_file_update_endpoint_test.rs"
+
+[[test]]
+name = "secret_existence"
+path = "../../tests/core/domain/secret_existence_test.rs"
+
+[[test]]
+name = "child_environment"
+path = "../../tests/core/domain/child_environment_test.rs"
+
+[[test]]
+name = "exec_exit_code"
+path = "../../tests/core/domain/exec_exit_code_test.rs"
+
+[[test]]
+name = "secret_mask"
+path = "../../tests/core/domain/secret_mask_test.rs"
+
+[[test]]
+name = "secret_resolution"
+path = "../../tests/core/domain/secret_resolution_test.rs"
+
+[[test]]
+name = "secret_push"
+path = "../../tests/core/domain/secret_push_test.rs"
+
+[[test]]
+name = "github_actions"
+path = "../../tests/core/domain/github_actions_test.rs"
+
+[[test]]
+name = "validation_report"
+path = "../../tests/core/domain/validation_report_test.rs"
+
+[[test]]
+name = "secret_existence_endpoint"
+path = "../../tests/core/infrastructure/wasm/secret_existence_endpoint_test.rs"
+
+[[test]]
+name = "child_process_endpoint"
+path = "../../tests/core/infrastructure/wasm/child_process_endpoint_test.rs"
+
+[[test]]
+name = "secret_resolution_endpoint"
+path = "../../tests/core/infrastructure/wasm/secret_resolution_endpoint_test.rs"
+
+[[test]]
+name = "secret_push_endpoint"
+path = "../../tests/core/infrastructure/wasm/secret_push_endpoint_test.rs"
+
+[[test]]
+name = "github_actions_endpoint"
+path = "../../tests/core/infrastructure/wasm/github_actions_endpoint_test.rs"
+
+[[test]]
+name = "validation_report_endpoint"
+path = "../../tests/core/infrastructure/wasm/validation_report_endpoint_test.rs"

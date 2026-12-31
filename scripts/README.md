@@ -28,7 +28,7 @@ You can also run this command directly if you prefer.
 
 ## `core.mjs`
 
-Checks and builds the shared Rust core (`src/envilder-core`) inside the official
+Checks and builds the shared Rust core (`src/core`) inside the official
 Rust image, pinned by digest. It needs Docker and nothing else, on Windows, macOS
 or Linux, and x64 and arm64 machines build the same bytes.
 Downloads are kept in the Docker volumes `envilder-core-rustup` and

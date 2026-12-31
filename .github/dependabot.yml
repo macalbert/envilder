@@ -219,7 +219,7 @@ updates:
 
 - package-ecosystem: cargo
   directories:
-  - "/src/envilder-core"
+  - "/src/core"
   pull-request-branch-name:
     separator: "/"
   schedule:
