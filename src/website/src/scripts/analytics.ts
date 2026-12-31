@@ -2,6 +2,7 @@ type AnalyticsEventName =
   | 'click_get_started'
   | 'click_github'
   | 'click_package'
+  | 'compare_chat'
   | 'copy_code'
   | 'copy_install_command'
   | 'play_demo'
@@ -13,6 +14,7 @@ const eventNames = new Set<AnalyticsEventName>([
   'click_get_started',
   'click_github',
   'click_package',
+  'compare_chat',
   'copy_code',
   'copy_install_command',
   'play_demo',
