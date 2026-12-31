@@ -109,7 +109,7 @@ export const es: Translations = {
     titleAccent: 'en acción',
     subtitle:
       'De una clave de API que falta a la app en marcha, sin escribir ningún archivo .env.',
-    videoUrl: 'https://files.envilder.com/envilder-demo-es-v1.mp4',
+    videoUrl: 'https://files.envilder.com/envilder-demo-es-v3.mp4',
     videoLabel:
       'Vídeo de demostración de Envilder, narrado y subtitulado en español',
     play: 'Ver la demo (2 min)',
