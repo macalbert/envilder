@@ -5,7 +5,7 @@ For SDK-specific changes, see `sdk-dotnet.md`, `sdk-python.md`, or `sdk-nodejs.m
 
 ---
 
-## [Unreleased]
+## [0.23.0] - 2026-12-31
 
 ### Added
 
@@ -17,6 +17,34 @@ For SDK-specific changes, see `sdk-dotnet.md`, `sdk-python.md`, or `sdk-nodejs.m
   the `CI` variable is set, the command fails as before instead of waiting.
   `--value` keeps working.
   [Guide](../push-command.md#where-the-value-comes-from)
+
+### Changed
+
+* **Shared rules in a Rust core**: the rules for map files, `.env` files,
+  variable names, provider selection and the `exec` environment now live in
+  one Rust core, which the package includes as WebAssembly. There is nothing
+  else to install, and commands and options stay the same. The download
+  grows from about 0.2 MB to 0.5 MB
+  ([#746](https://github.com/macalbert/envilder/pull/746),
+  [#748](https://github.com/macalbert/envilder/pull/748),
+  [#749](https://github.com/macalbert/envilder/pull/749),
+  [#750](https://github.com/macalbert/envilder/pull/750),
+  [#752](https://github.com/macalbert/envilder/pull/752),
+  [#753](https://github.com/macalbert/envilder/pull/753))
+* **`envilder validate` always says where invalid JSON is**: the error gives
+  the line and column unless the file is empty or only whitespace. Before,
+  some errors had neither
+* **Stricter JSON in map files**: numbers out of range such as `1e999`,
+  incomplete Unicode escapes such as a lone `\ud800`, and more than 128
+  nested levels are now reported as invalid JSON by `envilder validate`
+
+### Fixed
+
+* **`envilder exec` forwards signals that arrive while the command is
+  starting**: a `SIGTERM`, `SIGHUP` or `SIGINT` received at that moment ended
+  Envilder and left the command running on its own. The command now gets the
+  signal, and Envilder waits for it and returns its exit code
+  ([#772](https://github.com/macalbert/envilder/pull/772))
 
 ---
 
