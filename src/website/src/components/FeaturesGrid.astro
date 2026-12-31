@@ -19,8 +19,7 @@ const t = useTranslations(lang);
       </p>
     </div>
 
-    <!-- 2x2 grid of highlights -->
-    <div class="grid-2 highlights-grid">
+    <div class="grid-3 highlights-grid">
       {t.features.highlights.map((f) => (
         <div class:list={['pixel-card', 'highlight-card', { 'feature-coming-soon': f.badge }]}>
           <div class="highlight-card-header">
@@ -78,4 +77,9 @@ const t = useTranslations(lang);
     padding: 2px 6px;
   }
 
+  @media (max-width: 1023px) {
+    .highlights-grid {
+      grid-template-columns: 1fr;
+    }
+  }
 </style>

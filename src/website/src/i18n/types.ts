@@ -163,7 +163,6 @@ export interface ProvidersTranslations {
   awsDefault: string;
   awsFeatures: string[];
   azureTitle: string;
-  azureBadge: string;
   azureFeatures: string[];
   configPriorityTitle: string;
   priorityHigh: string;

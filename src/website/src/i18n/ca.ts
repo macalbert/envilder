@@ -105,7 +105,7 @@ export const ca: Translations = {
       {
         title: 'Gratis i amb llicència MIT',
         description:
-          "No hi ha cap servidor d'Envilder pel mig. No veiem mai els vostres secrets.",
+          "No hi ha cap servidor d'Envilder pel mig i no veiem mai els vostres secrets. Només pagueu els costos habituals del vostre núvol.",
       },
       {
         title: 'Cap clau pel xat',
@@ -159,7 +159,7 @@ export const ca: Translations = {
       {
         title: 'Executa la teva app amb exec',
         description:
-          "envilder exec resol tots els secrets mapejats i arrenca la teva ordre amb ells al seu entorn. Cap fitxer .env al disc, res a netejar, i l'ordre no arrenca mai si falta un secret.",
+          "envilder exec resol tots els secrets mapejats i arrenca la teva ordre amb ells al seu entorn. Si falta un secret, l'ordre no arrenca.",
       },
       {
         title: 'O carrega-ho des del codi',
@@ -180,19 +180,13 @@ export const ca: Translations = {
     title: 'Per què ',
     titleAccent: 'Envilder?',
     subtitle:
-      "Envilder és una capa de resolució sobre el gestor de secrets que ja fas servir. No emmagatzema mai secrets: el fitxer de mapeig és l'única cosa que afegeix al teu repositori.",
+      "Envilder és una capa de resolució sobre el gestor de secrets que ja fas servir. El fitxer de mapeig és l'única cosa que afegeix al teu repositori.",
     highlights: [
       {
         icon: 'plug',
         title: 'Secrets fora del disc',
         description:
           "exec i els SDKs posen els valors directament a l'entorn del procés. Cap .env en text pla a la carpeta del projecte, a les còpies de seguretat ni a una imatge de contenidor.",
-      },
-      {
-        icon: 'brick',
-        title: 'Sense servidor ni SaaS',
-        description:
-          'Res a allotjar ni a pagar. Envilder llegeix AWS SSM Parameter Store o Azure Key Vault directament amb les teves pròpies credencials del núvol.',
       },
       {
         icon: 'clipboard',
@@ -222,7 +216,6 @@ export const ca: Translations = {
       "Registre d'accés de CloudTrail quan està configurat",
     ],
     azureTitle: 'Azure Key Vault',
-    azureBadge: 'Nou a v0.8',
     azureFeatures: [
       'Auto-normalitza noms de secrets (barres → guions)',
       'Autenticació DefaultAzureCredential',
@@ -250,10 +243,6 @@ export const ca: Translations = {
         a: "No. Els valors es queden a AWS SSM Parameter Store o Azure Key Vault. envilder.json només conté noms de variables i rutes de secrets, així que se'n pot fer commit sense risc. No hi ha cap servidor ni servei allotjat d'Envilder.",
       },
       {
-        q: 'Envilder té un mode exec?',
-        a: "Sí. Des de la CLI v0.15.0, envilder exec -- <ordre> resol els secrets del teu map file i arrenca l'ordre amb ells com a variables d'entorn, sense escriure cap fitxer .env. Funciona amb AWS SSM Parameter Store i Azure Key Vault.",
-      },
-      {
         q: 'En què es diferencia envilder exec d’un fitxer .env?',
         a: "exec resol els secrets i els passa a la teva ordre com a variables d'entorn, de manera que no s'escriu res al disc. Falla de manera tancada: si un secret falta, és buit o no es pot llegir, l'ordre no arrenca. L'ordre i els processos que llança poden llegir els valors; exec no és un sandbox.",
       },
@@ -262,16 +251,8 @@ export const ca: Translations = {
         a: 'Sí. La GitHub Action exporta els secrets mapejats als passos posteriors del job, executa una ordre amb ells o escriu un fitxer .env quan una eina el necessita. La CLI (exec o pull) funciona a qualsevol runner de CI amb credencials del núvol.',
       },
       {
-        q: 'Quins magatzems de secrets suporta?',
-        a: 'AWS SSM Parameter Store i Azure Key Vault. Google Cloud Secret Manager i AWS Secrets Manager són al roadmap però encara no estan disponibles.',
-      },
-      {
         q: 'Com es compara amb dotenvx, Chamber o Doppler?',
         a: "dotenvx xifra fitxers .env perquè se'n pugui fer commit. Doppler és una plataforma de secrets allotjada. Chamber és una CLI per als magatzems de secrets d'AWS. Envilder manté els valors a l'AWS SSM o Azure Key Vault que ja fas servir, afegeix un sol fitxer de mapeig revisat i cobreix la CLI, la CI i els SDKs de runtime amb aquest mateix mapeig.",
-      },
-      {
-        q: 'És gratuït?',
-        a: 'Sí. Envilder té llicència MIT. Només pagues els costos habituals del teu proveïdor per a SSM Parameter Store o Key Vault.',
       },
     ],
   },
@@ -441,7 +422,7 @@ export const ca: Translations = {
   getStarted: {
     title: 'Comença ',
     titleAccent: 'ara',
-    subtitle: "En funcionament en menys d'un minut.",
+    subtitle: 'Si ja tens accés a AWS o Azure, són dos passos.',
     prerequisites: 'Prerequisits',
     prereqNode: 'Node.js v22.12+',
     prereqProviderChoice: 'Tria un proveïdor al núvol:',

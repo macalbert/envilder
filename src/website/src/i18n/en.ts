@@ -104,7 +104,7 @@ export const en: Translations = {
       {
         title: 'Free, MIT licensed',
         description:
-          'There is no Envilder server in between. We never see your secrets.',
+          "There is no Envilder server in between and we never see your secrets. You only pay your cloud provider's usual costs.",
       },
       {
         title: 'No keys in the chat',
@@ -157,7 +157,7 @@ export const en: Translations = {
       {
         title: 'Run your app with exec',
         description:
-          'envilder exec resolves every mapped secret and starts your command with them in its environment. No .env file on disk, nothing to clean up, and the command never starts if a secret is missing.',
+          'envilder exec resolves every mapped secret and starts your command with them in its environment. If a secret is missing, the command never starts.',
       },
       {
         title: 'Or load them in code',
@@ -178,19 +178,13 @@ export const en: Translations = {
     title: 'Why ',
     titleAccent: 'Envilder?',
     subtitle:
-      'Envilder is a resolution layer over the secret store you already run. It never stores secrets: the map file is the only thing it adds to your repo.',
+      'Envilder is a resolution layer over the secret store you already run. The map file is the only thing it adds to your repo.',
     highlights: [
       {
         icon: 'plug',
         title: 'Secrets Stay Off Disk',
         description:
           'exec and the SDKs put values straight into the process environment. No plaintext .env left in the project folder, in backups or in a container image.',
-      },
-      {
-        icon: 'brick',
-        title: 'No Server, No SaaS',
-        description:
-          'Nothing to host or pay for. Envilder reads AWS SSM Parameter Store or Azure Key Vault directly with your own cloud credentials.',
       },
       {
         icon: 'clipboard',
@@ -220,7 +214,6 @@ export const en: Translations = {
       'CloudTrail access logging when configured',
     ],
     azureTitle: 'Azure Key Vault',
-    azureBadge: 'New in v0.8',
     azureFeatures: [
       'Auto-normalizes secret names (slashes → hyphens)',
       'DefaultAzureCredential authentication',
@@ -248,10 +241,6 @@ export const en: Translations = {
         a: 'No. Values stay in AWS SSM Parameter Store or Azure Key Vault. envilder.json holds only variable names and secret paths, so it is safe to commit. There is no Envilder server or hosted service.',
       },
       {
-        q: 'Does Envilder have an exec mode?',
-        a: 'Yes. Since CLI v0.15.0, envilder exec -- <command> resolves the secrets in your map file and starts the command with them as environment variables, without writing a .env file. It works with AWS SSM Parameter Store and Azure Key Vault.',
-      },
-      {
         q: 'How is envilder exec different from a .env file?',
         a: 'exec resolves the secrets and passes them to your command as environment variables, so nothing is written to disk. It is fail-closed: if a secret is missing, empty or unreadable, the command does not start. The command and the processes it launches can still read the values; exec is not a sandbox.',
       },
@@ -260,16 +249,8 @@ export const en: Translations = {
         a: 'Yes. The GitHub Action exports the mapped secrets to the later steps of the job, runs one command with them, or writes a .env file when a tool needs one. The CLI (exec or pull) works in any CI runner that has cloud credentials.',
       },
       {
-        q: 'Which secret stores are supported?',
-        a: 'AWS SSM Parameter Store and Azure Key Vault. Google Cloud Secret Manager and AWS Secrets Manager are on the roadmap but not available yet.',
-      },
-      {
         q: 'How does it compare to dotenvx, Chamber or Doppler?',
         a: 'dotenvx encrypts .env files so they can be committed. Doppler is a hosted secrets platform. Chamber is a CLI for AWS secret stores. Envilder keeps values in the AWS SSM or Azure Key Vault you already use, adds one reviewed map file, and covers the CLI, CI and runtime SDKs with that same map.',
-      },
-      {
-        q: 'Is it free?',
-        a: "Yes. Envilder is MIT-licensed. You only pay your cloud provider's usual costs for SSM Parameter Store or Key Vault.",
       },
     ],
   },
@@ -436,7 +417,7 @@ export const en: Translations = {
   getStarted: {
     title: 'Get ',
     titleAccent: 'started',
-    subtitle: 'Up and running in under a minute.',
+    subtitle: 'If you already have access to AWS or Azure, it takes two steps.',
     prerequisites: 'Prerequisites',
     prereqNode: 'Node.js v22.12+',
     prereqProviderChoice: 'Choose one cloud provider:',
