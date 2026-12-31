@@ -4,7 +4,7 @@ export const ca: Translations = {
   homeMeta: {
     title: 'Executa apps amb secrets d’AWS SSM i Azure Key Vault | Envilder',
     description:
-      "Mapeja variables d'entorn a AWS SSM o Azure Key Vault un cop i executa qualsevol ordre amb els secrets al seu entorn. Sense .env al disc. CLI, Action i SDKs open source.",
+      "Algú afegeix una clau, els altres us actualitzeu i l'app segueix arrencant. Envilder la llegeix d'AWS SSM o Azure Key Vault. CLI, Action i SDKs gratis i de codi obert.",
     ogImageAlt:
       'Envilder - executa apps amb secrets d’AWS SSM i Azure Key Vault, sense fitxer .env',
     organizationDescription:
@@ -43,13 +43,13 @@ export const ca: Translations = {
     ariaTheme: 'Tema',
   },
   hero: {
-    title1: 'Executa la teva app',
-    title2: 'amb secrets del núvol.',
-    titleAccent: 'Sense fitxer .env.',
+    title1: 'Que una clau nova',
+    title2: 'no aturi',
+    titleAccent: "l'equip.",
     description:
-      "Mapeja cada variable d'entorn a una ruta d'AWS SSM o Azure Key Vault a envilder.json. Una sola ordre les resol i arrenca la teva app amb els valors al seu entorn.",
+      "Algú afegeix una clau, els altres us actualitzeu i l'app segueix arrencant. Envilder la llegeix del vostre compte d'AWS o d'Azure. Gratis i de codi obert.",
     positioning:
-      'Open source, sense cap servidor ni SaaS pel mig: els secrets es queden al teu compte del núvol. Necessites un fitxer per a una eina o la CI? pull escriu el .env. Prefereixes codi? SDKs per a Node.js, Python i .NET.',
+      'Necessites un fitxer per a una eina o la CI? pull escriu el .env. Prefereixes codi? SDKs per a Node.js, Python i .NET.',
     descAws: 'AWS SSM',
     descAzure: 'Azure Key Vault',
     descOr: '·',
@@ -83,6 +83,36 @@ export const ca: Translations = {
     terminalPause: 'Pausa la demostració',
     terminalPlay: 'Reprèn la demostració',
     execMapComment: '# Mapeja cada variable a una ruta de secret',
+  },
+  newKey: {
+    title: "T'actualitzes i ",
+    titleAccent: "l'app no arrenca",
+    subtitle:
+      "Algú de l'equip, o una sessió d'IA, afegeix un servei amb una clau nova i fusiona els canvis. Els altres us heu d'actualitzar abans de poder fusionar els vostres.",
+    withoutTitle: 'Amb fitxers .env',
+    withoutText:
+      "L'app deixa de funcionar. Deixes el que feies, demanes la clau pel xat i l'enganxes a mà. Qui s'incorpora a l'equip ha de fer el mateix, amb totes les claus de cop.",
+    withTitle: 'Amb Envilder',
+    withText:
+      "Amb els canvis t'arriba el nom de la clau i on està desada, mai el valor. Envilder llegeix el valor del vostre compte del núvol i l'app arrenca. Per a qui s'incorpora, és la mateixa ordre.",
+    note: "Qui afegeix la clau l'ha de desar abans a AWS o Azure, i la resta de l'equip necessita permís per llegir-la.",
+    facts: [
+      {
+        title: 'Per a equips petits',
+        description:
+          "Que ja fan servir AWS o Azure. Funciona igual per a persones i per a sessions d'IA.",
+      },
+      {
+        title: 'Gratis i amb llicència MIT',
+        description:
+          "No hi ha cap servidor d'Envilder pel mig. No veiem mai els vostres secrets.",
+      },
+      {
+        title: 'Cap clau pel xat',
+        description:
+          "La teva IA pot engegar l'app sense que li passis cap clau pel xat.",
+      },
+    ],
   },
   trust: {
     label: 'COMPATIBLE AMB',

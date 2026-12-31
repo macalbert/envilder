@@ -1,0 +1,127 @@
+---
+import { useTranslations } from '../i18n/utils';
+import TerminalMockup from './TerminalMockup.astro';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="section" id="new-key">
+  <div class="container">
+    <div class="section-title">
+      <h2>{t.newKey.title}<span>{t.newKey.titleAccent}</span></h2>
+      <p class="section-subtitle">{t.newKey.subtitle}</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="side">
+        <h3>{t.newKey.withoutTitle}</h3>
+        <TerminalMockup title={t.newKey.withoutTitle} icon>
+          <span class="line"><span class="prompt">❯</span> git pull</span>
+          <span class="line"><span class="prompt">❯</span> node server.js</span>
+          <span class="line failed">✗ Missing PAYMENTS_KEY</span>
+        </TerminalMockup>
+        <p>{t.newKey.withoutText}</p>
+      </div>
+
+      <div class="side">
+        <h3>{t.newKey.withTitle}</h3>
+        <TerminalMockup title={t.newKey.withTitle} icon>
+          <span class="line"><span class="prompt">❯</span> git pull</span>
+          <span class="line"><span class="prompt">❯</span> envilder exec -- node server.js</span>
+          <span class="line output">envilder: 2 secrets resolved (aws) → node …</span>
+          <span class="line started">✓ Application started</span>
+        </TerminalMockup>
+        <p>{t.newKey.withText}</p>
+        <p class="note">{t.newKey.note}</p>
+      </div>
+    </div>
+
+    <ul class="facts">
+      {t.newKey.facts.map((fact) => (
+        <li>
+          <h3>{fact.title}</h3>
+          <p>{fact.description}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .section-subtitle {
+    text-wrap: balance;
+  }
+
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    min-width: 0;
+  }
+
+  .side h3,
+  .facts h3 {
+    color: var(--color-text);
+    font-size: 1.1rem;
+  }
+
+  .side p,
+  .facts p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+  }
+
+  .side .note {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  .line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .failed {
+    color: var(--term-red);
+  }
+
+  .started {
+    color: var(--term-green);
+  }
+
+  .facts {
+    display: grid;
+    gap: var(--space-lg);
+    margin: var(--space-3xl) 0 0;
+    padding: var(--space-xl) 0 0;
+    border-top: 2px solid var(--color-border);
+    list-style: none;
+  }
+
+  .facts h3 {
+    margin-bottom: var(--space-xs);
+  }
+
+  /* Side by side, the terminals keep the same height, so the texts below
+     them start on the same line. */
+  @media (min-width: 640px) {
+    .side :global(.terminal-body) {
+      min-height: 11rem;
+    }
+
+    .facts {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .side :global(.terminal-body) {
+      min-height: 9.5rem;
+    }
+  }
+</style>

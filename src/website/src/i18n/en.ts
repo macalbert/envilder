@@ -4,7 +4,7 @@ export const en: Translations = {
   homeMeta: {
     title: 'Run apps with AWS SSM & Azure Key Vault secrets | Envilder',
     description:
-      'Map env vars to AWS SSM or Azure Key Vault once, then run any command with the secrets in its environment. No .env on disk. Open-source CLI, Action and SDKs.',
+      'Someone adds a key, everyone else updates and the app still starts. Envilder reads it from AWS SSM or Azure Key Vault. Free, open-source CLI, Action and SDKs.',
     ogImageAlt:
       'Envilder - run apps with AWS SSM and Azure Key Vault secrets, no .env file',
     organizationDescription:
@@ -43,13 +43,13 @@ export const en: Translations = {
     ariaTheme: 'Theme',
   },
   hero: {
-    title1: 'Run your app with',
-    title2: 'cloud secrets.',
-    titleAccent: 'No .env file.',
+    title1: 'A new key',
+    title2: "shouldn't stop",
+    titleAccent: 'your team.',
     description:
-      'Map each environment variable to an AWS SSM or Azure Key Vault path in envilder.json. One command resolves them and starts your app with the values in its environment.',
+      'Someone adds a key, everyone else updates, and the app still starts. Envilder reads it from your AWS or Azure account. Free and open source.',
     positioning:
-      'Open source, with no server or SaaS in between: secrets stay in your cloud account. Need a file for a tool or CI? pull writes .env. Prefer code? SDKs for Node.js, Python and .NET.',
+      'Need a file for a tool or CI? pull writes .env. Prefer code? SDKs for Node.js, Python and .NET.',
     descAws: 'AWS SSM',
     descAzure: 'Azure Key Vault',
     descOr: '·',
@@ -82,6 +82,36 @@ export const en: Translations = {
     terminalPause: 'Pause demo',
     terminalPlay: 'Resume demo',
     execMapComment: '# Map each variable to a secret path',
+  },
+  newKey: {
+    title: 'You update and ',
+    titleAccent: "the app won't start",
+    subtitle:
+      'A teammate, or an AI session, adds a service with a new key and merges. The rest of you have to update before you can merge your own work.',
+    withoutTitle: 'With .env files',
+    withoutText:
+      'The app stops working. You drop what you were doing, ask for the key in chat and paste it by hand. Anyone new to the team does the same, with every key at once.',
+    withTitle: 'With Envilder',
+    withText:
+      'The update brings the name of the key and where it is stored, never its value. Envilder reads the value from your cloud account and the app starts. For someone new, it is the same command.',
+    note: 'Whoever adds the key saves it to AWS or Azure first, and teammates need permission to read it.',
+    facts: [
+      {
+        title: 'For small teams',
+        description:
+          'Already using AWS or Azure. It works the same for people and for AI sessions.',
+      },
+      {
+        title: 'Free, MIT licensed',
+        description:
+          'There is no Envilder server in between. We never see your secrets.',
+      },
+      {
+        title: 'No keys in the chat',
+        description:
+          'Your AI can start the app without you pasting any key into the chat.',
+      },
+    ],
   },
   trust: {
     label: 'WORKS WITH',

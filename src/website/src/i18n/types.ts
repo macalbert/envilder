@@ -64,6 +64,18 @@ export interface HeroTranslations {
   execMapComment: string;
 }
 
+export interface NewKeyTranslations {
+  title: string;
+  titleAccent: string;
+  subtitle: string;
+  withoutTitle: string;
+  withoutText: string;
+  withTitle: string;
+  withText: string;
+  note: string;
+  facts: StepItem[];
+}
+
 export interface TrustTranslations {
   label: string;
 }
@@ -1684,6 +1696,7 @@ export interface Translations {
   nav: NavLinks;
   theme: ThemeTranslations;
   hero: HeroTranslations;
+  newKey: NewKeyTranslations;
   trust: TrustTranslations;
   proof: ProofTranslations;
   sponsors: SponsorsTranslations;

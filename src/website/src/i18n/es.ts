@@ -4,7 +4,7 @@ export const es: Translations = {
   homeMeta: {
     title: 'Ejecuta apps con secretos de AWS SSM y Azure Key Vault | Envilder',
     description:
-      'Mapea variables de entorno a AWS SSM o Azure Key Vault una vez y ejecuta cualquier comando con los secretos en su entorno. Sin .env en disco. CLI, Action y SDKs open source.',
+      'Alguien añade una clave, los demás actualizan y la app sigue arrancando. Envilder la lee de AWS SSM o Azure Key Vault. CLI, Action y SDKs gratis y de código abierto.',
     ogImageAlt:
       'Envilder - ejecuta apps con secretos de AWS SSM y Azure Key Vault, sin archivo .env',
     organizationDescription:
@@ -43,13 +43,13 @@ export const es: Translations = {
     ariaTheme: 'Tema',
   },
   hero: {
-    title1: 'Ejecuta tu app',
-    title2: 'con secretos de la nube.',
-    titleAccent: 'Sin archivo .env.',
+    title1: 'Que una clave',
+    title2: 'nueva no pare',
+    titleAccent: 'a tu equipo.',
     description:
-      'Mapea cada variable de entorno a una ruta de AWS SSM o Azure Key Vault en envilder.json. Un solo comando las resuelve y arranca tu app con los valores en su entorno.',
+      'Alguien añade una clave, los demás actualizan y la app sigue arrancando. Envilder la lee de tu cuenta de AWS o de Azure. Gratis y de código abierto.',
     positioning:
-      'Open source, sin servidor ni SaaS de por medio: los secretos se quedan en tu cuenta de la nube. ¿Necesitas un archivo para una herramienta o la CI? pull escribe el .env. ¿Prefieres código? SDKs para Node.js, Python y .NET.',
+      '¿Necesitas un archivo para una herramienta o la CI? pull escribe el .env. ¿Prefieres código? SDKs para Node.js, Python y .NET.',
     descAws: 'AWS SSM',
     descAzure: 'Azure Key Vault',
     descOr: '·',
@@ -83,6 +83,36 @@ export const es: Translations = {
     terminalPause: 'Pausa la demostración',
     terminalPlay: 'Reanuda la demostración',
     execMapComment: '# Mapea cada variable a una ruta de secreto',
+  },
+  newKey: {
+    title: 'Actualizas y ',
+    titleAccent: 'la app no arranca',
+    subtitle:
+      'Alguien del equipo, o una sesión de IA, añade un servicio con una clave nueva y fusiona los cambios. Los demás tienen que actualizar antes de poder fusionar los suyos.',
+    withoutTitle: 'Con archivos .env',
+    withoutText:
+      'La app deja de funcionar. Dejas lo que estabas haciendo, pides la clave por el chat y la pegas a mano. Quien se incorpora al equipo tiene que hacer lo mismo, con todas las claves de golpe.',
+    withTitle: 'Con Envilder',
+    withText:
+      'Con los cambios te llega el nombre de la clave y dónde está guardada, nunca el valor. Envilder lee el valor de tu cuenta de la nube y la app arranca. Para quien se incorpora, es el mismo comando.',
+    note: 'Quien añade la clave tiene que guardarla antes en AWS o Azure, y el resto del equipo necesita permiso para leerla.',
+    facts: [
+      {
+        title: 'Para equipos pequeños',
+        description:
+          'Que ya usan AWS o Azure. Funciona igual para personas y para sesiones de IA.',
+      },
+      {
+        title: 'Gratis y con licencia MIT',
+        description:
+          'No hay ningún servidor de Envilder de por medio. Nunca vemos tus secretos.',
+      },
+      {
+        title: 'Ninguna clave por el chat',
+        description:
+          'Tu IA puede arrancar la app sin que le pases ninguna clave por el chat.',
+      },
+    ],
   },
   trust: {
     label: 'COMPATIBLE CON',
