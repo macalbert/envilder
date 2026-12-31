@@ -803,7 +803,7 @@ export const es: Translations = {
       pushResultDesc:
         'envilder.json ya mapea las tres variables. Solo contiene nombres y rutas, nunca valores:',
       pushWarn:
-        'El push siempre escribe el valor (PutParameter con sobrescritura), así que un parámetro existente recibe una versión nueva. --value se queda en el historial del shell: úsalo para valores de prueba y haz push de los secretos reales desde un .env con envilder --push.',
+        'El push siempre escribe el valor (PutParameter con sobrescritura), así que un parámetro existente recibe una versión nueva. --value se queda en el historial del shell: úsalo para valores de prueba. Para secretos reales, no lo pongas y Envilder te pide el valor sin mostrarlo (CLI 0.23 o posterior), o haz push desde un .env con envilder --push.',
       pushNote:
         'Si los parámetros ya existen, no los vuelvas a subir: escribe envilder.json a mano con la misma forma, un nombre de variable por cada nombre de parámetro. Si una variable ya apunta a otra ruta, el push sale con 1 y no sube nada; --no-map-update omite el archivo de mapa.',
       pushLink:
@@ -924,7 +924,7 @@ export const es: Translations = {
       pushResultDesc:
         'envilder.json ya mapea las tres variables. Solo contiene nombres y referencias de secreto, nunca valores:',
       pushWarn:
-        'El push siempre escribe el valor: un secreto existente recibe una versión nueva. --value se queda en el historial del shell, así que úsalo para valores de prueba. Para hacer push de secretos reales, ponlos en un archivo .env y ejecuta envilder --push.',
+        'El push siempre escribe el valor: un secreto existente recibe una versión nueva. --value se queda en el historial del shell, así que úsalo para valores de prueba. Para secretos reales, no lo pongas y Envilder te pide el valor sin mostrarlo (CLI 0.23 o posterior), o ponlos en un archivo .env y ejecuta envilder --push.',
       pushNote:
         'Si los secretos ya existen en el vault, no los vuelvas a subir: escribe envilder.json a mano con la misma forma, un nombre de variable por cada secreto. Si una variable ya apunta a otra referencia, el push sale con 1 y no sube nada.',
       pushLink:
@@ -1641,7 +1641,7 @@ export const es: Translations = {
       ],
       synopsisTitle: 'Sinopsis',
       synopsisDesc:
-        'Push tiene dos formas. --push sube valores de un archivo .env. --key, --value y --secret-path juntos suben un solo secreto; con ellos, --push es opcional (bastan las tres opciones), y la documentación lo escribe por claridad. No hay ningún subcomando push. --ssm-path es un alias obsoleto de --secret-path y muestra un aviso.',
+        'Push tiene dos formas. --push sube valores de un archivo .env. --key y --secret-path juntos suben un solo secreto, con el valor que escribes cuando Envilder te lo pide o que pasas con --value; con ellos, --push es opcional, y la documentación lo escribe por claridad. No hay ningún subcomando push. --ssm-path es un alias obsoleto de --secret-path y muestra un aviso.',
       thOption: 'Opción',
       thDefault: 'Por defecto',
       thDescription: 'Descripción',
@@ -1662,10 +1662,13 @@ export const es: Translations = {
       ],
       singleTitle: 'Subir un solo secreto',
       singleDesc:
-        'Pasa el nombre de la variable, el valor y la ruta del secreto. Envilder escribe el secreto y registra "NOMBRE": "<ruta>" en el archivo de mapeo, para que el siguiente envilder o envilder exec lo resuelva. El valor nunca se escribe en el archivo de mapeo.',
+        'Pasa el nombre de la variable y la ruta del secreto, y escribe el valor cuando Envilder te lo pida. Envilder escribe el secreto y registra "NOMBRE": "<ruta>" en el archivo de mapeo, para que el siguiente envilder o envilder exec lo resuelva. El valor nunca se escribe en el archivo de mapeo.',
       optKey:
         'Nombre de la variable, que se registra como clave en el archivo de mapeo.',
-      optValue: 'Valor que se guarda. No puede estar vacío.',
+      optValue:
+        'Valor que se guarda. No puede estar vacío. Si no lo pones, Envilder te lo pide.',
+      askValue:
+        'Sin --value, Envilder pide el valor en el terminal y no muestra lo que escribes, así que nunca llega al historial del shell (CLI 0.23 o posterior). Una respuesta vacía o Ctrl+C no sube nada. No pregunta si no hay un terminal interactivo o si la variable CI está definida: el comando falla en lugar de esperar. Un valor pegado con varias líneas, como una clave PEM, se rechaza: ponlo en un archivo .env y ejecuta envilder --push.',
       optSecretPath:
         'Nombre del parámetro en AWS SSM, o la referencia del secreto para Key Vault. Se registra tal como se escribe.',
       optMapSingle:
@@ -1689,7 +1692,7 @@ export const es: Translations = {
       ],
       historyTitle: '--value acaba en el historial del shell.',
       historyDesc:
-        'Es un argumento de la línea de comandos: el shell lo guarda, y es visible en la lista de procesos mientras el comando se ejecuta. Úsalo para valores de prueba. Para secretos reales, sube desde un archivo .env con --push y borra el archivo después.',
+        'Es un argumento de la línea de comandos: el shell lo guarda, y es visible en la lista de procesos mientras el comando se ejecuta. Úsalo para valores de prueba. Para secretos reales, no lo pongas y escribe el valor cuando Envilder te lo pida, o sube desde un archivo .env con --push y borra el archivo después.',
       storeTitle: 'Cómo se guardan los valores',
       storeAws:
         'Cada valor se escribe con PutParameter como SecureString, con la sobrescritura activada: se crea un parámetro nuevo o el existente recibe una versión nueva. Envilder no pasa ninguna clave KMS, así que SSM usa la clave por defecto de la cuenta.',
@@ -1699,7 +1702,7 @@ export const es: Translations = {
       thMessage: 'Mensaje',
       thFix: 'Solución',
       errPartialFix:
-        'Pasa las tres opciones con un valor no vacío, o usa --push para subir un archivo .env.',
+        'Pasa --key y --secret-path con un valor no vacío, y --value cuando no hay un terminal interactivo en el que preguntar. Para subir un archivo .env, usa solo --push.',
       errConflictFix:
         'Usa la ruta que el archivo de mapeo ya registra, edita el archivo a mano, o añade --no-map-update.',
       errTargetFix:
@@ -2239,7 +2242,7 @@ export const es: Translations = {
           'Referencia del modo push: sube un .env o un solo secreto con --key, cómo se actualiza envilder.json, SecureString, nombres en Key Vault y errores habituales.',
         heading: 'Referencia del modo push',
         intro:
-          '¿Cómo guardas secretos en AWS SSM Parameter Store o Azure Key Vault con Envilder? envilder --push sube el valor del .env de cada variable que declara el archivo de mapeo, y --key, --value y --secret-path suben un solo secreto sin archivo .env. El push de un solo secreto también registra el mapeo en envilder.json, para que envilder y envilder exec lo puedan leer enseguida.',
+          '¿Cómo guardas secretos en AWS SSM Parameter Store o Azure Key Vault con Envilder? envilder --push sube el valor del .env de cada variable que declara el archivo de mapeo, y --key y --secret-path suben un solo secreto sin archivo .env: Envilder pide el valor sin mostrarlo. El push de un solo secreto también registra el mapeo en envilder.json, para que envilder y envilder exec lo puedan leer enseguida.',
         breadcrumb: 'CLI push',
         navLabel: 'CLI push',
         cardTitle: 'Comando CLI push',
@@ -2477,9 +2480,9 @@ export const es: Translations = {
         fixRegionDesc:
           'Si el parámetro aparece en otra región, define la región para la ejecución (o en el perfil) y vuelve a ejecutar Envilder:',
         fixCreateDesc:
-          'Si el parámetro no existe, créalo con Envilder. Escribe el parámetro y registra la entrada en el archivo de mapa, para que la próxima ejecución lo resuelva:',
+          'Si el parámetro no existe, créalo con Envilder. Pide el valor, escribe el parámetro y registra la entrada en el archivo de mapa, para que la próxima ejecución lo resuelva:',
         fixCreateNote:
-          'Un valor pasado con --value es un argumento de la línea de comandos: queda en el historial de la shell y es visible en la lista de procesos mientras se ejecuta el comando. Expandir una variable, como arriba, evita el literal en el historial pero no en la lista de procesos. Usa --value para valores de prueba; para secretos reales, súbelos desde un archivo .env con envilder --push y borra el archivo después, o crea el parámetro desde la consola de AWS.',
+          'Envilder pide el valor en el terminal sin mostrarlo (CLI 0.23 o posterior). En cambio, un valor pasado con --value es un argumento de la línea de comandos: queda en el historial de la shell y es visible en la lista de procesos mientras se ejecuta el comando. Usa --value para valores de prueba. Para secretos reales, escribe el valor cuando Envilder te lo pida, súbelos desde un archivo .env con envilder --push y borra el archivo después, o crea el parámetro desde la consola de AWS.',
         fixMapDesc:
           'Si la ruta del archivo de mapa es incorrecta, corrige la entrada. La clave es el nombre de la variable y el valor es la ruta completa de SSM:',
         verifyDesc:

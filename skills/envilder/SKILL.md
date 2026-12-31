@@ -44,10 +44,16 @@ secret-loading code, and do not add Envilder features to the user's project.
    | Downloads and runs the CLI | Any `npx envilder ...` when the project does not install `envilder` (npx fetches the package and runs it with access to the workspace and environment) | Ask first, or propose adding `envilder` as a dev dependency |
    | Checks existence (calls the provider, reads no value) | `npx envilder validate` | Ask first: it uses the user's credentials and prints the cloud identity |
    | Reads values | `npx envilder` (pull to `.env`), `envilder exec`, `validate --envfile` (without `--offline`), running code that calls an SDK `load`/`resolve` | Only when the user explicitly asks for that run |
-   | Writes secrets | `envilder --push`, single-secret push (`--key`/`--value`/`--secret-path`) | Never run it yourself. Give the user the command to run |
+   | Writes secrets | `envilder --push`, single-secret push (`--key`/`--secret-path`, with or without `--value`) | Never run it yourself. Give the user the command to run |
 
-3. Never put a secret value on a command line you run or suggest with a real
-   value filled in (shell history, process lists, logs). Use placeholders.
+3. Never put a secret value on a command line you run or suggest (shell
+   history, process lists, logs), and never ask the user to paste one in the
+   chat. For one secret, give the user this command to run in their own
+   terminal, where Envilder asks for the value without showing it:
+   `npx envilder --push --key=<NAME> --secret-path=<path>`. It needs CLI 0.23
+   or later: with an older version it fails with `Single-secret push requires`,
+   so propose an update or a push from a `.env` file. Use the `.env` file too for a value
+   with several lines, such as a PEM key.
 4. Do not weaken existing controls: keep `.env` files ignored by Git, keep
    least-privilege IAM/RBAC, keep secret masking in CI.
 
@@ -58,7 +64,8 @@ version the project will run:
 
 - CLI: `npx envilder --version` and `npx envilder <command> --help`
   (`validate --envfile` and `--format json` are newer
-  than `validate` itself).
+  than `validate` itself, and a single-secret push without `--value` needs
+  0.23 or later).
 - GitHub Action: read `github-action/action.yml` at the ref you pin (for
   example `gh api 'repos/macalbert/envilder/contents/github-action/action.yml?ref=v0' -H 'Accept: application/vnd.github.raw'`).
 - SDKs: the installed package version and its README.
