@@ -158,11 +158,15 @@ export const es: Translations = {
       },
       {
         q: '¿Y si uso Java u otro lenguaje?',
-        a: 'También funciona. Escribe npx envilder exec delante del comando con el que arrancas la app y recibirá las contraseñas al arrancar. Solo hace falta tener Node.js instalado.',
+        a: 'También funciona. Escribe npx envilder exec delante del comando con el que arrancas la app y recibirá las contraseñas al arrancar. Solo hace falta tener Node.js instalado. Y si quieres que Envilder se integre directamente con tu lenguaje, pídelo o ayúdanos a hacerlo crecer: es de código abierto.',
         links: [
           {
             label: 'Mira cómo se hace',
             href: '/docs/cli/exec/',
+          },
+          {
+            label: 'Pídelo',
+            href: 'https://github.com/macalbert/envilder/issues',
           },
         ],
       },

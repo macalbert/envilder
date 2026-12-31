@@ -157,11 +157,15 @@ export const en: Translations = {
       },
       {
         q: 'What if I use Java or another language?',
-        a: 'It works too. Put npx envilder exec before the command that starts your app, and the app gets the passwords as it starts. You only need Node.js installed.',
+        a: 'It works too. Put npx envilder exec before the command that starts your app, and the app gets the passwords as it starts. You only need Node.js installed. And if you want Envilder built into your language, ask for it or help us grow it: it is open source.',
         links: [
           {
             label: 'See how',
             href: '/docs/cli/exec/',
+          },
+          {
+            label: 'Ask for it',
+            href: 'https://github.com/macalbert/envilder/issues',
           },
         ],
       },

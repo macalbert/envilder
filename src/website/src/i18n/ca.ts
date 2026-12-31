@@ -158,11 +158,15 @@ export const ca: Translations = {
       },
       {
         q: 'I si faig servir Java o un altre llenguatge?',
-        a: "També funciona. Escriu npx envilder exec davant de l'ordre amb què engegues l'app i rebrà les contrasenyes en arrencar. Només cal tenir Node.js instal·lat.",
+        a: "També funciona. Escriu npx envilder exec davant de l'ordre amb què engegues l'app i rebrà les contrasenyes en arrencar. Només cal tenir Node.js instal·lat. I si vols que Envilder s'integri directament amb el teu llenguatge, demana-ho o ajuda'ns a fer-ho créixer: és de codi obert.",
         links: [
           {
             label: 'Mira com es fa',
             href: '/docs/cli/exec/',
+          },
+          {
+            label: 'Demana-ho',
+            href: 'https://github.com/macalbert/envilder/issues',
           },
         ],
       },
