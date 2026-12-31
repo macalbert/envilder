@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted
+Accepted. [ADR-0016](./0016-repository-layout.md) defines the folder layout and
+replaces the paths of section 1 as each component moves.
 
 ## Context
 
@@ -18,14 +19,18 @@ are split across multiple repositories.
 
 ### 1. All Components in a Single Repository
 
-Every component of the Envilder project lives in one Git repository:
+Every component of the Envilder project lives in one Git repository. These are
+the current paths; [ADR-0016](./0016-repository-layout.md) lists the target of
+each one and the rules that every folder follows:
 
 | Component | Path | Build System |
 | --------- | ---- | ------------ |
 | CLI (TypeScript) | `src/envilder/` | pnpm (root) |
 | Shared core (Rust) | `src/envilder-core/` | Cargo, through `scripts/core.mjs` |
+| Native CLI (Rust) | `src/envilder-cli/` | Cargo, through `scripts/cli.mjs` |
 | GitHub Action | `github-action/` | esbuild bundle |
 | Website (Astro) | `src/website/` | pnpm workspace |
+| Adoption numbers Lambda (.NET) | `src/lambdas/adoption-stats/` | dotnet |
 | IaC (CDK) | `src/iac/` | pnpm workspace |
 | SDK .NET | `src/sdks/dotnet/` | dotnet |
 | SDK Python | `src/sdks/python/` | uv |

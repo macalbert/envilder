@@ -45,6 +45,7 @@ envilder/
 │   ├── core/              # Domain, Application, Infrastructure
 │   └── apps/              # CLI, GHA, shared DI
 ├── src/envilder-core/     # Shared rules in Rust, embedded as WebAssembly
+├── src/envilder-cli/      # Native CLI in Rust, not published yet
 ├── src/sdks/
 │   ├── nodejs/            # Node.js SDK (@envilder/sdk)
 │   ├── dotnet/            # .NET SDK (Envilder NuGet)
@@ -53,10 +54,75 @@ envilder/
 │   └── java/              # Java SDK (planned)
 ├── src/iac/               # AWS CDK infrastructure
 ├── src/website/           # Astro docs site
+├── src/lambdas/           # Lambda behind the numbers of the home page
+├── scripts/               # Scripts of the repository
+├── docs/                  # Documentation and ADRs
 ├── tests/                 # Mirrors src/ structure
-├── e2e/                   # CLI end-to-end tests
+├── e2e/                   # Tests that cover no single file
 └── github-action/         # GHA bundle (dist/)
 ```
+
+### Where everything goes
+
+These rules are mandatory in every language.
+`node scripts/check-repository-layout.mjs` checks the folder rules in
+`pnpm lint` and CI. [ADR-0016](docs/adr/0016-repository-layout.md) explains the
+reasons.
+
+1. Code goes in `src` and its tests go in `tests`: two separate folders at the
+   root.
+2. No folder inside `src` is named `src`.
+3. `tests` mirrors `src`. A test has the relative path and the name of the file
+   it tests, plus the affix of its language. Write one test file per source
+   file; a source file does not need a test.
+4. A test that covers no single file goes in `e2e/`: end to end, acceptance,
+   parity between the two CLIs, schema and public contract.
+5. A test helper (fake, container, fixture) goes in the `support` folder of its
+   package under `tests`. Only helpers go there, never tests.
+
+CI runs `e2e/` only with the root Vitest configuration today. The native CLI
+jobs and the Python and .NET SDK jobs do not read that folder. The pull request
+that puts the first of their tests there also adds it to the runner and to the
+path filter of its job, so that no test stops running.
+
+| Language | Source | Test |
+|----------|--------|------|
+| TypeScript, JavaScript, Astro | `Cli.ts` | `Cli.test.ts` (`.test.tsx` for `.tsx` and `.jsx`) |
+| Rust | `map_file.rs` | `map_file_test.rs` |
+| C# | `X.cs` | `XTests.cs` |
+| Python | `x.py` | `test_x.py` |
+
+Use the current paths below. The folders in "Moves to" do not exist yet: do not
+create them. Two test folders have no files yet, so the first new test creates
+them: `tests/website/scripts/` and `tests/sdks/python/envilder/`. The pull
+request that moves a component updates its row.
+
+| What you add | Code | Tests | Moves to | Example |
+|--------------|------|-------|----------|---------|
+| Rule shared by several components | `src/envilder-core/src/` | `tests/envilder-core/` | `src/core/`, `tests/core/` | `domain/map_file.rs` |
+| CLI behaviour | `src/envilder-cli/src/`, and the same change in `src/envilder/` until the native CLI replaces it | `tests/envilder-cli/`, `tests/envilder/` | `src/cli/`, `tests/cli/`; `src/envilder/` does not move | `domain/map_file_path.rs` |
+| GitHub Action behaviour | `src/envilder/` | `tests/envilder/` | Does not move | `apps/gha/entry/Gha.ts` |
+| CLI packaging (npm) | `src/envilder-cli/npm/` | `tests/envilder-cli/npm/` | `src/cli/npm/`, `tests/cli/npm/` | `launcher.js` |
+| .NET SDK | `src/sdks/dotnet/` | `tests/sdks/dotnet/` | Does not move | `Application/MapFileParser.cs` |
+| Node.js SDK | `src/sdks/nodejs/src/` | `tests/sdks/nodejs/` | `src/sdks/nodejs/`; tests do not move | `application/map-file-parser.ts` |
+| Python SDK | `src/sdks/python/envilder/` | `tests/sdks/python/envilder/` | Code does not move; existing tests move into `envilder/` | `application/map_file_parser.py` |
+| Website page or component | `src/website/src/` | `tests/website/` | `src/apps/website/app/`, `tests/apps/website/app/` | `utils/markdown.ts` |
+| Website Lambda | `src/lambdas/adoption-stats/` | `tests/lambdas/adoption-stats/` | `src/apps/website-stats/`, `tests/apps/website-stats/` | `Domain/AdoptionReport.cs` |
+| Infrastructure | `src/iac/` | `tests/iac/` | Does not move | `lib/stacks/staticWebsiteStack.ts` |
+| Script of the repository | `scripts/` | `tests/scripts/` | `src/scripts/`; tests do not move | `release-notes.mjs` |
+| Script of a single project | `scripts/` of that project, such as `src/website/scripts/` | The same path under `tests`, such as `tests/website/scripts/` | With its project | `indexnow.mjs` |
+| Test of one file | n/a | The path of that file under `tests`, without any inner `src` | With its source file | `tests/envilder/apps/cli/entry/Cli.test.ts` |
+| Test that covers no single file | n/a | `e2e/` | Does not move | `e2e/validate.test.ts` |
+| Test helper | n/a | `support` folder of its package under `tests` | With its package | `tests/envilder-cli/support/fake_vault.rs` |
+| Documentation | `docs/` | n/a | Does not move | `docs/exec-command.md` |
+| Architecture decision (ADR) | `docs/adr/`, with the next free number | n/a | Does not move | `docs/adr/0016-repository-layout.md` |
+
+Files a test tool needs at a fixed place stay where the tool expects them:
+`conftest.py`, `__init__.py`, `vitest.config.ts`, `GlobalSuppressions.cs`,
+`*.d.ts` and the manifests.
+
+`scripts/check-repository-layout.pending.txt` lists the paths that already broke
+a rule. Remove a line when you fix its path; never add one.
 
 ## Workspaces
 
@@ -272,6 +338,7 @@ ci(coverage): add Node.js SDK to coverage report
 | `tests-dotnet-sdk.yml` | PR (.NET paths) | .NET SDK tests |
 | `tests-python-sdk.yml` | PR (Python paths) | Python SDK tests |
 | `tests-website.yml` | PR (website paths) | Website build check |
+| `repository-layout.yml` | PR (`src/`, `tests/`, `scripts/`, any test file) | Folder rules of ADR-0016 |
 | `verify-actions-lock.yml` | PR (`.github/`, action manifests) | `actions.lock` covers every action |
 | `coverage-report.yml` | Push to main | All coverage → GH Pages |
 | `publish-npm.yml` | Push to main | CLI npm publish |
