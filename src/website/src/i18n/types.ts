@@ -1,9 +1,8 @@
 export interface NavLinks {
-  features: string;
   howItWorks: string;
-  providers: string;
   githubAction: string;
   sdks: string;
+  developers: string;
   changelog: string;
   docs: string;
   docsGettingStarted: string;
@@ -26,62 +25,44 @@ export interface ThemeTranslations {
 }
 
 export interface HeroTranslations {
-  title1: string;
-  title2: string;
+  eyebrow: string;
+  title: string;
   titleAccent: string;
-  description: string;
-  positioning: string;
-  descAws: string;
-  descAzure: string;
-  descOr: string;
-  descSuffix: string;
+  need: string;
+  promise: string;
+  promiseEnd: string;
   getStarted: string;
-  tabGroupCli: string;
-  tabGroupSdk: string;
-  tabPull: string;
-  tabPullDesc: string;
-  tabExec: string;
-  tabExecDesc: string;
-  tabPush: string;
-  tabPushDesc: string;
-  tabNode: string;
-  tabNodeDesc: string;
-  tabPython: string;
-  tabPythonDesc: string;
-  tabDotnet: string;
-  tabDotnetDesc: string;
-  terminalComment1: string;
-  terminalComment2: string;
-  execComment1: string;
-  execComment2: string;
-  setupComment1: string;
-  setupComment2: string;
-  setupAzureComment1: string;
-  sdkCommentLoad: string;
-  terminalSceneLabel: string;
-  terminalPause: string;
-  terminalPlay: string;
-  execMapComment: string;
+  free: string;
+  downloads: string;
 }
 
-export interface TrustTranslations {
+export interface ChatMessage {
+  who: string;
+  time: string;
+  text: string;
+  secret?: string;
+}
+
+export interface ChatTranslations {
+  legend: string;
+  channel: string;
+  without: string;
+  with: string;
+  withoutMessages: ChatMessage[];
+  withoutResult: string;
+  withMessages: ChatMessage[];
+  withResult: string;
+}
+
+export interface FaqLink {
   label: string;
-}
-
-export interface ProofTranslations {
-  ariaLabel: string;
-  stars: string;
-  npmMonthly: string;
-  pypiMonthly: string;
-  nugetMonthly: string;
-  openssfBadge: string;
-  openssfLevel: string;
-  openssfLabel: string;
+  href: string;
 }
 
 export interface FaqItem {
   q: string;
   a: string;
+  links?: FaqLink[];
 }
 
 export interface FaqTranslations {
@@ -89,19 +70,6 @@ export interface FaqTranslations {
   titleAccent: string;
   items: FaqItem[];
 }
-
-export type PixelSpriteName =
-  | 'skull'
-  | 'lock'
-  | 'snail'
-  | 'brick'
-  | 'clipboard'
-  | 'refresh'
-  | 'cloud'
-  | 'gear'
-  | 'plug'
-  | 'chart'
-  | 'person';
 
 export interface StepItem {
   title: string;
@@ -122,43 +90,7 @@ export interface HowItWorksTranslations {
   title: string;
   titleAccent: string;
   subtitle: string;
-  stepLabel: string;
   steps: StepItem[];
-  sdkTabPython: string;
-  sdkTabDotnet: string;
-  sdkTabNodejs: string;
-}
-
-export interface FeatureItem {
-  icon: PixelSpriteName;
-  title: string;
-  description: string;
-  badge?: string;
-}
-
-export interface FeaturesTranslations {
-  title: string;
-  titleAccent: string;
-  subtitle: string;
-  highlights: FeatureItem[];
-}
-
-export interface ProvidersTranslations {
-  title: string;
-  titleAccent: string;
-  subtitle: string;
-  awsTitle: string;
-  awsDefault: string;
-  awsFeatures: string[];
-  azureTitle: string;
-  azureBadge: string;
-  azureFeatures: string[];
-  configPriorityTitle: string;
-  priorityHigh: string;
-  priorityMid: string;
-  priorityLow: string;
-  roadmapNote: string;
-  roadmapLink: string;
 }
 
 export interface GhaTranslations {
@@ -226,29 +158,22 @@ export interface RoadmapTranslations {
   items: RoadmapItem[];
 }
 
+export interface DevelopersTranslations {
+  title: string;
+  titleAccent: string;
+  text: string;
+  install: string;
+  commentPush: string;
+  commentExec: string;
+  docs: string;
+}
+
 export interface GetStartedTranslations {
   title: string;
   titleAccent: string;
   subtitle: string;
-  prerequisites: string;
-  prereqNode: string;
-  prereqAws: string;
-  prereqAzure: string;
-  prereqProviderChoice: string;
-  prereqAwsNote: string;
-  prereqAzureNote: string;
-  install: string;
-  quickStart: string;
-  step1: string;
-  step2: string;
-  step3: string;
-  terminalTitle: string;
-  commentCreate: string;
-  commentExec: string;
-  commentPull: string;
-  doneMessage: string;
-  sdkComment3: string;
-  sdkExampleLink: string;
+  guide: string;
+  github: string;
 }
 
 export interface FooterTranslations {
@@ -1684,14 +1609,12 @@ export interface Translations {
   nav: NavLinks;
   theme: ThemeTranslations;
   hero: HeroTranslations;
-  trust: TrustTranslations;
-  proof: ProofTranslations;
+  chat: ChatTranslations;
   sponsors: SponsorsTranslations;
   demo: DemoTranslations;
   howItWorks: HowItWorksTranslations;
-  features: FeaturesTranslations;
-  providers: ProvidersTranslations;
   faq: FaqTranslations;
+  developers: DevelopersTranslations;
   gha: GhaTranslations;
   sdks: SdksTranslations;
   roadmap: RoadmapTranslations;

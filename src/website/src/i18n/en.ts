@@ -4,7 +4,7 @@ export const en: Translations = {
   homeMeta: {
     title: 'Run apps with AWS SSM & Azure Key Vault secrets | Envilder',
     description:
-      'Map env vars to AWS SSM or Azure Key Vault once, then run any command with the secrets in its environment. No .env on disk. Open-source CLI, Action and SDKs.',
+      'Someone adds a key, everyone else updates and the app still starts. Envilder reads it from AWS SSM or Azure Key Vault. Free, open-source CLI, Action and SDKs.',
     ogImageAlt:
       'Envilder - run apps with AWS SSM and Azure Key Vault secrets, no .env file',
     organizationDescription:
@@ -18,11 +18,10 @@ export const en: Translations = {
     home: 'Return home',
   },
   nav: {
-    features: 'Features',
     howItWorks: 'How it works',
-    providers: 'Providers',
     githubAction: 'GitHub Action',
     sdks: 'SDKs',
+    developers: 'For developers',
     changelog: 'Changelog',
     docs: 'Docs',
     docsGettingStarted: 'Getting Started',
@@ -43,58 +42,63 @@ export const en: Translations = {
     ariaTheme: 'Theme',
   },
   hero: {
-    title1: 'Run your app with',
-    title2: 'cloud secrets.',
-    titleAccent: 'No .env file.',
-    description:
-      'Map each environment variable to an AWS SSM or Azure Key Vault path in envilder.json. One command resolves them and starts your app with the values in its environment.',
-    positioning:
-      'Open source, with no server or SaaS in between: secrets stay in your cloud account. Need a file for a tool or CI? pull writes .env. Prefer code? SDKs for Node.js, Python and .NET.',
-    descAws: 'AWS SSM',
-    descAzure: 'Azure Key Vault',
-    descOr: '·',
-    descSuffix: ' · GitHub Action · Runtime SDKs',
-    getStarted: '▶ Get started',
-    tabGroupCli: 'CLI',
-    tabGroupSdk: 'SDK',
-    tabPull: 'pull',
-    tabPullDesc: 'writes .env',
-    tabExec: 'exec',
-    tabExecDesc: 'runs your app, no .env',
-    tabPush: 'push',
-    tabPushDesc: 'stores a secret and writes envilder.json',
-    tabNode: 'Node.js',
-    tabNodeDesc: 'at runtime',
-    tabPython: 'Python',
-    tabPythonDesc: 'at runtime',
-    tabDotnet: '.NET',
-    tabDotnetDesc: 'at runtime',
-    terminalComment1: '# 1. Map env vars to SSM paths',
-    terminalComment2: '# 2. Resolve secrets into .env',
-    execComment1: '# Run your app with the secrets in its environment',
-    execComment2: '# Nothing written to disk',
-    setupComment1: '# Push a secret to SSM. Envilder writes the map file',
-    setupComment2: '# The mapping is ready. The value never touches the file',
-    setupAzureComment1:
-      '# Push a secret to Azure Key Vault. Envilder writes the map file',
-    sdkCommentLoad: '# Load the same contract at runtime',
-    terminalSceneLabel: 'Terminal demo scene',
-    terminalPause: 'Pause demo',
-    terminalPlay: 'Resume demo',
-    execMapComment: '# Map each variable to a secret path',
+    eyebrow: 'For teams building apps on AWS or Azure',
+    title: 'No more passwords ',
+    titleAccent: 'in the chat.',
+    need: 'An app needs passwords to work: one for payments, one for email…',
+    promise: "Envilder gets them to the app on everyone's computer",
+    promiseEnd: ', so nobody has to ask for them or copy them.',
+    getStarted: 'Try it free',
+    free: 'Free and open source',
+    downloads: 'More than {count} downloads last month',
   },
-  trust: {
-    label: 'WORKS WITH',
-  },
-  proof: {
-    ariaLabel: 'Adoption',
-    stars: 'GitHub stars',
-    npmMonthly: 'npm downloads last month',
-    pypiMonthly: 'PyPI downloads last month',
-    nugetMonthly: 'NuGet downloads last month',
-    openssfBadge: 'OpenSSF Best Practices badge',
-    openssfLevel: 'passing',
-    openssfLabel: 'OpenSSF Best Practices',
+  chat: {
+    legend: 'Compare the same conversation',
+    channel: '# team',
+    without: 'Without Envilder',
+    with: 'With Envilder',
+    withoutMessages: [
+      {
+        who: 'Maya',
+        time: '9:02',
+        text: 'We can take card payments now! 🎉',
+      },
+      {
+        who: 'You',
+        time: '9:14',
+        text: "I updated and the app won't start 😩",
+      },
+      {
+        who: 'Maya',
+        time: '9:40',
+        text: 'Oh, you need the payments password:',
+        secret: 'pk_9f3…',
+      },
+      {
+        who: 'Tom',
+        time: '10:05',
+        text: "Mine won't start either. Can you send it to me?",
+      },
+    ],
+    withoutResult: 'Everyone stuck, and the password is in the chat',
+    withMessages: [
+      {
+        who: 'Maya',
+        time: '9:02',
+        text: 'We can take card payments now! 🎉 The password is in our AWS.',
+      },
+      {
+        who: 'You',
+        time: '9:14',
+        text: 'I updated and it just works 👍',
+      },
+      {
+        who: 'Tom',
+        time: '9:15',
+        text: "Same here. Let's go!",
+      },
+    ],
+    withResult: 'Nobody stuck, and no password in the chat',
   },
   sponsors: {
     title: 'Sponsors',
@@ -106,142 +110,99 @@ export const en: Translations = {
   demo: {
     title: 'See it ',
     titleAccent: 'in action',
-    subtitle:
-      'From a missing API key to a running app, without writing a .env file.',
+    subtitle: "From an app that won't start to one that works, in 2 minutes.",
     videoUrl: 'https://files.envilder.com/envilder-demo-en-v4.mp4',
     videoLabel: 'Envilder demo video, narrated and subtitled in English',
     play: 'Watch the demo (2 min)',
     close: 'Close',
   },
   howItWorks: {
-    title: 'How it ',
-    titleAccent: 'works',
-    subtitle: 'Map once. Run it anywhere.',
-    stepLabel: 'STEP',
+    title: 'Save it once. ',
+    titleAccent: 'The whole team has it.',
+    subtitle:
+      'Envilder stores nothing: it reads the passwords from the AWS or Azure account you already have.',
     steps: [
       {
-        title: 'Map each variable once',
+        title: 'Someone saves it',
         description:
-          'envilder.json lists env var names and their secret paths, never the values. Pushing a secret adds its entry for you, or you can write the file by hand. Commit it and review changes in pull requests like any other code.',
+          "Whoever adds the password saves it in the team's AWS or Azure account.",
       },
       {
-        title: 'Run your app with exec',
+        title: 'You share its name',
         description:
-          'envilder exec resolves every mapped secret and starts your command with them in its environment. No .env file on disk, nothing to clean up, and the command never starts if a secret is missing.',
+          'The project only notes what it is called and where it is. Never the password.',
       },
       {
-        title: 'Or load them in code',
+        title: 'Everyone starts the app',
         description:
-          'Runtime SDKs for Node.js, Python and .NET resolve the same map in-process at startup.',
-      },
-      {
-        title: 'Need a file? Use pull',
-        description:
-          'Some tools expect a .env file, and pull writes one from the same map. Treat it as a secret. In GitHub Actions you usually need no file: the action exports the secrets to the later steps of the job.',
+          'Envilder fetches it and hands it to the app. Only people with permission get it.',
       },
     ],
-    sdkTabPython: 'Python',
-    sdkTabDotnet: '.NET',
-    sdkTabNodejs: 'Node.js',
-  },
-  features: {
-    title: 'Why ',
-    titleAccent: 'Envilder?',
-    subtitle:
-      'Envilder is a resolution layer over the secret store you already run. It never stores secrets: the map file is the only thing it adds to your repo.',
-    highlights: [
-      {
-        icon: 'plug',
-        title: 'Secrets Stay Off Disk',
-        description:
-          'exec and the SDKs put values straight into the process environment. No plaintext .env left in the project folder, in backups or in a container image.',
-      },
-      {
-        icon: 'brick',
-        title: 'No Server, No SaaS',
-        description:
-          'Nothing to host or pay for. Envilder reads AWS SSM Parameter Store or Azure Key Vault directly with your own cloud credentials.',
-      },
-      {
-        icon: 'clipboard',
-        title: 'One Reviewed Map File',
-        description:
-          'envilder.json is the single list of what each app needs, the same for local development, CI and production. Changes go through pull requests.',
-      },
-      {
-        icon: 'lock',
-        title: 'Native IAM and RBAC',
-        description:
-          'Access is governed by AWS IAM or Azure RBAC, and CloudTrail or Azure Monitor can log it when configured. No extra auth layer.',
-      },
-    ],
-  },
-  providers: {
-    title: 'Your cloud. ',
-    titleAccent: 'Your choice.',
-    subtitle:
-      'Envilder works today with AWS SSM Parameter Store and Azure Key Vault. Choose the provider in envilder.json or with CLI flags.',
-    awsTitle: 'AWS SSM Parameter Store',
-    awsDefault: 'Default provider',
-    awsFeatures: [
-      'Supports GetParameter with WithDecryption',
-      'AWS Profile support for multi-account',
-      'IAM policy-based access control',
-      'CloudTrail access logging when configured',
-    ],
-    azureTitle: 'Azure Key Vault',
-    azureBadge: 'New in v0.8',
-    azureFeatures: [
-      'Auto-normalizes secret names (slashes → hyphens)',
-      'DefaultAzureCredential authentication',
-      'Azure RBAC access control',
-      'Azure Monitor access logging when configured',
-    ],
-    configPriorityTitle: 'Configuration priority',
-    priorityHigh: 'CLI flags / GHA inputs',
-    priorityMid: '$config in map file',
-    priorityLow: 'Defaults (AWS)',
-    roadmapNote:
-      'Need Google Cloud Secret Manager or AWS Secrets Manager? Both are on the roadmap, not available yet.',
-    roadmapLink: 'View roadmap',
   },
   faq: {
-    title: 'Frequently asked ',
-    titleAccent: 'questions',
+    title: 'What you are ',
+    titleAccent: 'probably asking',
     items: [
       {
-        q: 'What is Envilder?',
-        a: 'Envilder is an open-source CLI, GitHub Action and set of runtime SDKs that resolves application secrets from AWS SSM Parameter Store or Azure Key Vault using one versioned JSON map file. It can run your command with those secrets in its environment, write a .env file when a tool needs one, or load them in-process.',
+        q: 'Do you see our passwords?',
+        a: 'No. They go straight from your account to your app. There is no server of ours in between.',
       },
       {
-        q: 'Does Envilder store my secrets?',
-        a: 'No. Values stay in AWS SSM Parameter Store or Azure Key Vault. envilder.json holds only variable names and secret paths, so it is safe to commit. There is no Envilder server or hosted service.',
+        q: 'How much does it cost?',
+        a: 'Envilder is free. You only pay whatever AWS or Azure already charges you.',
       },
       {
-        q: 'Does Envilder have an exec mode?',
-        a: 'Yes. Since CLI v0.15.0, envilder exec -- <command> resolves the secrets in your map file and starts the command with them as environment variables, without writing a .env file. It works with AWS SSM Parameter Store and Azure Key Vault.',
+        q: 'I work with an AI. Does it help?',
+        a: 'Yes. It can start the app without you pasting any password into the conversation.',
       },
       {
-        q: 'How is envilder exec different from a .env file?',
-        a: 'exec resolves the secrets and passes them to your command as environment variables, so nothing is written to disk. It is fail-closed: if a secret is missing, empty or unreadable, the command does not start. The command and the processes it launches can still read the values; exec is not a sandbox.',
+        q: 'What if I use Java or another language?',
+        a: 'It works too. Put npx envilder exec before the command that starts your app, and the app gets the passwords as it starts. You only need Node.js installed. And if you want Envilder built into your language, ask for it or help us grow it: it is open source.',
+        links: [
+          {
+            label: 'See how',
+            href: '/docs/cli/exec/',
+          },
+          {
+            label: 'Ask for it',
+            href: 'https://github.com/macalbert/envilder/issues',
+          },
+        ],
       },
       {
-        q: 'Can I use it in CI/CD?',
-        a: 'Yes. The GitHub Action exports the mapped secrets to the later steps of the job, runs one command with them, or writes a .env file when a tool needs one. The CLI (exec or pull) works in any CI runner that has cloud credentials.',
+        q: "What if we don't use AWS or Azure?",
+        a: 'You can connect Envilder to the place where you already keep them, with a bit of code. And if you want it built in, ask for it or build it with us: Envilder is open source.',
+        links: [
+          {
+            label: 'Ask for it',
+            href: 'https://github.com/macalbert/envilder/issues',
+          },
+          {
+            label: 'Connect your own',
+            href: '/docs/providers/custom/',
+          },
+        ],
       },
       {
-        q: 'Which secret stores are supported?',
-        a: 'AWS SSM Parameter Store and Azure Key Vault. Google Cloud Secret Manager and AWS Secrets Manager are on the roadmap but not available yet.',
-      },
-      {
-        q: 'How does it compare to dotenvx, Chamber or Doppler?',
-        a: 'dotenvx encrypts .env files so they can be committed. Doppler is a hosted secrets platform. Chamber is a CLI for AWS secret stores. Envilder keeps values in the AWS SSM or Azure Key Vault you already use, adds one reviewed map file, and covers the CLI, CI and runtime SDKs with that same map.',
-      },
-      {
-        q: 'Is it free?',
-        a: "Yes. Envilder is MIT-licensed. You only pay your cloud provider's usual costs for SSM Parameter Store or Key Vault.",
+        q: 'How is it different from other tools?',
+        a: "You don't have to move anything: the passwords stay in the account you already have. Some other tools keep them in their own service, or in encrypted files inside the project.",
+        links: [
+          {
+            label: 'Compare them',
+            href: '/docs/alternatives/',
+          },
+        ],
       },
     ],
+  },
+  developers: {
+    title: 'Do you code? ',
+    titleAccent: 'It takes two commands.',
+    text: 'It reads from AWS SSM Parameter Store and Azure Key Vault, with the permissions you already have. It also works in GitHub Actions and from your code.',
+    install: 'Copy the command to install Envilder',
+    commentPush: '# Save the key once',
+    commentExec: '# Start the app with the keys',
+    docs: 'Read the docs',
   },
   gha: {
     title: 'GitHub Action',
@@ -404,31 +365,11 @@ export const en: Translations = {
     ],
   },
   getStarted: {
-    title: 'Get ',
-    titleAccent: 'started',
-    subtitle: 'Up and running in under a minute.',
-    prerequisites: 'Prerequisites',
-    prereqNode: 'Node.js v22.12+',
-    prereqProviderChoice: 'Choose one cloud provider:',
-    prereqAws: 'AWS SSM',
-    prereqAzure: 'Azure Key Vault',
-    prereqAwsNote:
-      'AWS credentials with ssm:GetParameter; add ssm:PutParameter to push secrets',
-    prereqAzureNote:
-      'Azure credentials with secret Get access; add Set access to push secrets',
-    install: 'Install',
-    quickStart: 'Quick start',
-    step1:
-      'Push a secret with npx envilder --push --key --value --secret-path: Envilder writes envilder.json for you',
-    step2: 'Run npx envilder exec -- followed by your usual start command',
-    step3: 'Your app starts with its secrets ✔',
-    terminalTitle: 'Quick start',
-    commentCreate: '# Push a secret. Envilder writes envilder.json',
-    commentPull: '# Or write a .env file',
-    doneMessage: '.env file generated.',
-    sdkComment3: '# Secrets are now in os.environ',
-    sdkExampleLink: 'View runnable examples on GitHub',
-    commentExec: '# Run your app with the secrets',
+    title: "Don't let the next password ",
+    titleAccent: 'stop anyone.',
+    subtitle: 'If you already have AWS or Azure, you can try it now.',
+    guide: 'Start with the guide',
+    github: 'See the code on GitHub',
   },
   footer: {
     tagline:
