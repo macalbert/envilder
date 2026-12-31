@@ -111,7 +111,7 @@ export const en: Translations = {
     title: 'See it ',
     titleAccent: 'in action',
     subtitle: "From an app that won't start to one that works, in 2 minutes.",
-    videoUrl: 'https://files.envilder.com/envilder-demo-en-v5.mp4',
+    videoUrl: 'https://files.envilder.com/envilder-demo-en-v6.mp4',
     videoLabel: 'Envilder demo video, narrated and subtitled in English',
     play: 'Watch the demo (2 min)',
     close: 'Close',

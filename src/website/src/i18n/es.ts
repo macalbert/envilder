@@ -111,7 +111,7 @@ export const es: Translations = {
     title: 'Míralo ',
     titleAccent: 'en marcha',
     subtitle: 'De una app que no arranca a una app que funciona, en 2 minutos.',
-    videoUrl: 'https://files.envilder.com/envilder-demo-es-v5.mp4',
+    videoUrl: 'https://files.envilder.com/envilder-demo-es-v6.mp4',
     videoLabel:
       'Vídeo de demostración de Envilder, narrado y subtitulado en español',
     play: 'Ver la demo (2 min)',

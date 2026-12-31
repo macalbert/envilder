@@ -111,7 +111,7 @@ export const ca: Translations = {
     title: 'Mira-ho ',
     titleAccent: 'en marxa',
     subtitle: "D'una app que no arrenca a una app que funciona, en 2 minuts.",
-    videoUrl: 'https://files.envilder.com/envilder-demo-ca-v6.mp4',
+    videoUrl: 'https://files.envilder.com/envilder-demo-ca-v7.mp4',
     videoLabel:
       "Vídeo de demostració d'Envilder, narrat i subtitulat en català",
     play: 'Mira la demo (2 min)',
