@@ -838,9 +838,9 @@ describe('Static website SEO', () => {
   it('Should_OfferTheDemoVideoInThePageLanguageWithoutDownloadingIt_When_HomePagesAreBuilt', () => {
     // Arrange
     const homePages = [
-      { file: 'index.html', video: 'envilder-demo-en-v4.mp4' },
-      { file: 'ca/index.html', video: 'envilder-demo-ca-v5.mp4' },
-      { file: 'es/index.html', video: 'envilder-demo-es-v4.mp4' },
+      { file: 'index.html', video: 'envilder-demo-en-v6.mp4' },
+      { file: 'ca/index.html', video: 'envilder-demo-ca-v7.mp4' },
+      { file: 'es/index.html', video: 'envilder-demo-es-v6.mp4' },
     ];
     const expected = homePages.flatMap(({ video }) => {
       const player = {

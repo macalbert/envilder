@@ -5,7 +5,7 @@
 The pull command downloads secrets from your cloud provider (AWS SSM Parameter Store or Azure Key Vault)
 and writes them to a local `.env` file using a mapping file.
 
-![Pull Mode Demo](https://github.com/user-attachments/assets/043bbfe2-42ca-4e38-afdc-05840072ddc9)
+![A new project has no .env file. The envilder command creates it with the secrets from AWS, and the app starts with it.](https://files.envilder.com/envilder-cli-env-file-v2.gif)
 
 ## Pull Mode
 
@@ -72,6 +72,27 @@ SECRET_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
 > CLI flags (`--provider`, `--vault-url`, `--profile`) override `$config` values in the map file.
 
 ### Pull Mode Examples
+
+<details>
+<summary>🎥 How to use another AWS profile, just once</summary>
+
+![The envilder command gets the dev secrets. With --profile=staging the .env gets the staging secrets, and the map file stays the same.](https://files.envilder.com/envilder-cli-profile-v2.gif)
+
+</details>
+
+<details>
+<summary>🎥 How to switch from AWS to Azure, just once</summary>
+
+![The envilder command gets the secrets from AWS. With --provider=azure and --vault-url the .env gets the values from Azure Key Vault, and the map file stays the same.](https://files.envilder.com/envilder-cli-provider-v2.gif)
+
+</details>
+
+<details>
+<summary>🎥 How to keep dev and production secrets apart</summary>
+
+![Two map files, dev.json and production.json, create .env.dev and .env.production. Then envilder exec starts the app with the production secrets.](https://files.envilder.com/envilder-cli-environments-v2.gif)
+
+</details>
 
 **AWS SSM (default, zero-config):**
 

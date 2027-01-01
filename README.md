@@ -179,9 +179,12 @@ Add `.env` to `.gitignore` and treat it as a secret.
 
 ### 🎥 See it in action
 
-Watch how easy it is to automate your `.env` management in less than 1 minute:
+A teammate merged code that needs one more key, and your app stops. See how you get that key without asking anyone:
 
-![Watch the video](https://github.com/user-attachments/assets/f62fc9da-58d3-45c4-ad11-31eee4b1901e)
+![After a git pull the app stops because the .env has no PAYMENTS_KEY. The same app started with envilder exec reads the map, gets the three keys from AWS and starts.](https://files.envilder.com/envilder-cli-new-key-v2.gif)
+
+More demos, one for each task: [pull](docs/pull-command.md), [push](docs/push-command.md),
+[exec](docs/exec-command.md) and [validate](docs/validate-command.md).
 
 ## 🗺️ Mapping File Format
 
