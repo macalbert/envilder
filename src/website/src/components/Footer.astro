@@ -6,6 +6,12 @@ import {
 } from '../i18n/utils';
 import ThemeSwitcher from './ThemeSwitcher.astro';
 
+const analyticsEvent = (href: string) => {
+  if (href.includes('github.com')) return 'click_github';
+  if (href.includes('npmjs.com')) return 'click_package';
+  return undefined;
+};
+
 interface Props {
   lang?: string;
 }
@@ -33,7 +39,7 @@ const links = {
   docs: [
     {
       label: t.footer.linkGettingStarted,
-      href: localizedPath(lang, '/#get-started'),
+      href: localizedPath(lang, '/docs/getting-started/'),
     },
     {
       label: t.footer.linkPullCommand,
@@ -102,7 +108,7 @@ const links = {
             <li>
               <a
                 href={l.href}
-                data-analytics-event={l.href.includes('github.com') ? 'click_github' : undefined}
+                data-analytics-event={analyticsEvent(l.href)}
                 data-analytics-placement="footer-project"
               >
                 {l.label}
@@ -128,7 +134,7 @@ const links = {
             <li>
               <a
                 href={l.href}
-                data-analytics-event={l.href.includes('github.com') ? 'click_github' : undefined}
+                data-analytics-event={analyticsEvent(l.href)}
                 data-analytics-placement="footer-community"
               >
                 {l.label}

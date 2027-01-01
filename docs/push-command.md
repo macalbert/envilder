@@ -5,7 +5,7 @@
 The push command uploads environment variables from a local `.env` file to your cloud provider (AWS SSM Parameter Store
 or Azure Key Vault) using a mapping file.
 
-![Push Mode Demo](https://github.com/user-attachments/assets/489b1270-9178-4c27-b92d-78a1ac7dc1cb)
+![The command envilder --push copies the values of a .env file to AWS, and envilder validate --envfile=.env confirms that AWS has the same values.](https://files.envilder.com/envilder-cli-push-env-v2.gif)
 
 ## Usage
 
@@ -123,6 +123,27 @@ Will push:
 
 Push a single environment variable directly to your cloud provider without using a `.env` file.
 
+<details>
+<summary>🎥 How to store your first secret in AWS</summary>
+
+![The envilder command with --key and --secret-path asks for the value, stores it in AWS and creates envilder.json. Then the app starts with that secret.](https://files.envilder.com/envilder-cli-start-aws-v2.gif)
+
+</details>
+
+<details>
+<summary>🎥 How to store your first secret in Azure</summary>
+
+![The envilder command with --key, --secret-path, --provider=azure and --vault-url asks for the value, stores it in Azure Key Vault and creates envilder.json. Then the app starts with that secret.](https://files.envilder.com/envilder-cli-start-azure-v2.gif)
+
+</details>
+
+<details>
+<summary>🎥 How to add a secret to your project</summary>
+
+![The envilder command stores DB_PASSWORD in AWS and adds it to envilder.json. With --no-map-update another value is stored without changing that file.](https://files.envilder.com/envilder-cli-add-secret-v2.gif)
+
+</details>
+
 > **Provider resolution:** If the map file (`--map`, or `envilder.json` in the current directory)
 > exists, its `$config` section (`provider`, `vaultUrl`, `profile`) is read and applied so the
 > single push targets the same provider as the rest of your project. The resolved provider is
@@ -143,23 +164,43 @@ Push a single environment variable directly to your cloud provider without using
 **Example:**
 
 ```bash
-envilder --push --key=API_KEY --value=abc123 --secret-path=/myapp/api/key
+envilder --push --key=API_KEY --secret-path=/myapp/api/key
+```
+
+Envilder asks for the value without showing what you type:
+
+```text
+Using configuration: provider=aws
+Value for API_KEY (hidden):
 ```
 
 Will push:
 
-- Value `abc123` to secret path `/myapp/api/key`
+- The value you typed to secret path `/myapp/api/key`
 
 When an `envilder.json` with an Azure `$config` is present in the current directory, the same command
 targets Azure Key Vault automatically (logged as `Using configuration from envilder.json: provider=azure, ...`).
 Pass `--provider`/`--vault-url` to override.
+
+#### Where the value comes from
+
+- **Without `--value`** (CLI 0.23 or later): Envilder asks for it on the terminal. The value is not shown, and it
+  never reaches your shell history or the process list. This is the way to push a real secret.
+- **With `--value=<value>`:** the value is a command-line argument. Your shell saves it in its history, and it is
+  visible in the process list while the command runs. Use it for test values.
+- **No interactive terminal, or the `CI` variable is set:** Envilder never waits for an answer. Without `--value`,
+  the command fails with exit code 1.
+- **Empty answer or Ctrl+C:** nothing is pushed and the map file is not touched. The exit code is 1 for an empty
+  answer and 130 for Ctrl+C.
+- **Values with several lines**, such as a PEM key: a paste with more than one line is refused and nothing is
+  pushed. Add the mapping to `envilder.json`, put the value in a `.env` file and run `envilder --push`.
 
 #### Map file update
 
 After a single push, `envilder.json` (or the file passed with `--map`) is ready for `envilder` and `envilder exec`:
 
 ```bash
-envilder --push --key=API_KEY --value=abc123 --secret-path=/myapp/api/key
+envilder --push --key=API_KEY --secret-path=/myapp/api/key
 envilder exec -- node app.mjs
 ```
 
@@ -198,12 +239,12 @@ envilder exec -- node app.mjs
 
 | Option        | Description                                                |
 |-------------- | ---------------------------------------------------------- |
-| `--push`      | Optional: For single-variable push, `--key` + `--value` + `--secret-path` already activate push mode; the examples include `--push` for clarity |
+| `--push`      | Optional: For single-variable push, `--key` + `--secret-path` already activate push mode; the examples include `--push` for clarity |
 | `--provider`  | Optional: Cloud provider `aws` (default) or `azure`        |
 | `--vault-url` | Optional: Azure Key Vault URL (overrides `$config.vaultUrl`)|
 | `--profile`   | Optional: AWS CLI profile to use (AWS only)                |
 | `--key`      | Required: Environment variable name                        |
-| `--value`    | Required: Value to store in your cloud provider            |
+| `--value`    | Optional: Value to store in your cloud provider. When it is left out, Envilder asks for it on the terminal without showing it. Required without an interactive terminal |
 | `--secret-path` | Required: Full secret path in your cloud provider       |
 | `--map`       | Optional: Map file that is created or updated with the mapping and read for `$config` (default: `envilder.json`) |
 | `--no-map-update` | Optional: Push without reading, creating or updating any map file; provider and vault come only from flags |
@@ -243,17 +284,23 @@ envilder --push --provider=azure --vault-url=https://my-vault.vault.azure.net --
 **Single variable push:**
 
 ```bash
-envilder --push --key=API_KEY --value=secret123 --secret-path=/my/path
+envilder --push --key=API_KEY --secret-path=/my/path
 ```
 
 With AWS profile:
 
 ```bash
-envilder --push --key=API_KEY --value=secret123 --secret-path=/my/path --profile=dev
+envilder --push --key=API_KEY --secret-path=/my/path --profile=dev
 ```
 
 Without recording the mapping:
 
 ```bash
-envilder --push --key=API_KEY --value=secret123 --secret-path=/my/path --no-map-update
+envilder --push --key=API_KEY --secret-path=/my/path --no-map-update
+```
+
+With a test value on the command line:
+
+```bash
+envilder --push --key=API_KEY --value=fake-value --secret-path=/my/path
 ```

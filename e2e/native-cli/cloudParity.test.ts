@@ -8,6 +8,7 @@ import {
   type CloudParityCase,
 } from './support/cloudParityCases.js';
 import { startFakeAws } from './support/fakeAws.js';
+import { fakeAwsEnvironment } from './support/fakeAwsEnvironment.js';
 
 const NATIVE_BINARY = process.env.ENVILDER_NATIVE_BIN;
 const NODE_CLI = resolve('lib/envilder/apps/cli/entry/Index.js');
@@ -32,17 +33,8 @@ async function observe(
   const [program, ...args] = [...command, ...parityCase.args];
   const child = spawn(program, args, {
     cwd: workspace,
-    // Only fake credentials and a local endpoint reach the child.
     env: {
-      PATH: process.env.PATH,
-      SystemRoot: process.env.SystemRoot,
-      HOME: workspace,
-      USERPROFILE: workspace,
-      AWS_EC2_METADATA_DISABLED: 'true',
-      AWS_ACCESS_KEY_ID: 'fake-access-key-id',
-      AWS_SECRET_ACCESS_KEY: 'fake-secret-access-key',
-      AWS_REGION: 'eu-west-1',
-      AWS_ENDPOINT_URL: fake.url,
+      ...fakeAwsEnvironment(workspace, fake.url),
       ...parityCase.env,
     },
     stdio: ['ignore', 'pipe', 'pipe'],

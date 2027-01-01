@@ -1221,7 +1221,7 @@ const pullErrors = [
 const pushSynopsis = `envilder --push [--envfile=<file>] [--map=<file>] \\
   [--provider=aws|azure] [--vault-url=<url>] [--profile=<name>]
 
-envilder [--push] --key=<NAME> --value=<value> --secret-path=<path> \\
+envilder [--push] --key=<NAME> [--value=<value>] --secret-path=<path> \\
   [--map=<file>] [--no-map-update] \\
   [--provider=aws|azure] [--vault-url=<url>] [--profile=<name>]`;
 
@@ -1247,10 +1247,10 @@ Pushed API_TOKEN=**************2e4 to secret store at path ******************ken
 Successfully pushed environment variables from '.env' to secret store.`;
 
 const pushSingleAwsCmd =
-  'envilder --push --key=API_KEY --value=dev-api-key-4821 --secret-path=/my-app/dev/api-key';
+  'envilder --push --key=API_KEY --secret-path=/my-app/dev/api-key';
 
 const pushSingleAzureCmd = `envilder --push --provider=azure --vault-url=https://my-vault.vault.azure.net \\
-  --key=API_KEY --value=dev-api-key-4821 --secret-path=/my-app/dev/api-key`;
+  --key=API_KEY --secret-path=/my-app/dev/api-key`;
 
 const pushSingleOutputBody = `📤 PUSHING SECRET
 ${'━'.repeat(60)}
@@ -1261,12 +1261,14 @@ ${'━'.repeat(60)}
 ✓ Created envilder.json`;
 
 const pushSingleAwsOutput = `Using configuration: provider=aws
+Value for API_KEY (hidden):
 
 ☁ AWS identity · account=123456789012 · region=eu-west-1 · profile=default
 
 ${pushSingleOutputBody}`;
 
 const pushSingleAzureOutput = `Using configuration: provider=azure, vault=https://my-vault.vault.azure.net
+Value for API_KEY (hidden):
 
 ${pushSingleOutputBody}`;
 
@@ -1657,7 +1659,7 @@ aws ssm get-parameter --name /my-app/dev/stripe-key --profile dev --region us-ea
 const tsNfRegionRun = `AWS_REGION=us-east-1 envilder --map=envilder.json --profile=dev`;
 
 const tsNfPush = `AWS_REGION=eu-west-1 envilder --push --map=envilder.json --profile=dev \\
-  --key=STRIPE_KEY --value="$STRIPE_KEY" --secret-path=/my-app/dev/stripe-key`;
+  --key=STRIPE_KEY --secret-path=/my-app/dev/stripe-key`;
 
 const tsNfMap = `{
   "$schema": "https://envilder.com/schema/map-file.v1.json",
@@ -3496,6 +3498,7 @@ MULTILINE="first\\nsecond"`} />
             <tr><td><code>--no-map-update</code></td><td>-</td><td>{pu.optNoMapUpdate}</td></tr>
           </tbody>
         </table>
+        <p>{pu.askValue}</p>
         <p>{pu.singleExample}</p>
         <TabbedCodeBlock tabs={[
           { label: pu.tabAws, lang: 'bash', code: pushSingleAwsCmd },

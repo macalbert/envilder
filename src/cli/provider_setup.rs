@@ -19,6 +19,7 @@ const OVERRIDES: [(&str, &str); 3] = [
 pub enum Stop {
     Error(CliError),
     Reported,
+    Interrupted,
 }
 
 impl From<CliError> for Stop {

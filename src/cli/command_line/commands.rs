@@ -165,7 +165,7 @@ static ROOT: CommandSpec = CommandSpec {
             "--value <value>",
             "--value",
             Takes::Value,
-            "Secret value; with --key and --secret-path, performs a single-secret push (no --push required)",
+            "Secret value; with --key and --secret-path, performs a single-secret push (no --push required). When it is left out, an interactive terminal asks for it without showing it",
         ),
         listed(
             "--secret-path <path>",

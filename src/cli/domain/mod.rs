@@ -1,4 +1,5 @@
 pub mod cli_error;
+pub mod hidden_line;
 pub mod javascript_object;
 pub mod map_file_path;
 pub mod masked;

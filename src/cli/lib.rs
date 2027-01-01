@@ -6,6 +6,7 @@ mod exec;
 mod identity_banner;
 pub mod infrastructure;
 mod output;
+mod prompt;
 mod provider_setup;
 mod pull;
 mod push;

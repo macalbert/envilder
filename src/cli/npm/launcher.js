@@ -55,8 +55,9 @@ function locate(packageName) {
 }
 
 function run(binary, args) {
+  // Before `spawn`, which can return after the binary is already running.
+  const stopForwarding = forwardSignals((signal) => child.kill(signal));
   const child = spawn(binary, args, { stdio: 'inherit' });
-  const stopForwarding = forwardSignals(child);
   child.once('error', (error) => {
     stopForwarding();
     fail(`Envilder cannot start its binary (${error.code}).`, [
@@ -70,11 +71,11 @@ function run(binary, args) {
   });
 }
 
-function forwardSignals(child) {
+function forwardSignals(relay) {
   const listeners =
     process.platform === 'win32'
       ? outliveConsoleSignals()
-      : relaySignals(child);
+      : relaySignals(relay);
   for (const [signal, listener] of Object.entries(listeners)) {
     process.on(signal, listener);
   }
@@ -92,8 +93,7 @@ function outliveConsoleSignals() {
 }
 
 /** The same rules as `exec` follows for its own child. */
-function relaySignals(child) {
-  const relay = (signal) => child.kill(signal);
+function relaySignals(relay) {
   // A terminal already sends Ctrl-C to the whole process group.
   const interrupt = isatty(0) ? () => {} : relay;
   return { SIGTERM: relay, SIGHUP: relay, SIGINT: interrupt };

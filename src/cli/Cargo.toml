@@ -65,9 +65,10 @@ url = "2.5.9"
 webpki-root-certs = "1.0.12"
 
 [target.'cfg(unix)'.dependencies]
-rustix = { version = "1.1.7", features = ["process"] }
+rustix = { version = "1.1.7", features = ["process", "stdio", "termios"] }
 
 [target.'cfg(windows)'.dependencies]
+crossterm_winapi = "0.9.1"
 enable-ansi-support = "0.3.1"
 win32job = "2.1.0"
 
@@ -97,6 +98,10 @@ path = "../../tests/cli/style_test.rs"
 [[test]]
 name = "help"
 path = "../../tests/cli/command_line/help_test.rs"
+
+[[test]]
+name = "hidden_line"
+path = "../../tests/cli/domain/hidden_line_test.rs"
 
 [[test]]
 name = "map_file_path"

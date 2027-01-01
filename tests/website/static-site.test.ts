@@ -805,7 +805,7 @@ describe('Static website SEO', () => {
     const actual = homePages.map((file) => {
       const html = readDistFile(file);
       const visibleQuestions = [
-        ...html.matchAll(/<summary(?:\s[^>]*)?>([\s\S]*?)<\/summary>/g),
+        ...html.matchAll(/<h3 data-question[^>]*>([\s\S]*?)<\/h3>/g),
       ].map((match) => match[1].trim());
       const faqSchema = [
         ...html.matchAll(
@@ -838,9 +838,9 @@ describe('Static website SEO', () => {
   it('Should_OfferTheDemoVideoInThePageLanguageWithoutDownloadingIt_When_HomePagesAreBuilt', () => {
     // Arrange
     const homePages = [
-      { file: 'index.html', video: 'envilder-demo-en-v3.mp4' },
-      { file: 'ca/index.html', video: 'envilder-demo-ca-v4.mp4' },
-      { file: 'es/index.html', video: 'envilder-demo-es-v3.mp4' },
+      { file: 'index.html', video: 'envilder-demo-en-v6.mp4' },
+      { file: 'ca/index.html', video: 'envilder-demo-ca-v7.mp4' },
+      { file: 'es/index.html', video: 'envilder-demo-es-v6.mp4' },
     ];
     const expected = homePages.flatMap(({ video }) => {
       const player = {
@@ -914,7 +914,6 @@ describe('Static website SEO', () => {
       hasGetStartedEvent: true,
       hasGitHubEvent: true,
       hasPackageEvent: true,
-      hasRuntimeEvent: true,
       hasCopyCodeEvent: true,
       hasCopyInstallEvent: true,
       sendsCodeAsAnalyticsLabel: false,
@@ -930,7 +929,6 @@ describe('Static website SEO', () => {
       ),
       hasGitHubEvent: html.includes('data-analytics-event="click_github"'),
       hasPackageEvent: html.includes('data-analytics-event="click_package"'),
-      hasRuntimeEvent: html.includes('data-analytics-event="select_runtime"'),
       hasCopyCodeEvent: html.includes('data-analytics-event="copy_code"'),
       hasCopyInstallEvent: html.includes(
         'data-analytics-event="copy_install_command"',

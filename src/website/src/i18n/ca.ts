@@ -4,7 +4,7 @@ export const ca: Translations = {
   homeMeta: {
     title: 'Executa apps amb secrets d’AWS SSM i Azure Key Vault | Envilder',
     description:
-      "Mapeja variables d'entorn a AWS SSM o Azure Key Vault un cop i executa qualsevol ordre amb els secrets al seu entorn. Sense .env al disc. CLI, Action i SDKs open source.",
+      "Algú afegeix una clau, els altres us actualitzeu i l'app segueix arrencant. Envilder la llegeix d'AWS SSM o Azure Key Vault. CLI, Action i SDKs gratis i de codi obert.",
     ogImageAlt:
       'Envilder - executa apps amb secrets d’AWS SSM i Azure Key Vault, sense fitxer .env',
     organizationDescription:
@@ -18,11 +18,10 @@ export const ca: Translations = {
     home: 'Torna a l’inici',
   },
   nav: {
-    features: 'Funcionalitats',
     howItWorks: 'Com funciona',
-    providers: 'Proveïdors',
     githubAction: 'GitHub Action',
     sdks: 'SDKs',
+    developers: 'Per a programadors',
     changelog: 'Canvis',
     docs: 'Docs',
     docsGettingStarted: 'Primers passos',
@@ -43,59 +42,63 @@ export const ca: Translations = {
     ariaTheme: 'Tema',
   },
   hero: {
-    title1: 'Executa la teva app',
-    title2: 'amb secrets del núvol.',
-    titleAccent: 'Sense fitxer .env.',
-    description:
-      "Mapeja cada variable d'entorn a una ruta d'AWS SSM o Azure Key Vault a envilder.json. Una sola ordre les resol i arrenca la teva app amb els valors al seu entorn.",
-    positioning:
-      'Open source, sense cap servidor ni SaaS pel mig: els secrets es queden al teu compte del núvol. Necessites un fitxer per a una eina o la CI? pull escriu el .env. Prefereixes codi? SDKs per a Node.js, Python i .NET.',
-    descAws: 'AWS SSM',
-    descAzure: 'Azure Key Vault',
-    descOr: '·',
-    descSuffix: ' · GitHub Action · SDKs de runtime',
-    getStarted: '▶ Comença',
-    tabGroupCli: 'CLI',
-    tabGroupSdk: 'SDK',
-    tabPull: 'pull',
-    tabPullDesc: 'escriu .env',
-    tabExec: 'exec',
-    tabExecDesc: 'executa la teva app, sense .env',
-    tabPush: 'push',
-    tabPushDesc: 'desa un secret i escriu envilder.json',
-    tabNode: 'Node.js',
-    tabNodeDesc: 'en runtime',
-    tabPython: 'Python',
-    tabPythonDesc: 'en runtime',
-    tabDotnet: '.NET',
-    tabDotnetDesc: 'en runtime',
-    terminalComment1: '# 1. Mapeja variables a rutes SSM',
-    terminalComment2: '# 2. Resol els secrets cap a .env',
-    execComment1: '# Executa la teva app amb els secrets al seu entorn',
-    execComment2: '# Res escrit al disc',
-    setupComment1:
-      '# Puja un secret a SSM. Envilder escriu el fitxer de mapeig',
-    setupComment2: '# El mapeig ja està llest. El valor mai toca el fitxer',
-    setupAzureComment1:
-      '# Puja un secret a Azure Key Vault. Envilder escriu el fitxer de mapeig',
-    sdkCommentLoad: '# Carrega el mateix contracte en runtime',
-    terminalSceneLabel: 'Escena de demostració del terminal',
-    terminalPause: 'Pausa la demostració',
-    terminalPlay: 'Reprèn la demostració',
-    execMapComment: '# Mapeja cada variable a una ruta de secret',
+    eyebrow: 'Per a equips que fan apps amb AWS o Azure',
+    title: 'Prou contrasenyes ',
+    titleAccent: 'pel xat.',
+    need: 'Una app necessita contrasenyes per funcionar: la dels pagaments, la dels correus…',
+    promise: "Envilder les fa arribar a l'app de cada persona de l'equip",
+    promiseEnd: ', sense que ningú les hagi de demanar ni copiar.',
+    getStarted: 'Prova-ho gratis',
+    free: 'Gratis i de codi obert',
+    downloads: "Més de {count} descàrregues l'últim mes",
   },
-  trust: {
-    label: 'COMPATIBLE AMB',
-  },
-  proof: {
-    ariaLabel: 'Adopció',
-    stars: 'estrelles a GitHub',
-    npmMonthly: "descàrregues d'npm l'últim mes",
-    pypiMonthly: "descàrregues de PyPI l'últim mes",
-    nugetMonthly: "descàrregues de NuGet l'últim mes",
-    openssfBadge: 'Insígnia d’OpenSSF Best Practices',
-    openssfLevel: 'passing',
-    openssfLabel: 'OpenSSF Best Practices',
+  chat: {
+    legend: 'Compara la mateixa conversa',
+    channel: '# equip',
+    without: 'Sense Envilder',
+    with: 'Amb Envilder',
+    withoutMessages: [
+      {
+        who: 'Marta',
+        time: '9:02',
+        text: 'Ja podem cobrar amb targeta! 🎉',
+      },
+      {
+        who: 'Tu',
+        time: '9:14',
+        text: "He actualitzat i l'app no m'arrenca 😩",
+      },
+      {
+        who: 'Marta',
+        time: '9:40',
+        text: 'Ai, falta la contrasenya dels pagaments:',
+        secret: 'pk_9f3…',
+      },
+      {
+        who: 'Pau',
+        time: '10:05',
+        text: "A mi tampoc m'arrenca. Me la passes?",
+      },
+    ],
+    withoutResult: 'Tothom aturat i la contrasenya, al xat',
+    withMessages: [
+      {
+        who: 'Marta',
+        time: '9:02',
+        text: 'Ja podem cobrar amb targeta! 🎉 La contrasenya és al nostre AWS.',
+      },
+      {
+        who: 'Tu',
+        time: '9:14',
+        text: 'He actualitzat i ja em funciona 👍',
+      },
+      {
+        who: 'Pau',
+        time: '9:15',
+        text: 'A mi també. Seguim!',
+      },
+    ],
+    withResult: 'Ningú aturat i cap contrasenya al xat',
   },
   sponsors: {
     title: 'Sponsors',
@@ -106,144 +109,101 @@ export const ca: Translations = {
   },
   demo: {
     title: 'Mira-ho ',
-    titleAccent: 'en acció',
-    subtitle:
-      "D'una clau d'API que falta a l'app en marxa, sense escriure cap fitxer .env.",
-    videoUrl: 'https://files.envilder.com/envilder-demo-ca-v4.mp4',
+    titleAccent: 'en marxa',
+    subtitle: "D'una app que no arrenca a una app que funciona, en 2 minuts.",
+    videoUrl: 'https://files.envilder.com/envilder-demo-ca-v7.mp4',
     videoLabel:
       "Vídeo de demostració d'Envilder, narrat i subtitulat en català",
     play: 'Mira la demo (2 min)',
     close: 'Tanca',
   },
   howItWorks: {
-    title: 'Com ',
-    titleAccent: 'funciona',
-    subtitle: 'Mapeja un cop. Executa-ho a tot arreu.',
-    stepLabel: 'PAS',
+    title: 'Es desa un cop. ',
+    titleAccent: "La té tot l'equip.",
+    subtitle:
+      "Envilder no guarda res: llegeix les contrasenyes del compte d'AWS o Azure que ja teniu.",
     steps: [
       {
-        title: 'Mapeja cada variable un cop',
+        title: 'Algú la desa',
         description:
-          "envilder.json llista els noms de les variables d'entorn i les rutes dels secrets, mai els valors. Quan puges un secret, Envilder hi afegeix l'entrada per tu, o el pots escriure a mà. Fes-ne commit i revisa'n els canvis en pull requests com qualsevol altre codi.",
+          "Qui afegeix la contrasenya la guarda al compte d'AWS o Azure de l'equip.",
       },
       {
-        title: 'Executa la teva app amb exec',
+        title: 'Es comparteix el nom',
         description:
-          "envilder exec resol tots els secrets mapejats i arrenca la teva ordre amb ells al seu entorn. Cap fitxer .env al disc, res a netejar, i l'ordre no arrenca mai si falta un secret.",
+          "Al projecte només s'hi apunta com es diu i on és. Mai la contrasenya.",
       },
       {
-        title: 'O carrega-ho des del codi',
+        title: "Cadascú engega l'app",
         description:
-          'Els SDKs de runtime per a Node.js, Python i .NET resolen el mateix mapeig dins del procés en arrencar.',
-      },
-      {
-        title: 'Necessites un fitxer? Fes servir pull',
-        description:
-          "Algunes eines esperen un fitxer .env, i pull n'escriu un a partir del mateix mapeig. Tracta'l com un secret. A GitHub Actions normalment no cal cap fitxer: l'Action exporta els secrets als passos posteriors del job.",
+          "Envilder la va a buscar i la dona a l'app. Només la rep qui té permís.",
       },
     ],
-    sdkTabPython: 'Python',
-    sdkTabDotnet: '.NET',
-    sdkTabNodejs: 'Node.js',
-  },
-  features: {
-    title: 'Per què ',
-    titleAccent: 'Envilder?',
-    subtitle:
-      "Envilder és una capa de resolució sobre el gestor de secrets que ja fas servir. No emmagatzema mai secrets: el fitxer de mapeig és l'única cosa que afegeix al teu repositori.",
-    highlights: [
-      {
-        icon: 'plug',
-        title: 'Secrets fora del disc',
-        description:
-          "exec i els SDKs posen els valors directament a l'entorn del procés. Cap .env en text pla a la carpeta del projecte, a les còpies de seguretat ni a una imatge de contenidor.",
-      },
-      {
-        icon: 'brick',
-        title: 'Sense servidor ni SaaS',
-        description:
-          'Res a allotjar ni a pagar. Envilder llegeix AWS SSM Parameter Store o Azure Key Vault directament amb les teves pròpies credencials del núvol.',
-      },
-      {
-        icon: 'clipboard',
-        title: 'Un sol fitxer revisat',
-        description:
-          'envilder.json és la llista única del que necessita cada app, igual per al desenvolupament local, la CI i producció. Els canvis passen per pull requests.',
-      },
-      {
-        icon: 'lock',
-        title: 'IAM i RBAC natius',
-        description:
-          "L'accés el governen AWS IAM o Azure RBAC, i CloudTrail o Azure Monitor el poden registrar si està configurat. Cap capa d'autenticació extra.",
-      },
-    ],
-  },
-  providers: {
-    title: 'El teu núvol. ',
-    titleAccent: 'La teva elecció.',
-    subtitle:
-      'Envilder funciona avui amb AWS SSM Parameter Store i Azure Key Vault. Tria el proveïdor a envilder.json o amb flags de la CLI.',
-    awsTitle: 'AWS SSM Parameter Store',
-    awsDefault: 'Proveïdor per defecte',
-    awsFeatures: [
-      'Suport de GetParameter amb WithDecryption',
-      'Suport de perfil AWS per a multi-compte',
-      "Control d'accés basat en polítiques IAM",
-      "Registre d'accés de CloudTrail quan està configurat",
-    ],
-    azureTitle: 'Azure Key Vault',
-    azureBadge: 'Nou a v0.8',
-    azureFeatures: [
-      'Auto-normalitza noms de secrets (barres → guions)',
-      'Autenticació DefaultAzureCredential',
-      "Control d'accés Azure RBAC",
-      "Registre d'accés d'Azure Monitor quan està configurat",
-    ],
-    configPriorityTitle: 'Prioritat de configuració',
-    priorityHigh: 'Flags CLI / Inputs GHA',
-    priorityMid: '$config al fitxer de mapeig',
-    priorityLow: 'Per defecte (AWS)',
-    roadmapNote:
-      'Necessites Google Cloud Secret Manager o AWS Secrets Manager? Tots dos són al roadmap, encara no disponibles.',
-    roadmapLink: 'Veure el roadmap',
   },
   faq: {
-    title: 'Preguntes ',
-    titleAccent: 'freqüents',
+    title: 'El que segurament ',
+    titleAccent: 'et preguntes',
     items: [
       {
-        q: 'Què és Envilder?',
-        a: "Envilder és una CLI, una GitHub Action i un conjunt de SDKs de runtime open source que resolen els secrets de l'aplicació des d'AWS SSM Parameter Store o Azure Key Vault amb un sol fitxer de mapeig JSON versionat. Pot executar la teva ordre amb aquests secrets al seu entorn, escriure un fitxer .env quan una eina el necessita, o carregar-los dins del procés.",
+        q: 'Veieu les nostres contrasenyes?',
+        a: 'No. Van directes del vostre compte a la vostra app. No hi ha cap servidor nostre pel mig.',
       },
       {
-        q: 'Envilder emmagatzema els meus secrets?',
-        a: "No. Els valors es queden a AWS SSM Parameter Store o Azure Key Vault. envilder.json només conté noms de variables i rutes de secrets, així que se'n pot fer commit sense risc. No hi ha cap servidor ni servei allotjat d'Envilder.",
+        q: 'Quant costa?',
+        a: 'Envilder és gratis. Només pagueu el que ja us cobri AWS o Azure.',
       },
       {
-        q: 'Envilder té un mode exec?',
-        a: "Sí. Des de la CLI v0.15.0, envilder exec -- <ordre> resol els secrets del teu map file i arrenca l'ordre amb ells com a variables d'entorn, sense escriure cap fitxer .env. Funciona amb AWS SSM Parameter Store i Azure Key Vault.",
+        q: 'Treballo amb una IA. Em serveix?',
+        a: "Sí. Pot engegar l'app sense que li enganxis cap contrasenya a la conversa.",
       },
       {
-        q: 'En què es diferencia envilder exec d’un fitxer .env?',
-        a: "exec resol els secrets i els passa a la teva ordre com a variables d'entorn, de manera que no s'escriu res al disc. Falla de manera tancada: si un secret falta, és buit o no es pot llegir, l'ordre no arrenca. L'ordre i els processos que llança poden llegir els valors; exec no és un sandbox.",
+        q: 'I si faig servir Java o un altre llenguatge?',
+        a: "També funciona. Escriu npx envilder exec davant de l'ordre amb què engegues l'app i rebrà les contrasenyes en arrencar. Només cal tenir Node.js instal·lat. I si vols que Envilder s'integri directament amb el teu llenguatge, demana-ho o ajuda'ns a fer-ho créixer: és de codi obert.",
+        links: [
+          {
+            label: 'Mira com es fa',
+            href: '/docs/cli/exec/',
+          },
+          {
+            label: 'Demana-ho',
+            href: 'https://github.com/macalbert/envilder/issues',
+          },
+        ],
       },
       {
-        q: 'Ho puc fer servir a CI/CD?',
-        a: 'Sí. La GitHub Action exporta els secrets mapejats als passos posteriors del job, executa una ordre amb ells o escriu un fitxer .env quan una eina el necessita. La CLI (exec o pull) funciona a qualsevol runner de CI amb credencials del núvol.',
+        q: 'I si no fem servir AWS ni Azure?',
+        a: 'Podeu connectar Envilder al lloc on ja les deseu, amb una mica de codi. I si voleu que hi vingui de sèrie, demaneu-ho o feu-ho amb nosaltres: Envilder és de codi obert.',
+        links: [
+          {
+            label: 'Demana-ho',
+            href: 'https://github.com/macalbert/envilder/issues',
+          },
+          {
+            label: 'Connecta-hi el teu',
+            href: '/docs/providers/custom/',
+          },
+        ],
       },
       {
-        q: 'Quins magatzems de secrets suporta?',
-        a: 'AWS SSM Parameter Store i Azure Key Vault. Google Cloud Secret Manager i AWS Secrets Manager són al roadmap però encara no estan disponibles.',
-      },
-      {
-        q: 'Com es compara amb dotenvx, Chamber o Doppler?',
-        a: "dotenvx xifra fitxers .env perquè se'n pugui fer commit. Doppler és una plataforma de secrets allotjada. Chamber és una CLI per als magatzems de secrets d'AWS. Envilder manté els valors a l'AWS SSM o Azure Key Vault que ja fas servir, afegeix un sol fitxer de mapeig revisat i cobreix la CLI, la CI i els SDKs de runtime amb aquest mateix mapeig.",
-      },
-      {
-        q: 'És gratuït?',
-        a: 'Sí. Envilder té llicència MIT. Només pagues els costos habituals del teu proveïdor per a SSM Parameter Store o Key Vault.',
+        q: "En què es diferencia d'altres eines?",
+        a: 'No heu de canviar de lloc: les contrasenyes es queden al compte que ja teniu. Algunes altres eines les desen al seu servei o en fitxers xifrats dins del projecte.',
+        links: [
+          {
+            label: 'Compara-les',
+            href: '/docs/alternatives/',
+          },
+        ],
       },
     ],
+  },
+  developers: {
+    title: 'Programes? ',
+    titleAccent: 'Són dues ordres.',
+    text: "Llegeix d'AWS SSM Parameter Store i d'Azure Key Vault, amb els permisos que ja teniu. També funciona a GitHub Actions i des del codi.",
+    install: "Copia l'ordre per instal·lar Envilder",
+    commentPush: '# Desa la clau un cop',
+    commentExec: "# Engega l'app amb les claus",
+    docs: 'Mira la documentació',
   },
   gha: {
     title: 'GitHub Action',
@@ -409,32 +369,11 @@ export const ca: Translations = {
     ],
   },
   getStarted: {
-    title: 'Comença ',
-    titleAccent: 'ara',
-    subtitle: "En funcionament en menys d'un minut.",
-    prerequisites: 'Prerequisits',
-    prereqNode: 'Node.js v22.12+',
-    prereqProviderChoice: 'Tria un proveïdor al núvol:',
-    prereqAws: 'AWS SSM',
-    prereqAzure: 'Azure Key Vault',
-    prereqAwsNote:
-      'credencials AWS amb ssm:GetParameter; afegeix ssm:PutParameter per pujar secrets',
-    prereqAzureNote:
-      'credencials Azure amb accés Get a secrets; afegeix accés Set per pujar secrets',
-    install: 'Instal·lar',
-    quickStart: 'Inici ràpid',
-    step1:
-      'Puja un secret amb npx envilder --push --key --value --secret-path: Envilder escriu envilder.json per tu',
-    step2:
-      "Executa npx envilder exec -- seguit de l'ordre habitual d'arrencada",
-    step3: 'La teva app arrenca amb els seus secrets ✔',
-    terminalTitle: 'Inici ràpid',
-    commentCreate: '# Puja un secret. Envilder escriu envilder.json',
-    commentPull: '# O escriu un fitxer .env',
-    doneMessage: 'Fitxer .env generat.',
-    sdkComment3: '# Els secrets ja són a os.environ',
-    sdkExampleLink: 'Veure exemples executables a GitHub',
-    commentExec: '# Executa la teva app amb els secrets',
+    title: 'Que la pròxima contrasenya ',
+    titleAccent: 'no aturi ningú.',
+    subtitle: 'Si ja teniu AWS o Azure, ho podeu provar ara.',
+    guide: 'Comença amb la guia',
+    github: 'Mira el codi a GitHub',
   },
   footer: {
     tagline:
@@ -802,7 +741,7 @@ export const ca: Translations = {
       pushResultDesc:
         'envilder.json ja mapeja les tres variables. Només conté noms i rutes, mai valors:',
       pushWarn:
-        "El push sempre escriu el valor (PutParameter amb sobreescriptura), així que un paràmetre existent en rep una versió nova. --value es queda a l'historial del shell: fes-lo servir per a valors de prova i fes push dels secrets reals des d'un .env amb envilder --push.",
+        "El push sempre escriu el valor (PutParameter amb sobreescriptura), així que un paràmetre existent en rep una versió nova. --value es queda a l'historial del shell: fes-lo servir per a valors de prova. Per a secrets reals, no el posis i Envilder et demana el valor sense mostrar-lo (CLI 0.23 o posterior), o fes-ne push des d'un .env amb envilder --push.",
       pushNote:
         'Si els paràmetres ja existeixen, no els tornis a pujar: escriu envilder.json a mà amb la mateixa forma, un nom de variable per cada nom de paràmetre. Si una variable ja apunta a una altra ruta, el push surt amb 1 i no puja res; --no-map-update ometeix el fitxer de mapa.',
       pushLink:
@@ -921,7 +860,7 @@ export const ca: Translations = {
       pushResultDesc:
         'envilder.json ja mapeja les tres variables. Només conté noms i referències de secret, mai valors:',
       pushWarn:
-        "El push sempre escriu el valor: un secret existent en rep una versió nova. --value es queda a l'historial del shell, així que fes-lo servir per a valors de prova. Per fer push de secrets reals, posa'ls en un fitxer .env i executa envilder --push.",
+        "El push sempre escriu el valor: un secret existent en rep una versió nova. --value es queda a l'historial del shell, així que fes-lo servir per a valors de prova. Per a secrets reals, no el posis i Envilder et demana el valor sense mostrar-lo (CLI 0.23 o posterior), o posa'ls en un fitxer .env i executa envilder --push.",
       pushNote:
         'Si els secrets ja existeixen al vault, no els tornis a pujar: escriu envilder.json a mà amb la mateixa forma, un nom de variable per cada secret. Si una variable ja apunta a una altra referència, el push surt amb 1 i no puja res.',
       pushLink:
@@ -1637,7 +1576,7 @@ export const ca: Translations = {
       ],
       synopsisTitle: 'Sinopsi',
       synopsisDesc:
-        "Push té dues formes. --push puja valors d'un fitxer .env. --key, --value i --secret-path junts pugen un sol secret; amb ells, --push és opcional (amb les tres opcions n'hi ha prou), i la documentació l'escriu per claredat. No hi ha cap subcomanda push. --ssm-path és un àlies obsolet de --secret-path i mostra un avís.",
+        "Push té dues formes. --push puja valors d'un fitxer .env. --key i --secret-path junts pugen un sol secret, amb el valor que escrius quan Envilder te'l demana o que passes amb --value; amb ells, --push és opcional, i la documentació l'escriu per claredat. No hi ha cap subcomanda push. --ssm-path és un àlies obsolet de --secret-path i mostra un avís.",
       thOption: 'Opció',
       thDefault: 'Per defecte',
       thDescription: 'Descripció',
@@ -1659,10 +1598,13 @@ export const ca: Translations = {
       ],
       singleTitle: 'Pujar un sol secret',
       singleDesc:
-        'Passa el nom de la variable, el valor i la ruta del secret. Envilder escriu el secret i registra "NOM": "<ruta>" al fitxer de mapatge, perquè el següent envilder o envilder exec el resolgui. El valor no s\'escriu mai al fitxer de mapatge.',
+        'Passa el nom de la variable i la ruta del secret, i escriu el valor quan Envilder te\'l demani. Envilder escriu el secret i registra "NOM": "<ruta>" al fitxer de mapatge, perquè el següent envilder o envilder exec el resolgui. El valor no s\'escriu mai al fitxer de mapatge.',
       optKey:
         'Nom de la variable, que es registra com a clau al fitxer de mapatge.',
-      optValue: 'Valor que es desa. No pot ser buit.',
+      optValue:
+        "Valor que es desa. No pot ser buit. Si no el poses, Envilder te'l demana.",
+      askValue:
+        "Sense --value, Envilder demana el valor al terminal i no mostra el que escrius, així que no arriba mai a l'historial del shell (CLI 0.23 o posterior). Una resposta buida o Ctrl+C no puja res. No pregunta si no hi ha un terminal interactiu o si la variable CI està definida: l'ordre falla en lloc d'esperar. Un valor enganxat amb diverses línies, com una clau PEM, es rebutja: afegeix el mapatge a envilder.json, posa el valor en un fitxer .env i executa envilder --push.",
       optSecretPath:
         "Nom del paràmetre a AWS SSM, o la referència del secret per a Key Vault. Es registra tal com s'escriu.",
       optMapSingle:
@@ -1686,7 +1628,7 @@ export const ca: Translations = {
       ],
       historyTitle: "--value acaba a l'historial del shell.",
       historyDesc:
-        "És un argument de la línia de comandes: el shell el desa, i és visible a la llista de processos mentre la comanda s'executa. Fes-lo servir per a valors de prova. Per a secrets reals, puja des d'un fitxer .env amb --push i esborra el fitxer després.",
+        "És un argument de la línia de comandes: el shell el desa, i és visible a la llista de processos mentre la comanda s'executa. Fes-lo servir per a valors de prova. Per a secrets reals, no el posis i escriu el valor quan Envilder te'l demani, o puja des d'un fitxer .env amb --push i esborra el fitxer després.",
       storeTitle: 'Com es desen els valors',
       storeAws:
         "Cada valor s'escriu amb PutParameter com a SecureString, amb la sobreescriptura activada: es crea un paràmetre nou o l'existent rep una versió nova. Envilder no passa cap clau KMS, així que SSM fa servir la clau per defecte del compte.",
@@ -1696,7 +1638,7 @@ export const ca: Translations = {
       thMessage: 'Missatge',
       thFix: 'Solució',
       errPartialFix:
-        'Passa les tres opcions amb un valor no buit, o fes servir --push per pujar un fitxer .env.',
+        'Passa --key i --secret-path amb un valor no buit, i --value quan no hi ha un terminal interactiu on preguntar. Per pujar un fitxer .env, fes servir només --push.',
       errConflictFix:
         'Fes servir la ruta que el fitxer de mapatge ja registra, edita el fitxer a mà, o afegeix --no-map-update.',
       errTargetFix:
@@ -2234,7 +2176,7 @@ export const ca: Translations = {
           "Referència del mode push: puja un .env o un sol secret amb --key, com s'actualitza envilder.json, SecureString, noms a Key Vault i errors habituals.",
         heading: 'Referència del mode push',
         intro:
-          "Com deses secrets a AWS SSM Parameter Store o Azure Key Vault amb Envilder? envilder --push puja el valor del .env de cada variable que declara el fitxer de mapatge, i --key, --value i --secret-path pugen un sol secret sense fitxer .env. El push d'un sol secret també registra el mapatge a envilder.json, perquè envilder i envilder exec el puguin llegir de seguida.",
+          "Com deses secrets a AWS SSM Parameter Store o Azure Key Vault amb Envilder? envilder --push puja el valor del .env de cada variable que declara el fitxer de mapatge, i --key i --secret-path pugen un sol secret sense fitxer .env: Envilder demana el valor sense mostrar-lo. El push d'un sol secret també registra el mapatge a envilder.json, perquè envilder i envilder exec el puguin llegir de seguida.",
         breadcrumb: 'CLI push',
         navLabel: 'CLI push',
         cardTitle: 'Comanda CLI push',
@@ -2470,9 +2412,9 @@ export const ca: Translations = {
         fixRegionDesc:
           "Si el paràmetre apareix en una altra regió, defineix la regió per a l'execució (o al perfil) i torna a executar Envilder:",
         fixCreateDesc:
-          "Si el paràmetre no existeix, crea'l amb Envilder. Escriu el paràmetre i registra l'entrada al fitxer de mapa, perquè la propera execució el resolgui:",
+          "Si el paràmetre no existeix, crea'l amb Envilder. Demana el valor, escriu el paràmetre i registra l'entrada al fitxer de mapa, perquè la propera execució el resolgui:",
         fixCreateNote:
-          "Un valor passat amb --value és un argument de la línia d'ordres: queda a l'historial de la shell i és visible a la llista de processos mentre s'executa l'ordre. Expandir una variable, com a dalt, evita el literal a l'historial però no a la llista de processos. Fes servir --value per a valors de prova; per a secrets reals, puja'ls des d'un fitxer .env amb envilder --push i esborra el fitxer després, o crea el paràmetre des de la consola d'AWS.",
+          "Envilder demana el valor al terminal sense mostrar-lo (CLI 0.23 o posterior). En canvi, un valor passat amb --value és un argument de la línia d'ordres: queda a l'historial de la shell i és visible a la llista de processos mentre s'executa l'ordre. Fes servir --value per a valors de prova. Per a secrets reals, escriu el valor quan Envilder te'l demani, puja'ls des d'un fitxer .env amb envilder --push i esborra el fitxer després, o crea el paràmetre des de la consola d'AWS.",
         fixMapDesc:
           "Si el camí del fitxer de mapa és incorrecte, corregeix l'entrada. La clau és el nom de la variable i el valor és el camí complet de SSM:",
         verifyDesc:

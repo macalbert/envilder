@@ -90,6 +90,25 @@ describe('CrossSpawnProcessRunner spawn errors', () => {
     );
   });
 
+  it('Should_RemoveSignalListeners_When_SpawnThrows', async () => {
+    // Arrange
+    spawnState.errorCode = 'E2BIG';
+    const listenerCounts = () =>
+      (['SIGTERM', 'SIGHUP', 'SIGINT'] as const).map((signal) =>
+        process.listenerCount(signal),
+      );
+    const expected = listenerCounts();
+    const sut = new CrossSpawnProcessRunner();
+
+    // Act
+    await sut
+      .run({ command: 'node', args: ['app.js'], env: {} })
+      .catch((error: unknown) => error);
+
+    // Assert
+    expect(listenerCounts()).toEqual(expected);
+  });
+
   it.each([
     ['SymlinkLoop', 'ELOOP'],
     ['ExecFormatError', 'ENOEXEC'],

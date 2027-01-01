@@ -1,6 +1,14 @@
 use std::io::{self, IsTerminal};
 
+use crate::domain::hidden_line::{HiddenLine, HiddenLineOutcome};
 use crate::domain::ports::console::Console;
+
+#[cfg(unix)]
+#[path = "unix_keyboard.rs"]
+mod keyboard;
+#[cfg(windows)]
+#[path = "windows_keyboard.rs"]
+mod keyboard;
 
 pub struct TerminalConsole;
 
@@ -19,5 +27,25 @@ impl Console for TerminalConsole {
             return String::new();
         }
         answer
+    }
+
+    fn read_hidden_line(&self, ask: &mut dyn FnMut()) -> HiddenLineOutcome {
+        type_hidden_line(ask).unwrap_or(HiddenLineOutcome::Cancelled)
+    }
+}
+
+fn type_hidden_line(ask: &mut dyn FnMut()) -> io::Result<HiddenLineOutcome> {
+    let mut keyboard = keyboard::Keyboard::open()?;
+    ask();
+    let mut line = HiddenLine::default();
+    while line.outcome().is_none() {
+        line.feed(&keyboard.read()?);
+    }
+    loop {
+        let pasted = keyboard.read_pasted()?;
+        if pasted.is_empty() {
+            return Ok(line.outcome().unwrap_or(HiddenLineOutcome::Cancelled));
+        }
+        line.feed(&pasted);
     }
 }
