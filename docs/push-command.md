@@ -5,7 +5,7 @@
 The push command uploads environment variables from a local `.env` file to your cloud provider (AWS SSM Parameter Store
 or Azure Key Vault) using a mapping file.
 
-![Push Mode Demo](https://github.com/user-attachments/assets/489b1270-9178-4c27-b92d-78a1ac7dc1cb)
+![The command envilder --push copies the values of a .env file to AWS, and envilder validate --envfile=.env confirms that AWS has the same values.](https://files.envilder.com/envilder-cli-push-env-v2.gif)
 
 ## Usage
 
@@ -122,6 +122,27 @@ Will push:
 ### Single Variable Push
 
 Push a single environment variable directly to your cloud provider without using a `.env` file.
+
+<details>
+<summary>🎥 How to store your first secret in AWS</summary>
+
+![The envilder command with --key and --secret-path asks for the value, stores it in AWS and creates envilder.json. Then the app starts with that secret.](https://files.envilder.com/envilder-cli-start-aws-v2.gif)
+
+</details>
+
+<details>
+<summary>🎥 How to store your first secret in Azure</summary>
+
+![The envilder command with --key, --secret-path, --provider=azure and --vault-url asks for the value, stores it in Azure Key Vault and creates envilder.json. Then the app starts with that secret.](https://files.envilder.com/envilder-cli-start-azure-v2.gif)
+
+</details>
+
+<details>
+<summary>🎥 How to add a secret to your project</summary>
+
+![The envilder command stores DB_PASSWORD in AWS and adds it to envilder.json. With --no-map-update another value is stored without changing that file.](https://files.envilder.com/envilder-cli-add-secret-v2.gif)
+
+</details>
 
 > **Provider resolution:** If the map file (`--map`, or `envilder.json` in the current directory)
 > exists, its `$config` section (`provider`, `vaultUrl`, `profile`) is read and applied so the

@@ -7,6 +7,8 @@ valid, and can every declared secret be resolved with the current
 credentials?"* before a pull, a push or `envilder exec` runs, locally or as a
 CI step. It never prints a secret value.
 
+![The envilder validate command finds a secret that is missing in AWS. Once it is stored, envilder validate --envfile=.env finds an old value in the local file.](https://files.envilder.com/envilder-cli-validate-v2.gif)
+
 ```bash
 envilder validate
 envilder validate --map=config/envilder.json --profile=dev
@@ -316,6 +318,13 @@ in later versions; existing fields keep their meaning.
 | `1` | Anything else: the map file is missing, is not valid JSON, breaks the schema or the provider rules, the options are invalid, a secret is missing or cannot be checked, the credentials are missing or expired, or the env file is missing, lacks a declared variable, repeats a key, or holds a value that differs or cannot be compared |
 
 ## In CI
+
+<details>
+<summary>🎥 How to check your project without cloud access</summary>
+
+![The command envilder validate --offline checks envilder.json without calling AWS, and --format=json prints the result as JSON.](https://files.envilder.com/envilder-cli-validate-offline-v2.gif)
+
+</details>
 
 ```yaml
 - name: Check the map file

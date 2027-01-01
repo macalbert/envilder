@@ -1,3 +1,21 @@
+## [0.23.0] - 2026-12-31
+
+### Changed
+
+* **Released with CLI 0.23.0**: the bundle now uses the shared Rust core,
+  included as WebAssembly, for the rules on map files, `.env` files and
+  variable names. The Action's inputs are unchanged
+
+### Fixed
+
+* **`command` input forwards signals that arrive while the command is
+  starting**: a termination signal received at that moment now reaches the
+  `bash` shell that runs the input, and the Action waits for that shell. As
+  before, programs started by the shell do not get the signal from the Action
+  ([#772](https://github.com/macalbert/envilder/pull/772))
+
+---
+
 ## [0.22.1] - 2026-12-21
 
 ### Security
