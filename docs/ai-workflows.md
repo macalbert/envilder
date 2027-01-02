@@ -44,6 +44,11 @@ Skills live under `.github/skills/`. They are the normative source for their
 topic and load when a task matches their description. See
 [the skills catalog](../.github/skills/README.md).
 
+Copilot in VS Code reads skills and agents from `.github/`; Claude Code only
+reads `.claude/`. `pnpm claude:sync` writes one small file per skill and agent in
+`.claude/` that points to its source, and `pnpm lint` fails when they differ.
+`CLAUDE.md` imports `.github/AGENTS.md`.
+
 The core workflow policy is
 [`common-verification-first`](../.github/skills/common-verification-first/SKILL.md).
 It distinguishes:
@@ -336,6 +341,7 @@ Agents must:
 2. Give it one normative topic and clear discovery triggers.
 3. Reference existing skills rather than duplicating policy.
 4. Update the skills catalog.
+5. Run `pnpm claude:sync` and commit the generated file.
 
 ### Add an Agent
 
@@ -348,6 +354,7 @@ Agents must:
 6. Synchronize the agent topology/inventory in `docs/ai-workflows.md` and
    `.github/skills/README.md`, including whether the agent is user-invocable or
    subagent-only.
+7. Run `pnpm claude:sync` and commit the generated file.
 
 ## Maintenance Principles
 

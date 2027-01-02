@@ -15,6 +15,10 @@ pre-commit:
         - ".github/workflows/*.{yml,yaml,lock}"
         - "**/action.{yml,yaml}"
       run: node scripts/check-actions-lockfile.mjs
+    claude-files:
+      # No glob on purpose: lefthook leaves deleted files out of it, and a
+      # removed skill must still trigger the check
+      run: node scripts/claude-files.mjs --check
     docs-dates:
       glob: "src/website/src/**"
       run: >-

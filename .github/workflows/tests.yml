@@ -58,6 +58,12 @@ jobs:
               - "tests/skills/**"
               - "spec/**"
               - "tests/spec/**"
+              - ".github/skills/**"
+              - ".github/agents/**"
+              - ".claude/skills/**"
+              - ".claude/agents/**"
+              - "scripts/claude-files.mjs"
+              - "tests/scripts/claude-files.test.ts"
             rust_core:
               - ".github/workflows/tests.yml"
               - "scripts/core.mjs"
@@ -107,7 +113,10 @@ jobs:
         run: pnpm exec secretlint "skills/**/*" "tests/skills/**/*" "spec/**/*" "tests/spec/**/*"
 
       - name: 📜 Read the Map (Run skill and schema tests)
-        run: pnpm exec vitest run tests/skills tests/spec
+        run: pnpm exec vitest run tests/skills tests/spec tests/scripts/claude-files.test.ts
+
+      - name: 👯 Mirror Mode (Compare the Claude Code files with their sources)
+        run: node scripts/claude-files.mjs --check
 
   # The toolchain runs in the pinned Rust image, so this job needs only
   # Docker and the Node.js already on the runner, no secrets or packages.

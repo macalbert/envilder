@@ -126,6 +126,11 @@ user-invocable: true
 ---
 ```
 
+## Claude Code
+
+`.claude/skills/` and `.claude/agents/` are generated from this directory and
+`.github/agents/` by `pnpm claude:sync`. Edit the sources here, then run it.
+
 ## Conventions
 
 1. **Naming**: lowercase + hyphens, max 64 chars. Category prefix groups related

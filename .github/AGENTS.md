@@ -73,6 +73,9 @@ test file per source file; tests of no single file go in `e2e/`, helpers in
   runs inside a Linux container.
 - `pnpm format` **writes** files (Biome --write). Use `pnpm format:check` for
   validation only.
+- Claude Code loads `.claude/skills/` and `.claude/agents/`, which
+  `pnpm claude:sync` generates from `.github/`. Edit the sources in `.github/`,
+  run it and commit both: `pnpm lint` fails when they differ.
 - SDKs are independent: they share the map-file format but have zero code
   dependency on the TypeScript core.
 - `skills/envilder/` documents CLI options, Action inputs, SDK APIs and
