@@ -7,7 +7,9 @@ valid, and can every declared secret be resolved with the current
 credentials?"* before a pull, a push or `envilder exec` runs, locally or as a
 CI step. It never prints a secret value.
 
-![The envilder validate command finds a secret that is missing in AWS. Once it is stored, envilder validate --envfile=.env finds an old value in the local file.](https://files.envilder.com/envilder-cli-validate-v2.gif)
+![The envilder validate command finds that PAYMENTS_KEY is missing in AWS. Another envilder command stores it, so AWS has the three secrets.](https://files.envilder.com/envilder-cli-validate-v3.gif)
+
+The demo uses `--value` with a test value. Leave it out for a real secret, and Envilder asks for it.
 
 ```bash
 envilder validate
@@ -103,6 +105,13 @@ same message as pull and `exec`. On an interactive terminal, an expired SSO
 session offers to run `aws sso login` and then retries, as pull does.
 
 ### The env file keys (with `--envfile`)
+
+<details>
+<summary>🎥 How to check if your .env is up to date</summary>
+
+![The command envilder validate --envfile=.env finds that DB_PASSWORD differs from the value in AWS. Then envilder updates the .env with the new password.](https://files.envilder.com/envilder-cli-validate-env-v1.gif)
+
+</details>
 
 The env file is read with the same parser pull and push use, so comments,
 blank lines, `export`, quotes and multiline quoted values are handled the
@@ -322,7 +331,7 @@ in later versions; existing fields keep their meaning.
 <details>
 <summary>🎥 How to check your project without cloud access</summary>
 
-![The command envilder validate --offline checks envilder.json without calling AWS, and --format=json prints the result as JSON.](https://files.envilder.com/envilder-cli-validate-offline-v2.gif)
+![The command envilder validate --offline checks envilder.json without calling AWS, and --format=json prints the result as JSON.](https://files.envilder.com/envilder-cli-validate-offline-v3.gif)
 
 `--offline` only finds mistakes in the file itself. A path that does not exist in AWS still passes: run
 `envilder validate` without `--offline` to find it.

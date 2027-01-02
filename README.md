@@ -20,7 +20,7 @@
 
 If Envilder helps you, a [star on GitHub](https://github.com/macalbert/envilder) helps other people find it.
 
-![A teammate starts the app and it stops because API_KEY is missing. One envilder command stores the key in the cloud and creates envilder.json. The teammate runs envilder exec and the app starts, without a .env file.](https://files.envilder.com/envilder-cli-first-secret-v1.gif)
+![One envilder command stores API_KEY in your cloud and creates envilder.json, which only says where the key is. A teammate gets the code, runs envilder exec, and the app starts without a .env file.](https://files.envilder.com/envilder-cli-first-secret-v2.gif)
 
 **To do the same you need** Node.js 22.12 or later, an AWS or Azure account, and permission for each teammate to read
 the secrets in it. [Set up access](docs/requirements-installation.md#4-set-up-iam-permissions).
@@ -228,7 +228,7 @@ Add `.env` to `.gitignore` and treat it as a secret.
 Your project already uses Envilder, and you start the app with a `.env` file you pulled some time ago. A teammate stores
 a new key in AWS and merges code that needs it, so your app stops. See how you get that key without asking anyone:
 
-![After a git pull the app stops because the .env has no PAYMENTS_KEY. The same app started with envilder exec reads the map, gets the three keys from AWS and starts.](https://files.envilder.com/envilder-cli-new-key-v2.gif)
+![After a git pull the app stops because the .env has no PAYMENTS_KEY. Started with envilder exec, the same app gets its three keys from AWS and runs.](https://files.envilder.com/envilder-cli-new-key-v3.gif)
 
 This works because your AWS account can read the new key. Once you start the app with `envilder exec`, delete the old
 `.env` file: Envilder does not remove it.

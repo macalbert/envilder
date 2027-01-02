@@ -74,6 +74,19 @@ SECRET_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
 > **Azure:** Provide the vault URL via `$config.vaultUrl` in your map file or use `--vault-url`.
 > CLI flags (`--provider`, `--vault-url`, `--profile`) override `$config` values in the map file.
 
+### Your existing `.env` file
+
+When the `.env` file already exists, a pull only changes the values of the variables in the map file. Your comments,
+sections, blank lines and other variables stay as they are. A variable of the map file that is not in the `.env` yet is
+added at the end.
+
+<details>
+<summary>🎥 How to add Envilder to a .env full of comments</summary>
+
+![A .env file has sections, comments and an old DB_PASSWORD. After one command to store the new password and another to update the file, only that value has changed.](https://files.envilder.com/envilder-cli-keep-env-v1.gif)
+
+</details>
+
 ### Pull Mode Examples
 
 <details>

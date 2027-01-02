@@ -149,11 +149,9 @@ contain `/`, so Envilder stores `/my-app/api-key` as `my-app-api-key`.
 <details>
 <summary>🎥 How to add a secret to your project</summary>
 
-![The envilder command stores DB_PASSWORD in AWS and adds it to envilder.json. With --no-map-update another value is stored without changing that file.](https://files.envilder.com/envilder-cli-add-secret-v2.gif)
+![The envilder command stores DB_PASSWORD in AWS and adds it to envilder.json. Then the app starts with its key and its password.](https://files.envilder.com/envilder-cli-add-secret-v3.gif)
 
-A normal push stores the secret and adds it to `envilder.json`. The last step is the exception: with `--no-map-update`
-the value is only stored. That step uses `--value` with a test value; leave it out for a real secret, and Envilder asks
-for it.
+To store a value without adding it to `envilder.json`, use `--no-map-update`.
 
 </details>
 
