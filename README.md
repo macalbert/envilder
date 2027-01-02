@@ -134,13 +134,13 @@ npm install -g envilder
 
 ### 2. Map your secrets (`envilder.json`)
 
-Push a secret and Envilder writes the mapping for you:
+Push a secret: Envilder asks for the value without showing it, and writes the mapping for you:
 
 ```bash
-npx envilder --push --key=API_KEY --value=s3cret --secret-path=/my-app/api-key
+npx envilder --push --key=API_KEY --secret-path=/my-app/api-key
 # ✓ Created envilder.json
 
-npx envilder --push --key=DB_PASSWORD --value=pa55word --secret-path=/my-app/db/password
+npx envilder --push --key=DB_PASSWORD --secret-path=/my-app/db/password
 # ✓ Added DB_PASSWORD to envilder.json
 ```
 
