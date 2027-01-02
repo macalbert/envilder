@@ -818,10 +818,10 @@ describe('Cli single-secret push without a value', () => {
   });
 
   it.each([
-    { name: 'PushIsGiven', options: ['--push', '--secret-path=/fake/key'] },
-    { name: 'PushIsOmitted', options: ['--secret-path=/fake/key'] },
-    { name: 'TheDeprecatedPathIsGiven', options: ['--ssm-path=/fake/key'] },
-  ])('Should_PushTheTypedValueAndRecordIt_When_$name', async ({ options }) => {
+    ['PushIsGiven', ['--push', '--secret-path=/fake/key']],
+    ['PushIsOmitted', ['--secret-path=/fake/key']],
+    ['TheDeprecatedPathIsGiven', ['--ssm-path=/fake/key']],
+  ])('Should_PushTheTypedValueAndRecordIt_When_%s', async (_name, options) => {
     // Arrange
     stdin.write('fake-typed-value\r');
 
@@ -853,10 +853,10 @@ describe('Cli single-secret push without a value', () => {
   });
 
   it.each([
-    { name: 'TheAnswerIsEmpty', typed: '\r' },
-    { name: 'SeveralLinesArePasted', typed: 'fake-1\rfake-2\r' },
-    { name: 'CtrlCIsPressed', typed: 'fake\x03' },
-  ])('Should_WriteNothing_When_$name', async ({ typed }) => {
+    ['TheAnswerIsEmpty', '\r'],
+    ['SeveralLinesArePasted', 'fake-1\rfake-2\r'],
+    ['CtrlCIsPressed', 'fake\x03'],
+  ])('Should_WriteNothing_When_%s', async (_name, typed) => {
     // Arrange
     stdin.write(typed);
 
@@ -885,14 +885,11 @@ describe('Cli single-secret push without a value', () => {
   });
 
   it.each([
-    {
-      name: 'TheValueIsEmpty',
-      options: ['--key=A', '--value=', '--secret-path=/a'],
-    },
-    { name: 'TheKeyIsMissing', options: ['--secret-path=/a'] },
-    { name: 'TheKeyIsEmpty', options: ['--key=', '--secret-path=/a'] },
-    { name: 'ThePathIsMissing', options: ['--key=A'] },
-  ])('Should_FailWithoutAsking_When_$name', async ({ options }) => {
+    ['TheValueIsEmpty', ['--key=A', '--value=', '--secret-path=/a']],
+    ['TheKeyIsMissing', ['--secret-path=/a']],
+    ['TheKeyIsEmpty', ['--key=', '--secret-path=/a']],
+    ['ThePathIsMissing', ['--key=A']],
+  ])('Should_FailWithoutAsking_When_%s', async (_name, options) => {
     // Act
     const action = run(options);
 

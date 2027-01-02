@@ -76,9 +76,13 @@ async function observe(
 }
 
 describe.skipIf(!CAN_RUN)(`Native CLI terminal parity${SKIP_REASON}`, () => {
-  it.concurrent.for(TERMINAL_PARITY_CASES)(
-    'Should_BehaveLikeTheNodeCli_When_$name',
-    async ({ keys, status, writes }, { onTestFinished }) => {
+  it.concurrent.for(
+    TERMINAL_PARITY_CASES.map(
+      (parityCase) => [parityCase.name, parityCase] as const,
+    ),
+  )(
+    'Should_BehaveLikeTheNodeCli_When_%s',
+    async ([, { keys, status, writes }], { onTestFinished }) => {
       // Arrange
       const expected = await observe(
         `${shellQuoted(process.execPath)} ${shellQuoted(NODE_CLI)}`,

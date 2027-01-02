@@ -195,11 +195,11 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI npm install${SKIP_REASON}`, () => {
   );
 
   it.each([
-    { tool: 'npx', command: 'npm', verb: ['exec', '--yes', '--'] },
-    { tool: 'pnpm dlx', command: 'pnpm', verb: ['dlx'] },
-  ])(
-    'Should_RunTheBinary_When_StartedWith_$tool',
-    async ({ tool, command, verb }) => {
+    ['Npx', { tool: 'npx', command: 'npm', verb: ['exec', '--yes', '--'] }],
+    ['PnpmDlx', { tool: 'pnpm dlx', command: 'pnpm', verb: ['dlx'] }],
+  ] as const)(
+    'Should_RunTheBinary_When_StartedWith%s',
+    async (_name, { tool, command, verb }) => {
       // Arrange
       const registry = await startFakeRegistry(packed);
       const directory = emptyDirectory(`${command}-runner`);

@@ -81,9 +81,11 @@ describe.skipIf(!NATIVE_BINARY)(`Native CLI parity${SKIP_REASON}`, () => {
     });
   }
 
-  it.concurrent.each(PARITY_CASES)(
-    'Should_BehaveLikeTheNodeCli_When_$name',
-    async (parityCase) => {
+  it.concurrent.each(
+    PARITY_CASES.map((parityCase) => [parityCase.name, parityCase] as const),
+  )(
+    'Should_BehaveLikeTheNodeCli_When_%s',
+    async (_name, parityCase) => {
       // Arrange
       const expected = await run(
         process.execPath,

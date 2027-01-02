@@ -34,6 +34,24 @@ export const MAP_FILES: Readonly<Record<string, string | Uint8Array>> = {
     '{"__proto__":"/fake/a","\\u001b[31mRED":{},"$config":{"vaultUrl":"::","provider":"\\u001b[39m"}}',
 };
 
+const MAP_FILE_CONDITIONS: Readonly<Record<string, string>> = {
+  'envilder.json': 'MapFileIsValid',
+  'azure.json': 'MapFileUsesAzure',
+  'with space.json': 'MapFileNameHasASpace',
+  'ünïcode-💥.json': 'MapFileNameHasUnicode',
+  'invalid.json': 'MapFileIsInvalidJson',
+  'truncated.json': 'MapFileIsTruncated',
+  'empty.json': 'MapFileIsEmpty',
+  'blank.json': 'MapFileIsBlank',
+  'array.json': 'MapFileIsAnArray',
+  'bom.json': 'MapFileStartsWithABom',
+  'crlf.json': 'InvalidMapFileUsesCrlf',
+  'latin1.json': 'MapFileIsNotUtf8',
+  'accents.json': 'InvalidMapFileHasAccents',
+  'problems.json': 'MapFileHasSeveralProblems',
+  'hostile.json': 'MapFileHasHostileNames',
+};
+
 const VALIDATE = ['validate', '--offline'];
 
 const HELP: readonly ParityCase[] = [
@@ -209,9 +227,9 @@ const USAGE_ERRORS: readonly ParityCase[] = [
 ];
 
 const mapCases = Object.keys(MAP_FILES).flatMap((file): ParityCase[] => [
-  { name: `Checking_${file}`, args: [...VALIDATE, `--map=${file}`] },
+  { name: MAP_FILE_CONDITIONS[file], args: [...VALIDATE, `--map=${file}`] },
   {
-    name: `Reporting_${file}_AsJson`,
+    name: `${MAP_FILE_CONDITIONS[file]}ForJson`,
     args: [...VALIDATE, `--map=${file}`, '--format=json'],
   },
 ]);
