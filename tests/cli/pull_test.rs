@@ -29,6 +29,26 @@ fn Should_WriteTheSecretsOverTheFile_When_Pulling() {
 }
 
 #[test]
+fn Should_KeepEveryLineOutsideTheMapFile_When_AVariableIsRepeated() {
+    // Arrange
+    let sut = CliRun::with_map_file(MAP).with_secret("/fake/token", "fake-token-value");
+    sut.files.put(
+        ".env",
+        "OTHER=one\nTOKEN=old\nABSENT=kept\nOTHER=two\nTOKEN=older\n",
+    );
+
+    // Act
+    let actual = sut.run(&[]);
+
+    // Assert
+    assert_eq!(actual.exit_code, 0);
+    assert_eq!(
+        sut.files.get(".env").as_deref(),
+        Some("OTHER=one\nTOKEN=fake-token-value\nABSENT=kept\nOTHER=two\nTOKEN=fake-token-value\n")
+    );
+}
+
+#[test]
 fn Should_WriteNothing_When_ASecretCannotBeFetched() {
     // Arrange
     let sut = CliRun::with_map_file(MAP);

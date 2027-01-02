@@ -1,3 +1,14 @@
+## [Unreleased]
+
+### Fixed
+
+* **Repeated variables are left alone**: when the `env-file` assigned the same
+  variable twice and the map file did not declare it, the Action gave every
+  line the last value. It now writes only the variables it fetched and keeps
+  every other line as it was
+
+---
+
 ## [0.23.0] - 2026-12-31
 
 ### Changed

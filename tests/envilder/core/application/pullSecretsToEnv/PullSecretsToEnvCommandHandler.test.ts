@@ -90,7 +90,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       NEXT_PUBLIC_CREDENTIAL_PASSWORD: '/path/to/ssm/password',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     const command = PullSecretsToEnvCommand.create(
       mockMapPath,
       mockEnvFilePath,
@@ -101,9 +100,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
 
     // Assert
     expect(mockEnvFileManager.getMapping).toHaveBeenCalledWith(mockMapPath);
-    expect(mockEnvFileManager.getEnvironment).toHaveBeenCalledWith(
-      mockEnvFilePath,
-    );
     expect(mockSecretProvider.getSecret).toHaveBeenCalledWith(
       '/path/to/ssm/email',
     );
@@ -122,6 +118,32 @@ describe('PullSecretsToEnvCommandHandler', () => {
     );
     expect(summaryLine).toContain('2/2 secrets loaded');
     expect(summaryLine).toContain(mockEnvFilePath);
+  });
+
+  it('Should_SaveOnlyTheResolvedVariables_When_TheFileHoldsOthers', async () => {
+    // Arrange
+    mockEnvFileManager.getMapping.mockResolvedValue({
+      DB_PASSWORD: '/path/to/ssm/password',
+      EMPTY_PARAM: '/path/to/ssm/password_no_value',
+    });
+    mockEnvFileManager.getEnvironment.mockResolvedValue({
+      OTHER: 'two',
+      DB_PASSWORD: 'old',
+      EMPTY_PARAM: 'kept',
+    });
+    const command = PullSecretsToEnvCommand.create(
+      mockMapPath,
+      mockEnvFilePath,
+    );
+
+    // Act
+    await sut.handle(command);
+
+    // Assert
+    expect(mockEnvFileManager.saveEnvironment).toHaveBeenCalledExactlyOnceWith(
+      mockEnvFilePath,
+      { DB_PASSWORD: 'mockedPassword' },
+    );
   });
 
   it('Should_NotReadOrWriteEnvironment_When_MapValidationRejects', async () => {
@@ -151,7 +173,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       NON_EXISTENT_PARAM: 'non-existent parameter',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     const command = PullSecretsToEnvCommand.create(
       mockMapPath,
       mockEnvFilePath,
@@ -178,7 +199,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
     });
     const paramMapContent = { DB_PASSWORD: secretPath };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     const command = PullSecretsToEnvCommand.create(
       mockMapPath,
       mockEnvFilePath,
@@ -206,7 +226,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
     });
     const paramMapContent = { DB_PASSWORD: secretPath };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     const command = PullSecretsToEnvCommand.create(
       mockMapPath,
       mockEnvFilePath,
@@ -229,7 +248,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       EMPTY_PARAM: '/path/to/ssm/password_no_value',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     const command = PullSecretsToEnvCommand.create(
       mockMapPath,
       mockEnvFilePath,
@@ -251,7 +269,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       EMPTY_PARAM: '/path/to/ssm/password_no_value',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     const command = PullSecretsToEnvCommand.create(
       mockMapPath,
       mockEnvFilePath,
@@ -276,7 +293,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       MISSING_PARAM: '/path/to/ssm/missing',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     vi.mocked(mockSecretProvider.getSecret).mockResolvedValueOnce(undefined);
     const command = PullSecretsToEnvCommand.create(
       mockMapPath,
@@ -300,7 +316,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       EMPTY_PARAM: '/path/to/ssm/password_no_value',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     const command = PullSecretsToEnvCommand.create(
       mockMapPath,
       mockEnvFilePath,
@@ -322,7 +337,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       PASSWORD: '/path/to/ssm/password',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     const command = PullSecretsToEnvCommand.create(
       mockMapPath,
       mockEnvFilePath,
@@ -344,7 +358,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       PASSWORD: '/path/to/ssm/password',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     const command = PullSecretsToEnvCommand.create(
       mockMapPath,
       mockEnvFilePath,
@@ -372,7 +385,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       MISSING_PARAM: '/path/to/ssm/missing',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     vi.mocked(mockSecretProvider.getSecret).mockImplementation(
       async (name: string) =>
         name === '/path/to/ssm/password_no_value' ? '' : undefined,
@@ -395,7 +407,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       NEXT_PUBLIC_CREDENTIAL_EMAIL: '/path/to/ssm/email',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     vi.mocked(mockSecretProvider.getSecret).mockRejectedValue(
       new ExpiredCredentialsError(),
     );
@@ -417,7 +428,6 @@ describe('PullSecretsToEnvCommandHandler', () => {
       NEXT_PUBLIC_CREDENTIAL_EMAIL: '/path/to/ssm/email',
     };
     mockEnvFileManager.getMapping.mockResolvedValue(paramMapContent);
-    mockEnvFileManager.getEnvironment.mockResolvedValue({});
     vi.mocked(mockSecretProvider.getSecret).mockRejectedValue(
       new SsoSessionExpiredError('developer'),
     );
