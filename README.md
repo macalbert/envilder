@@ -33,8 +33,8 @@ them from AWS SSM or Azure Key Vault. The same mapping file works in local dev (
 CI/CD (GitHub Action), and application startup (runtime SDKs).
 
 ```bash
-# Push a secret: it is stored in your cloud and mapped in envilder.json
-npx envilder --push --key=API_KEY --value=s3cret --secret-path=/my-app/api-key
+# Store a secret: it asks for the value, hidden, and maps the name in envilder.json
+npx envilder --push --key=API_KEY --secret-path=/my-app/api-key
 
 # Zero-config: uses envilder.json and .env by default
 npx envilder
@@ -47,6 +47,28 @@ npx envilder exec -- npm run dev
 ```
 
 No SaaS middleman. One versioned mapping contract. Secrets stay in your cloud.
+
+## Set it up with your AI assistant
+
+Paste this into any assistant that can edit your project:
+
+```text
+Set up Envilder in this project, so the app gets its secrets from our AWS SSM Parameter Store
+or Azure Key Vault and nobody needs a .env file. Read https://envilder.com/llms.txt first.
+List the secret names the code uses, without reading any value. Write envilder.json, check it
+with "npx envilder validate --offline", and give me the push command for each missing secret so
+I type the value myself. Put "npx envilder exec --" before the command in the scripts and README
+we use to run the app locally, and do not change production. If Envilder does not fit this
+project, tell me why.
+```
+
+- **It fits** when you have an AWS or Azure account and want the app, your teammates and GitHub
+  Actions to take the secrets from it, without a `.env` file passed around.
+- **It does not fit** when you have no AWS or Azure account, when the values live in AWS Secrets
+  Manager or Google Cloud, or when you need a dashboard, rotation or approvals.
+  See the [comparison](https://envilder.com/docs/alternatives/).
+
+[What the assistant does, and what stays with you](https://envilder.com/docs/ai-assistants/).
 
 ## The problem
 

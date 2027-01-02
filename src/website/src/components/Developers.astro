@@ -11,7 +11,7 @@ const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
 const commands = [
   t.developers.commentPush,
-  'npx envilder --key=PAYMENTS_KEY --secret-path=/app/payments-key',
+  'npx envilder --push --key=PAYMENTS_KEY --secret-path=/app/payments-key',
   '',
   t.developers.commentExec,
   'npx envilder exec -- npm start',
@@ -89,6 +89,11 @@ const integrations = [
   .developers-grid :global(.codeblock code) {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  .developers-grid :global(.codeblock .line > span) {
+    display: inline-block;
+    max-width: 100%;
   }
 
   @media (min-width: 960px) {

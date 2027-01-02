@@ -13,6 +13,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+const startRoutes = docsArticleRoutes.filter(
+  ({ key }) => key === 'getting-started' || key === 'ai-assistants',
+);
 const legacyHashes = Object.fromEntries(
   docsRouteManifest.flatMap((route) =>
     route.legacyHashes.map((hash) => [hash, route.path]),
@@ -21,13 +24,21 @@ const legacyHashes = Object.fromEntries(
 ---
 
 <DocsShell lang={lang} routeKey="hub">
+  <div class="docs-start">
+    {startRoutes.map((route) => (
+      <a href={localizedPath(lang, route.path)}>
+        <strong>{t.docs.pages[route.key].cardTitle}</strong>
+        <span>{t.docs.pages[route.key].cardSummary}</span>
+      </a>
+    ))}
+  </div>
   <section class="docs-hub" aria-label={t.docs.hubCardsLabel}>
     {docsNavGroups.map(({ key, labelKey }) => (
       <section class="docs-group">
         <h2>{t.docs[labelKey]}</h2>
         <ul>
           {docsArticleRoutes
-            .filter((route) => route.navGroup === key)
+            .filter((route) => route.navGroup === key && !startRoutes.includes(route))
             .map((route) => (
               <li>
                 <a href={localizedPath(lang, route.path)}>{t.docs.pages[route.key].cardTitle}</a>
@@ -55,10 +66,36 @@ const legacyHashes = Object.fromEntries(
 </script>
 
 <style>
+  .docs-start,
   .docs-hub,
   .docs-group ul {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs-start {
+    gap: var(--space-lg);
+    margin-bottom: var(--space-3xl);
+  }
+
+  .docs-start a {
+    display: grid;
+    gap: var(--space-sm);
+    align-content: start;
+    padding: var(--space-lg);
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--pixel-shadow);
+    color: var(--color-text);
+  }
+
+  .docs-start a:hover {
+    border-color: var(--color-primary);
+  }
+
+  .docs-start strong {
+    font-size: 1.2rem;
+    color: var(--color-primary);
   }
 
   .docs-hub {
@@ -88,6 +125,7 @@ const legacyHashes = Object.fromEntries(
   }
 
   @media (min-width: 640px) {
+    .docs-start,
     .docs-group ul {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

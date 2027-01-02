@@ -1,7 +1,11 @@
 {
+  "/docs/ai-assistants/": {
+    "hash": "acd381de7bfc5575741bb8e54bb5466c65db765c11bf292f83e5d0a8a0ce9c0b",
+    "dateModified": "2027-01-02"
+  },
   "/docs/alternatives/": {
-    "hash": "e0901984bb0c8572e3e7722e4e21ab9d9e5e9e01de7012ac9f6e296d343aca74",
-    "dateModified": "2026-11-18"
+    "hash": "76ecaebdeb5f5735349aabd4bdd17517072f506bb16610bd068280ca087f09ae",
+    "dateModified": "2027-01-02"
   },
   "/docs/cli/exec/": {
     "hash": "d377e5c1141e055da8af699ca0abcdb3011de50bac215163558cf58fbd2ab016",
@@ -20,8 +24,8 @@
     "dateModified": "2026-11-17"
   },
   "/docs/getting-started/": {
-    "hash": "01979f31e7ccd345802fff8f730774b1ce5409a5dc5a22f0cfac20f7659c5de9",
-    "dateModified": "2026-12-31"
+    "hash": "faf1d29394efc158d17b4a0d21310297ba5bfe95cc2ad083f65d4298807308c8",
+    "dateModified": "2027-01-02"
   },
   "/docs/github-action/": {
     "hash": "6cd8c63432cacbd6f437311a32c011264d2c046acda4ea3bbda14b22a859267d",

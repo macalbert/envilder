@@ -1,0 +1,73 @@
+---
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<div class="ai-message">
+  <p class="ai-message-label">{t.ai.messageLabel}</p>
+  <pre>{t.ai.message}</pre>
+  <button
+    type="button"
+    class="btn btn-primary ai-message-copy"
+    data-copied-label={t.ai.copied}
+    data-copy-command={t.ai.message}
+    data-analytics-event="copy_code"
+    data-analytics-content-id="ai-message"
+  >
+    <span aria-live="polite">{t.ai.copy}</span>
+  </button>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.ai-message-copy')) {
+    const text = button.querySelector('span');
+    const label = text?.textContent ?? '';
+    button.addEventListener('analytics:copied', () => {
+      if (!text) {
+        return;
+      }
+
+      text.textContent = button.dataset.copiedLabel ?? label;
+      setTimeout(() => {
+        text.textContent = label;
+      }, 2000);
+    });
+  }
+</script>
+
+<style>
+  .ai-message {
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    box-shadow: var(--pixel-shadow);
+  }
+
+  .ai-message-label {
+    max-width: none;
+    padding: var(--space-sm) var(--space-lg);
+    border-bottom: 2px solid var(--color-border);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .ai-message pre {
+    padding: var(--space-lg);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+  }
+
+  .ai-message-copy {
+    min-height: 44px;
+    margin: 0 var(--space-lg) var(--space-lg);
+  }
+</style>

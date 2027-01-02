@@ -138,7 +138,11 @@ function getSeoIssues(file: string, path: string, lang: string): string[] {
     .filter((href) => href.startsWith('/') && !href.startsWith('//'))
     .filter((href) => {
       const pathname = href.split(/[?#]/)[0];
-      return pathname !== '/' && !pathname.endsWith('/');
+      return (
+        pathname !== '/' &&
+        !pathname.endsWith('/') &&
+        !pathname.endsWith('.txt')
+      );
     });
 
   return [
@@ -170,7 +174,7 @@ function getSeoIssues(file: string, path: string, lang: string): string[] {
 function getHreflangIssues(file: string, path: string): string[] {
   const html = readDistFile(file);
   const actual = getTags(html, 'link')
-    .filter((tag) => getAttribute(tag, 'rel') === 'alternate')
+    .filter((tag) => getAttribute(tag, 'hreflang') !== undefined)
     .map((tag) => getAttribute(tag, 'href'))
     .filter((href): href is string => href !== undefined);
   const expected = getExpectedAlternateUrls(path);
@@ -811,7 +815,11 @@ describe('Static website SEO', () => {
       const html = readDistFile(file);
       const main = /<main[\s\S]*?<\/main>/.exec(html)?.[0] ?? '';
       const words = main
-        .replace(/<(script|style|svg|pre|code|details)\b[\s\S]*?<\/\1>/g, ' ')
+        .replace(
+          /<details(?![^>]*\sopen)[^>]*>\s*(<summary[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g,
+          ' $1 ',
+        )
+        .replace(/<(script|style|svg|pre|code)\b[\s\S]*?<\/\1>/g, ' ')
         .replace(/<[^>]+>/g, ' ')
         .split(/\s+/)
         .filter((word) => /[\p{L}\p{N}]/u.test(word)).length;

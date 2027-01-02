@@ -19,6 +19,7 @@ export const en: Translations = {
   },
   nav: {
     howItWorks: 'How it works',
+    ai: 'With an AI',
     githubAction: 'GitHub Action',
     sdks: 'SDKs',
     developers: 'For developers',
@@ -42,6 +43,7 @@ export const en: Translations = {
     ariaTheme: 'Theme',
   },
   hero: {
+    ai: 'Using an AI? Copy one message and it does the setup.',
     eyebrow: 'For teams building apps on AWS or Azure',
     title: 'No more passwords ',
     titleAccent: 'in the chat.',
@@ -89,7 +91,7 @@ export const en: Translations = {
       {
         who: 'Tom',
         time: '10:05',
-        text: "Mine won't start either. Can you send it to me?",
+        text: 'The deploy to production failed too: that password is missing 🔥',
       },
     ],
     withoutResult: 'Everyone stuck, and the password is in the chat',
@@ -97,7 +99,7 @@ export const en: Translations = {
       {
         who: 'Maya',
         time: '9:02',
-        text: 'We can take card payments now! 🎉 The password is in our AWS.',
+        text: 'We can take card payments now! 🎉 The password is in our AWS, for production too.',
         reactions: [
           ['🎉', 3],
           ['🔐', 2],
@@ -112,7 +114,7 @@ export const en: Translations = {
       {
         who: 'Tom',
         time: '9:15',
-        text: "Same here. Let's go!",
+        text: 'Same here. Deployed to production ✅',
       },
     ],
     withResult: 'Nobody stuck, and no password in the chat',
@@ -196,18 +198,19 @@ export const en: Translations = {
     ],
   },
   ai: {
-    title: 'Do you build with an AI?',
-    text: 'It can start the app without you pasting any password into the conversation.',
-    teach: 'Teach your assistant to set Envilder up:',
-    copy: 'Copy the command that adds the Envilder skill',
+    title: 'Ask your AI to set it up',
+    text: 'Paste this message into Claude, ChatGPT, Copilot, Cursor, Gemini or any other assistant that can edit your project. It does the work and tells you what is left.',
+    copy: 'Copy the message',
+    copied: 'Copied',
+    messageLabel: 'Message for your AI',
+    message:
+      'Set up Envilder in this project, so the app gets its secrets from our AWS SSM Parameter Store or Azure Key Vault and nobody needs a .env file.\n\n1. Read https://envilder.com/llms.txt first.\n2. List the secret names the code uses. Do not read or print any value.\n3. Write envilder.json with each name and its path.\n4. Check it with: npx envilder validate --offline\n5. Give me the push command for each secret that is missing. I will run it and type the value myself.\n6. In the scripts and README we use to run the app on our computers, put npx envilder exec -- before the command, without the .env file. Do not change production.\n\nIf Envilder does not fit this project, tell me why and what would fit better.',
+    setup: 'See what it does, step by step',
     guide: 'Keep your keys away from the AI',
-    windowTitle: 'AI assistant',
-    request: 'Start the app',
-    reply: 'Done. The app is running with its keys.',
   },
   comparison: {
     title: 'Your passwords stay where they are',
-    text: 'Envilder reads the AWS or Azure account you already have. There is nothing to move.',
+    text: 'Envilder reads the AWS or Azure account you already have. Nothing to move.',
     tool: 'Tool',
     location: 'Where the passwords live',
     rows: [
@@ -406,6 +409,8 @@ export const en: Translations = {
     linkChangelog: 'Changelog',
     linkRoadmap: 'Roadmap',
     linkGettingStarted: 'Getting Started',
+    linkAi: 'Set up with an AI',
+    linkPlainText: 'llms.txt (for AI)',
     linkPullCommand: 'Pull Command',
     linkPushCommand: 'Push Command',
     linkExecCommand: 'Exec Command',
@@ -441,6 +446,16 @@ export const en: Translations = {
   },
   docs: {
     gettingStartedGuide: {
+      quickTitle: 'The short version',
+      quickDesc:
+        'With Node.js and AWS credentials that already work, two commands are enough, and there is nothing to install:',
+      quickStore:
+        '# Store a secret: Envilder asks for the value and does not show it',
+      quickStart: '# Start your app with its secrets, without a .env file',
+      quickAfter:
+        'The first command also writes the name and the path in envilder.json, never the value. Commit that file and your teammates only need the second command. With Azure Key Vault, or to go step by step, continue below.',
+      quickAi: 'Prefer your AI assistant to do it?',
+      quickAiLink: 'Copy the message for it',
       tabAws: 'AWS SSM',
       tabAzure: 'Azure Key Vault',
       overviewTitle: 'What you will do',
@@ -990,6 +1005,20 @@ export const en: Translations = {
           ssm: 'Not applicable',
           keyVault: 'Not applicable',
         },
+        {
+          tool: 'varlock',
+          kind: 'Checks a schema of your variables, then loads the values from plugins',
+          values: 'In the source you choose, such as 1Password, AWS or Azure',
+          ssm: 'Reads through its AWS plugin',
+          keyVault: 'Reads through its Azure plugin',
+        },
+        {
+          tool: '1Password CLI',
+          kind: 'Password manager with a CLI',
+          values: 'In 1Password',
+          ssm: 'Not applicable',
+          keyVault: 'Not applicable',
+        },
       ],
       tableNote:
         'A sync target is a store that receives a copy of values kept in the tool. Not applicable means the tool does not work with that kind of store.',
@@ -1047,6 +1076,25 @@ export const en: Translations = {
             'You want to keep a .env workflow that works with any language.',
           ],
         },
+        {
+          title: 'varlock',
+          desc: 'varlock describes your variables in a .env.schema file, with types, validation and which ones are sensitive. varlock run starts your command with the values, which plugins can read from 1Password, Infisical, AWS Secrets Manager, AWS SSM Parameter Store, Azure Key Vault, Google Cloud, HashiCorp Vault and others. It overlaps with Envilder in reading from AWS and Azure. Envilder keeps the list as plain JSON, writes secrets to the store too, and has SDKs for .NET and Python.',
+          chooseTitle: 'Choose varlock instead when:',
+          choose: [
+            'You want each variable checked for type and format before the app starts.',
+            'Your values live in a source that Envilder does not read, such as AWS Secrets Manager, Google Cloud or HashiCorp Vault.',
+            'You want it to scan files for leaked values or hide them in logs.',
+          ],
+        },
+        {
+          title: '1Password CLI',
+          desc: 'The 1Password CLI reads secrets from your 1Password account. op run starts a command with the values that an environment file points to, and service accounts cover CI. The values live in 1Password, so AWS or Azure are not needed.',
+          chooseTitle: 'Choose 1Password instead when:',
+          choose: [
+            'Your team already uses 1Password and has no AWS or Azure account.',
+            'You want people to manage application secrets in the same app as their own passwords.',
+          ],
+        },
       ],
       notTitle: 'When not to choose Envilder',
       notDesc:
@@ -1091,7 +1139,7 @@ export const en: Translations = {
       commentFile: '# When a tool needs a .env file',
       sourcesTitle: 'Sources',
       sourcesDesc:
-        'Statements about other tools come from their official documentation, read in November 2026. Products change, so check their pages for the current state.',
+        'Statements about other tools come from their official documentation, read in November 2026 (varlock and the 1Password CLI, in January 2027). Products change, so check their pages for the current state.',
       sources: [
         {
           label: 'Doppler: CLI guide',
@@ -1132,6 +1180,18 @@ export const en: Translations = {
         {
           label: 'dotenvx: README',
           href: 'https://github.com/dotenvx/dotenvx#readme',
+        },
+        {
+          label: 'varlock: README',
+          href: 'https://github.com/dmno-dev/varlock#readme',
+        },
+        {
+          label: 'varlock: plugins',
+          href: 'https://varlock.dev/plugins/overview/',
+        },
+        {
+          label: '1Password CLI: environment variables',
+          href: 'https://www.1password.dev/cli/secrets-environment-variables',
         },
       ],
       relatedTitle: 'Related',
@@ -2007,6 +2067,19 @@ export const en: Translations = {
         cardSummary:
           'Find setup, provider, CLI, GitHub Action, and SDK guides.',
       },
+      'ai-assistants': {
+        title: 'Set up Envilder with an AI assistant: one message to paste',
+        description:
+          'Paste one message into Claude, ChatGPT, Copilot, Cursor, Gemini or an open model: it maps your secrets in envilder.json and leaves the values to you.',
+        heading: 'Set up Envilder with your AI assistant',
+        intro:
+          'How do you get an AI assistant to take the secrets out of your project? Paste the message on this page into the one you already use, whether it is a commercial assistant or an open model on your own machine. It has to read a web page, edit files and run one command. It lists the secret names, writes envilder.json, checks it with Envilder, and gives you the commands that store the values, so you type them yourself and not in the conversation.',
+        breadcrumb: 'AI assistants',
+        navLabel: 'Set up with an AI',
+        cardTitle: 'Set it up with your AI assistant',
+        cardSummary:
+          'One message to paste into any assistant, what it does, and what stays in your hands.',
+      },
       'getting-started': {
         title:
           'Get started: AWS SSM or Azure Key Vault to a running app in 5 minutes',
@@ -2026,14 +2099,14 @@ export const en: Translations = {
         description:
           'Compare Envilder with Doppler, Infisical, chamber, SOPS and dotenvx: where secret values live, AWS SSM and Azure Key Vault support, and when each tool fits.',
         heading:
-          'Envilder compared with Doppler, Infisical, chamber, SOPS and dotenvx',
+          'Envilder compared with Doppler, Infisical, chamber, SOPS, dotenvx, varlock and the 1Password CLI',
         intro:
-          'Is there an open source alternative to Doppler or Infisical that uses AWS SSM or Azure Key Vault directly? Envilder is an MIT-licensed CLI, GitHub Action and set of SDKs that reads secrets straight from AWS SSM Parameter Store or Azure Key Vault, using a map file in Git that holds names and paths, not values. It is not a vault: Doppler and Infisical store the secrets themselves and add a dashboard, rotation and syncs, while Envilder maps and resolves the secrets already in the vault you run. This page compares it with them and with chamber, SOPS and dotenvx, and says when not to choose Envilder.',
+          'Is there an open source alternative to Doppler or Infisical that uses AWS SSM or Azure Key Vault directly? Envilder is an MIT-licensed CLI, GitHub Action and set of SDKs that reads secrets straight from AWS SSM Parameter Store or Azure Key Vault, using a map file in Git that holds names and paths, not values. It is not a vault: Doppler and Infisical store the secrets themselves and add a dashboard, rotation and syncs, while Envilder maps and resolves the secrets already in the vault you run. This page compares it with them and with chamber, SOPS, dotenvx, varlock and the 1Password CLI, and says when not to choose Envilder.',
         breadcrumb: 'Alternatives',
         navLabel: 'Alternatives',
         cardTitle: 'Envilder and its alternatives',
         cardSummary:
-          'An honest comparison with Doppler, Infisical, chamber, SOPS and dotenvx, and when not to choose Envilder.',
+          'An honest comparison with Doppler, Infisical, chamber, SOPS, dotenvx, varlock and the 1Password CLI, and when not to choose Envilder.',
       },
       'guide-ssm-to-env': {
         title: 'Load AWS SSM Parameter Store secrets into a .env file',
@@ -2542,6 +2615,115 @@ export const en: Translations = {
       relatedAzure: 'Azure Key Vault provider: RBAC and access policies',
       relatedAgents: 'Keep AI coding agents from reading your .env',
       relatedAssurance: 'Security assurance case',
+    },
+    plainText: 'Plain text for AI',
+    aiSetup: {
+      messageTitle: '1. Paste this message',
+      messageDesc: 'Open your project in the assistant and send it this:',
+      messageNote:
+        'The assistant cannot open web pages? Open envilder.com/llms.txt yourself and paste its content before the message.',
+      stepsTitle: '2. What happens next',
+      thStep: 'Step',
+      thWho: 'Who',
+      thCommand: 'Command or file',
+      steps: [
+        {
+          step: 'List the names of the secrets the code uses',
+          who: 'The AI',
+          command: 'Your code',
+        },
+        {
+          step: 'Write each name and its path',
+          who: 'The AI',
+          command: 'envilder.json',
+        },
+        {
+          step: 'Check the file, without credentials',
+          who: 'The AI',
+          command: 'npx envilder validate --offline',
+        },
+        {
+          step: 'Store each missing secret. Envilder asks for the value and does not show it',
+          who: 'You',
+          command:
+            'npx envilder --push --key=STRIPE_API_KEY --secret-path=/my-app/dev/stripe-api-key',
+        },
+        {
+          step: 'Check that every secret exists, without printing values',
+          who: 'You',
+          command: 'npx envilder validate',
+        },
+        {
+          step: 'Start the app. The AI also updates your scripts and README to do it this way',
+          who: 'You or the AI',
+          command: 'npx envilder exec -- npm start',
+        },
+      ],
+      stepsNote:
+        'You need Node.js 22.12 or later and AWS or Azure credentials that work on your computer.',
+      stepsLinks: 'Credentials not ready yet?',
+      stepsAws: 'Set up AWS',
+      stepsAzure: 'Set up Azure',
+      tasksTitle: 'Which command for which task',
+      thTask: 'What you want to do',
+      tasks: [
+        {
+          task: 'Add a new key, for example for Stripe or OpenAI',
+          command:
+            'npx envilder --push --key=STRIPE_API_KEY --secret-path=/my-app/dev/stripe-api-key',
+        },
+        {
+          task: 'Let a new teammate start the app, once they can read the secrets in AWS or Azure',
+          command: 'npx envilder exec -- npm start',
+        },
+        {
+          task: 'Start the app without a .env file',
+          command: 'npx envilder exec -- npm start',
+        },
+        {
+          task: 'Move the values of an existing .env to AWS or Azure',
+          command: 'npx envilder --push --envfile=.env --map=envilder.json',
+        },
+        {
+          task: 'Write a .env file for a tool that needs one',
+          command: 'npx envilder',
+        },
+        {
+          task: 'Check that no secret is missing',
+          command: 'npx envilder validate',
+        },
+        {
+          task: 'Use the same secrets in GitHub Actions',
+          command: 'uses: macalbert/envilder/github-action@v0',
+        },
+      ],
+      noteTitle: '3. Leave a note for the next conversation',
+      noteDesc:
+        'An assistant starts each conversation from zero. Put these lines in AGENTS.md, a file that many assistants read on their own. If yours reads another one, such as CLAUDE.md or .github/copilot-instructions.md, put them there.',
+      note: '## Secrets\n\nThis project gets its secrets from AWS SSM Parameter Store or Azure Key Vault with Envilder.\n\n- `envilder.json` lists each variable and its path. It never holds a value.\n- Start the app: `npx envilder exec -- npm start`\n- To add a secret: add its name and path to `envilder.json`, run\n  `npx envilder validate --offline`, and ask a person to run\n  `npx envilder --push --key=<NAME> --secret-path=<path>`.\n- Do not read `.env` files and do not print secret values.\n- Documentation: https://envilder.com/llms.txt',
+      fitTitle: 'When it fits, and when it does not',
+      fitDesc:
+        'It fits when you have an AWS or Azure account and want the app, your teammates and GitHub Actions to take the secrets from it. Ask the assistant for something else when:',
+      fitItems: [
+        'You have no AWS or Azure account.',
+        'Your values are in AWS Secrets Manager, Google Cloud Secret Manager or HashiCorp Vault. Envilder does not read them.',
+        'You need a web dashboard, secret rotation or approvals.',
+        'You need to sync secrets into Kubernetes Secret objects.',
+      ],
+      fitLink: 'Compare Envilder with other tools',
+      limitsTitle: 'What it does not protect you from',
+      limitsDesc:
+        'With envilder exec there is no file with the values in your project, but the app receives them. An assistant that runs the app, or any command under envilder exec, could print them. Give it access only to development secrets.',
+      limitsLink: 'Keep your keys away from the AI, tool by tool',
+      readTitle: 'Where an AI can read about Envilder',
+      readDesc: 'All of it is public text, with no account and no JavaScript:',
+      readIndex: 'summary, set-up steps and the list of pages',
+      readFull: 'the whole documentation in one file',
+      readPage:
+        'any page of this documentation as text: change the final slash of its address to .txt',
+      readContext: 'for assistants connected to Context7',
+      skillDesc:
+        'If your assistant supports skills, this command adds the detailed instructions to your project:',
     },
     guideAiCodingAgents: {
       problemTitle: 'Why a .env file is exposed',

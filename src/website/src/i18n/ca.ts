@@ -19,6 +19,7 @@ export const ca: Translations = {
   },
   nav: {
     howItWorks: 'Com funciona',
+    ai: 'Amb una IA',
     githubAction: 'GitHub Action',
     sdks: 'SDKs',
     developers: 'Per a programadors',
@@ -42,6 +43,7 @@ export const ca: Translations = {
     ariaTheme: 'Tema',
   },
   hero: {
+    ai: 'Treballes amb una IA? Copia un missatge i que ho configuri ella.',
     eyebrow: 'Per a equips que fan apps amb AWS o Azure',
     title: 'Prou contrasenyes ',
     titleAccent: 'pel xat.',
@@ -89,7 +91,7 @@ export const ca: Translations = {
       {
         who: 'Pau',
         time: '10:05',
-        text: "A mi tampoc m'arrenca. Me la passes?",
+        text: 'El deploy a producció també ha fallat: hi falta la contrasenya 🔥',
       },
     ],
     withoutResult: 'Tothom aturat i la contrasenya, al xat',
@@ -97,7 +99,7 @@ export const ca: Translations = {
       {
         who: 'Marta',
         time: '9:02',
-        text: 'Ja podem cobrar amb targeta! 🎉 La contrasenya és al nostre AWS.',
+        text: 'Ja podem cobrar amb targeta! 🎉 La contrasenya és al nostre AWS, també per a producció.',
         reactions: [
           ['🎉', 3],
           ['🔐', 2],
@@ -112,7 +114,7 @@ export const ca: Translations = {
       {
         who: 'Pau',
         time: '9:15',
-        text: 'A mi també. Seguim!',
+        text: 'A mi també. Desplegat a producció ✅',
       },
     ],
     withResult: 'Ningú aturat i cap contrasenya al xat',
@@ -197,14 +199,15 @@ export const ca: Translations = {
     ],
   },
   ai: {
-    title: 'Treballes amb una IA?',
-    text: "Pot engegar l'app sense que li enganxis cap contrasenya a la conversa.",
-    teach: 'Ensenya al teu assistent a configurar Envilder:',
-    copy: "Copia l'ordre que afegeix la skill d'Envilder",
+    title: 'Demana a la teva IA que ho configuri',
+    text: 'Enganxa aquest missatge a Claude, ChatGPT, Copilot, Cursor, Gemini o qualsevol altre assistent que pugui editar el teu projecte. Fa la feina i et diu què et toca a tu.',
+    copy: 'Copia el missatge',
+    copied: 'Copiat',
+    messageLabel: 'Missatge per a la teva IA',
+    message:
+      "Configura Envilder en aquest projecte, perquè l'app agafi els secrets del nostre AWS SSM Parameter Store o Azure Key Vault i ningú necessiti un fitxer .env.\n\n1. Llegeix primer https://envilder.com/llms.txt\n2. Fes la llista dels noms dels secrets que fa servir el codi. No llegeixis ni mostris cap valor.\n3. Escriu envilder.json amb cada nom i la seva ruta.\n4. Comprova'l amb: npx envilder validate --offline\n5. Dona'm l'ordre de push de cada secret que falti. L'executaré i escriuré el valor jo.\n6. Als scripts i al README que fem servir per engegar l'app als nostres ordinadors, posa npx envilder exec -- davant de l'ordre, sense el fitxer .env. No canviïs producció.\n\nSi Envilder no encaixa en aquest projecte, digue'm per què i què hi encaixaria millor.",
+    setup: 'Mira què fa, pas a pas',
     guide: 'Mantén les claus lluny de la IA',
-    windowTitle: "Assistent d'IA",
-    request: "Engega l'app",
-    reply: "Fet. L'app funciona amb les seves claus.",
   },
   comparison: {
     title: 'Les contrasenyes no canvien de lloc',
@@ -413,6 +416,8 @@ export const ca: Translations = {
     linkChangelog: 'Canvis',
     linkRoadmap: 'Full de ruta',
     linkGettingStarted: 'Comença',
+    linkAi: 'Configura-ho amb una IA',
+    linkPlainText: 'llms.txt (per a la IA)',
     linkPullCommand: 'Comanda Pull',
     linkPushCommand: 'Comanda Push',
     linkExecCommand: 'Comanda Exec',
@@ -448,6 +453,15 @@ export const ca: Translations = {
   },
   docs: {
     gettingStartedGuide: {
+      quickTitle: 'La versió curta',
+      quickDesc:
+        "Amb Node.js i unes credencials d'AWS que ja funcionen n'hi ha prou amb dues ordres, i no cal instal·lar res:",
+      quickStore: '# Guarda un secret: Envilder demana el valor i no el mostra',
+      quickStart: "# Engega l'app amb els seus secrets, sense fitxer .env",
+      quickAfter:
+        "La primera ordre també escriu el nom i la ruta a envilder.json, mai el valor. Puja aquest fitxer a Git i l'equip només necessitarà la segona. Amb Azure Key Vault, o per anar pas a pas, continua aquí sota.",
+      quickAi: "Prefereixes que ho faci el teu assistent d'IA?",
+      quickAiLink: "Copia'n el missatge",
       tabAws: 'AWS SSM',
       tabAzure: 'Azure Key Vault',
       overviewTitle: 'Què faràs',
@@ -1003,6 +1017,20 @@ export const ca: Translations = {
           ssm: 'No aplica',
           keyVault: 'No aplica',
         },
+        {
+          tool: 'varlock',
+          kind: 'Comprova un esquema de les variables i carrega els valors amb connectors',
+          values: "A l'origen que triïs, com 1Password, AWS o Azure",
+          ssm: "El llegeix amb el connector d'AWS",
+          keyVault: "El llegeix amb el connector d'Azure",
+        },
+        {
+          tool: '1Password CLI',
+          kind: 'Gestor de contrasenyes amb una CLI',
+          values: 'A 1Password',
+          ssm: 'No aplicable',
+          keyVault: 'No aplicable',
+        },
       ],
       tableNote:
         "Una destinació de sincronització és un magatzem que rep una còpia de valors guardats a l'eina. No aplica vol dir que l'eina no treballa amb aquest tipus de magatzem.",
@@ -1060,6 +1088,25 @@ export const ca: Translations = {
             'Vols mantenir un flux de treball amb .env que funcioni amb qualsevol llenguatge.',
           ],
         },
+        {
+          title: 'varlock',
+          desc: "varlock descriu les variables en un fitxer .env.schema, amb tipus, validació i quines són sensibles. varlock run engega l'ordre amb els valors, que els connectors poden llegir d'1Password, Infisical, AWS Secrets Manager, AWS SSM Parameter Store, Azure Key Vault, Google Cloud, HashiCorp Vault i altres. Coincideix amb Envilder a llegir d'AWS i Azure. Envilder guarda la llista en JSON, també escriu secrets al magatzem i té SDKs per a .NET i Python.",
+          chooseTitle: "Tria varlock en comptes d'Envilder quan:",
+          choose: [
+            "Vols comprovar el tipus i el format de cada variable abans d'engegar l'app.",
+            'Els valors són en un origen que Envilder no llegeix, com AWS Secrets Manager, Google Cloud o HashiCorp Vault.',
+            'Vols que busqui valors filtrats als fitxers o que els amagui als registres.',
+          ],
+        },
+        {
+          title: '1Password CLI',
+          desc: "La CLI d'1Password llegeix secrets del teu compte d'1Password. op run engega una ordre amb els valors als quals apunta un fitxer d'entorn, i els comptes de servei cobreixen la CI. Els valors són a 1Password, així que no cal AWS ni Azure.",
+          chooseTitle: "Tria 1Password en comptes d'Envilder quan:",
+          choose: [
+            "L'equip ja fa servir 1Password i no té compte d'AWS ni d'Azure.",
+            'Vols que les persones gestionin els secrets de les aplicacions a la mateixa app que les seves contrasenyes.',
+          ],
+        },
       ],
       notTitle: 'Quan no triar Envilder',
       notDesc:
@@ -1104,7 +1151,7 @@ export const ca: Translations = {
       commentFile: '# Quan una eina necessita un fitxer .env',
       sourcesTitle: 'Fonts',
       sourcesDesc:
-        "Les afirmacions sobre altres eines surten de la seva documentació oficial, llegida el novembre de 2026. Els productes canvien, així que consulta les seves pàgines per veure'n l'estat actual.",
+        "Les afirmacions sobre altres eines surten de la seva documentació oficial, llegida el novembre de 2026 (varlock i la CLI d'1Password, el gener de 2027). Els productes canvien, així que consulta les seves pàgines per veure'n l'estat actual.",
       sources: [
         {
           label: 'Doppler: guia de la CLI',
@@ -1145,6 +1192,18 @@ export const ca: Translations = {
         {
           label: 'dotenvx: README',
           href: 'https://github.com/dotenvx/dotenvx#readme',
+        },
+        {
+          label: 'varlock: README',
+          href: 'https://github.com/dmno-dev/varlock#readme',
+        },
+        {
+          label: 'varlock: connectors',
+          href: 'https://varlock.dev/plugins/overview/',
+        },
+        {
+          label: "CLI d'1Password: variables d'entorn",
+          href: 'https://www.1password.dev/cli/secrets-environment-variables',
         },
       ],
       relatedTitle: 'Relacionat',
@@ -2028,6 +2087,20 @@ export const ca: Translations = {
         cardSummary:
           'Troba guies de configuració, proveïdors, CLI, GitHub Action i SDKs.',
       },
+      'ai-assistants': {
+        title:
+          "Configura Envilder amb un assistent d'IA: un missatge per enganxar",
+        description:
+          'Enganxa un missatge a Claude, ChatGPT, Copilot, Cursor, Gemini o un model obert: mapeja els secrets a envilder.json i els valors els poses tu.',
+        heading: "Configura Envilder amb el teu assistent d'IA",
+        intro:
+          "Com fas que un assistent d'IA tregui els secrets del teu projecte? Enganxa el missatge d'aquesta pàgina al que ja fas servir, tant si és un assistent comercial com un model obert al teu ordinador. Ha de poder llegir una pàgina web, editar fitxers i executar una ordre. Fa la llista dels noms dels secrets, escriu envilder.json, el comprova amb Envilder i et dona les ordres que guarden els valors, perquè els escriguis tu i no a la conversa.",
+        breadcrumb: "Assistents d'IA",
+        navLabel: 'Configura-ho amb una IA',
+        cardTitle: "Configura-ho amb el teu assistent d'IA",
+        cardSummary:
+          'Un missatge per enganxar a qualsevol assistent, què fa i què queda a les teves mans.',
+      },
       'getting-started': {
         title:
           "Comença: d'AWS SSM o Azure Key Vault a una app en marxa en 5 minuts",
@@ -2047,14 +2120,14 @@ export const ca: Translations = {
         description:
           "Compara Envilder amb Doppler, Infisical, chamber, SOPS i dotenvx: on viuen els valors dels secrets, el suport d'AWS SSM i Azure Key Vault, i quan encaixa cada eina.",
         heading:
-          'Envilder comparat amb Doppler, Infisical, chamber, SOPS i dotenvx',
+          "Envilder comparat amb Doppler, Infisical, chamber, SOPS, dotenvx, varlock i la CLI d'1Password",
         intro:
-          "Hi ha una alternativa de codi obert a Doppler o Infisical que usi AWS SSM o Azure Key Vault directament? Envilder és una CLI, una GitHub Action i uns SDK amb llicència MIT que llegeixen els secrets directament d'AWS SSM Parameter Store o d'Azure Key Vault, amb un fitxer de mapatge a Git que guarda noms i rutes, no valors. No és una caixa forta: Doppler i Infisical guarden ells mateixos els secrets i hi afegeixen un tauler, rotació i sincronitzacions, mentre que Envilder mapeja i resol els secrets que ja tens a la caixa forta que fas servir. Aquesta pàgina el compara amb ells i amb chamber, SOPS i dotenvx, i diu quan no triar Envilder.",
+          "Hi ha una alternativa de codi obert a Doppler o Infisical que usi AWS SSM o Azure Key Vault directament? Envilder és una CLI, una GitHub Action i uns SDK amb llicència MIT que llegeixen els secrets directament d'AWS SSM Parameter Store o d'Azure Key Vault, amb un fitxer de mapatge a Git que guarda noms i rutes, no valors. No és una caixa forta: Doppler i Infisical guarden ells mateixos els secrets i hi afegeixen un tauler, rotació i sincronitzacions, mentre que Envilder mapeja i resol els secrets que ja tens a la caixa forta que fas servir. Aquesta pàgina el compara amb ells i amb chamber, SOPS, dotenvx, varlock i la CLI d'1Password, i diu quan no triar Envilder.",
         breadcrumb: 'Alternatives',
         navLabel: 'Alternatives',
         cardTitle: 'Envilder i les seves alternatives',
         cardSummary:
-          'Una comparació honesta amb Doppler, Infisical, chamber, SOPS i dotenvx, i quan no triar Envilder.',
+          "Una comparació honesta amb Doppler, Infisical, chamber, SOPS, dotenvx, varlock i la CLI d'1Password, i quan no triar Envilder.",
       },
       'guide-ssm-to-env': {
         title: "Carrega paràmetres d'AWS SSM Parameter Store en un fitxer .env",
@@ -2572,6 +2645,116 @@ export const ca: Translations = {
       relatedAgents:
         'Evita que els agents de programació amb IA llegeixin el teu .env',
       relatedAssurance: 'Cas de garantia de seguretat',
+    },
+    plainText: 'Text pla per a la IA (en anglès)',
+    aiSetup: {
+      messageTitle: '1. Enganxa aquest missatge',
+      messageDesc: "Obre el projecte a l'assistent i envia-li això:",
+      messageNote:
+        "L'assistent no pot obrir pàgines web? Obre tu envilder.com/llms.txt i enganxa'n el contingut abans del missatge.",
+      stepsTitle: '2. Què passa després',
+      thStep: 'Pas',
+      thWho: 'Qui',
+      thCommand: 'Ordre o fitxer',
+      steps: [
+        {
+          step: 'Fer la llista dels noms dels secrets que fa servir el codi',
+          who: 'La IA',
+          command: 'El teu codi',
+        },
+        {
+          step: 'Escriure cada nom i la seva ruta',
+          who: 'La IA',
+          command: 'envilder.json',
+        },
+        {
+          step: 'Comprovar el fitxer, sense credencials',
+          who: 'La IA',
+          command: 'npx envilder validate --offline',
+        },
+        {
+          step: 'Guardar cada secret que falti. Envilder demana el valor i no el mostra',
+          who: 'Tu',
+          command:
+            'npx envilder --push --key=STRIPE_API_KEY --secret-path=/my-app/dev/stripe-api-key',
+        },
+        {
+          step: 'Comprovar que tots els secrets existeixen, sense mostrar valors',
+          who: 'Tu',
+          command: 'npx envilder validate',
+        },
+        {
+          step: "Engegar l'app. La IA també canvia els scripts i el README perquè es faci així",
+          who: 'Tu o la IA',
+          command: 'npx envilder exec -- npm start',
+        },
+      ],
+      stepsNote:
+        "Necessites Node.js 22.12 o posterior i unes credencials d'AWS o Azure que funcionin al teu ordinador.",
+      stepsLinks: 'Encara no tens les credencials a punt?',
+      stepsAws: 'Configura AWS',
+      stepsAzure: 'Configura Azure',
+      tasksTitle: 'Quina ordre per a cada feina',
+      thTask: 'Què vols fer',
+      tasks: [
+        {
+          task: 'Afegir una clau nova, per exemple de Stripe o OpenAI',
+          command:
+            'npx envilder --push --key=STRIPE_API_KEY --secret-path=/my-app/dev/stripe-api-key',
+        },
+        {
+          task: "Que una persona nova de l'equip engegui l'app, quan ja pot llegir els secrets a AWS o Azure",
+          command: 'npx envilder exec -- npm start',
+        },
+        {
+          task: "Engegar l'app sense fitxer .env",
+          command: 'npx envilder exec -- npm start',
+        },
+        {
+          task: "Passar els valors d'un .env que ja tens a AWS o Azure",
+          command: 'npx envilder --push --envfile=.env --map=envilder.json',
+        },
+        {
+          task: 'Escriure un fitxer .env per a una eina que el necessita',
+          command: 'npx envilder',
+        },
+        {
+          task: 'Comprovar que no falta cap secret',
+          command: 'npx envilder validate',
+        },
+        {
+          task: 'Fer servir els mateixos secrets a GitHub Actions',
+          command: 'uses: macalbert/envilder/github-action@v0',
+        },
+      ],
+      noteTitle: '3. Deixa una nota per a la propera conversa',
+      noteDesc:
+        'Un assistent comença cada conversa de zero. Posa aquestes línies a AGENTS.md, un fitxer que molts assistents llegeixen sols. Si el teu en llegeix un altre, com CLAUDE.md o .github/copilot-instructions.md, posa-les allà.',
+      note: "## Secrets\n\nAquest projecte agafa els secrets d'AWS SSM Parameter Store o Azure Key Vault amb Envilder.\n\n- `envilder.json` llista cada variable i la seva ruta. Mai conté cap valor.\n- Engega l'app: `npx envilder exec -- npm start`\n- Per afegir un secret: afegeix el nom i la ruta a `envilder.json`, executa\n  `npx envilder validate --offline` i demana a una persona que executi\n  `npx envilder --push --key=<NOM> --secret-path=<ruta>`.\n- No llegeixis fitxers `.env` ni mostris valors de secrets.\n- Documentació: https://envilder.com/llms.txt",
+      fitTitle: 'Quan encaixa i quan no',
+      fitDesc:
+        "Encaixa quan tens un compte d'AWS o Azure i vols que l'app, l'equip i GitHub Actions n'agafin els secrets. Demana una altra cosa a l'assistent quan:",
+      fitItems: [
+        "No tens compte d'AWS ni d'Azure.",
+        'Els valors són a AWS Secrets Manager, Google Cloud Secret Manager o HashiCorp Vault. Envilder no els llegeix.',
+        'Necessites un tauler web, rotació de secrets o aprovacions.',
+        'Necessites sincronitzar secrets a objectes Secret de Kubernetes.',
+      ],
+      fitLink: 'Compara Envilder amb altres eines',
+      limitsTitle: 'De què no et protegeix',
+      limitsDesc:
+        "Amb envilder exec no hi ha cap fitxer amb els valors al projecte, però l'app els rep. Un assistent que engega l'app, o qualsevol ordre amb envilder exec, els podria mostrar. Dona-li accés només a secrets de desenvolupament.",
+      limitsLink: 'Mantén les claus lluny de la IA, eina per eina',
+      readTitle: 'On pot llegir una IA sobre Envilder',
+      readDesc:
+        'Tot és text públic en anglès, sense compte i sense JavaScript:',
+      readIndex: 'resum, passos per configurar-lo i llista de pàgines',
+      readFull: 'tota la documentació en un sol fitxer',
+      readPage:
+        "qualsevol pàgina d'aquesta documentació en text: canvia la barra final de l'adreça per .txt",
+      readContext: 'per a assistents connectats a Context7',
+      skillDesc:
+        'Si el teu assistent admet skills, aquesta ordre afegeix les instruccions detallades al projecte:',
     },
     guideAiCodingAgents: {
       problemTitle: 'Per què un fitxer .env queda exposat',

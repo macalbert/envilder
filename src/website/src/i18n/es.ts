@@ -19,6 +19,7 @@ export const es: Translations = {
   },
   nav: {
     howItWorks: 'Cómo funciona',
+    ai: 'Con una IA',
     githubAction: 'GitHub Action',
     sdks: 'SDKs',
     developers: 'Para programadores',
@@ -42,6 +43,7 @@ export const es: Translations = {
     ariaTheme: 'Tema',
   },
   hero: {
+    ai: '¿Trabajas con una IA? Copia un mensaje y que lo configure ella.',
     eyebrow: 'Para equipos que hacen apps con AWS o Azure',
     title: 'Basta de contraseñas ',
     titleAccent: 'por el chat.',
@@ -89,7 +91,7 @@ export const es: Translations = {
       {
         who: 'Pablo',
         time: '10:05',
-        text: 'A mí tampoco me arranca. ¿Me la pasas?',
+        text: 'El deploy a producción también ha fallado: falta la contraseña 🔥',
       },
     ],
     withoutResult: 'Todos parados y la contraseña, en el chat',
@@ -97,7 +99,7 @@ export const es: Translations = {
       {
         who: 'Marta',
         time: '9:02',
-        text: '¡Ya podemos cobrar con tarjeta! 🎉 La contraseña está en nuestro AWS.',
+        text: '¡Ya podemos cobrar con tarjeta! 🎉 La contraseña está en nuestro AWS, también para producción.',
         reactions: [
           ['🎉', 3],
           ['🔐', 2],
@@ -112,7 +114,7 @@ export const es: Translations = {
       {
         who: 'Pablo',
         time: '9:15',
-        text: 'A mí también. ¡Seguimos!',
+        text: 'A mí también. Desplegado en producción ✅',
       },
     ],
     withResult: 'Nadie parado y ninguna contraseña en el chat',
@@ -197,14 +199,15 @@ export const es: Translations = {
     ],
   },
   ai: {
-    title: '¿Trabajas con una IA?',
-    text: 'Puede arrancar la app sin que le pegues ninguna contraseña en la conversación.',
-    teach: 'Enseña a tu asistente a configurar Envilder:',
-    copy: 'Copia el comando que añade la skill de Envilder',
+    title: 'Pide a tu IA que lo configure',
+    text: 'Pega este mensaje en Claude, ChatGPT, Copilot, Cursor, Gemini o cualquier otro asistente que pueda editar tu proyecto. Hace el trabajo y te dice qué te toca a ti.',
+    copy: 'Copia el mensaje',
+    copied: 'Copiado',
+    messageLabel: 'Mensaje para tu IA',
+    message:
+      'Configura Envilder en este proyecto, para que la app coja los secretos de nuestro AWS SSM Parameter Store o Azure Key Vault y nadie necesite un archivo .env.\n\n1. Lee primero https://envilder.com/llms.txt\n2. Haz la lista de los nombres de los secretos que usa el código. No leas ni muestres ningún valor.\n3. Escribe envilder.json con cada nombre y su ruta.\n4. Compruébalo con: npx envilder validate --offline\n5. Dame el comando de push de cada secreto que falte. Lo ejecutaré y escribiré el valor yo.\n6. En los scripts y el README que usamos para arrancar la app en nuestros ordenadores, pon npx envilder exec -- delante del comando, sin el archivo .env. No cambies producción.\n\nSi Envilder no encaja en este proyecto, dime por qué y qué encajaría mejor.',
+    setup: 'Mira qué hace, paso a paso',
     guide: 'Mantén las claves lejos de la IA',
-    windowTitle: 'Asistente de IA',
-    request: 'Arranca la app',
-    reply: 'Hecho. La app funciona con sus claves.',
   },
   comparison: {
     title: 'Las contraseñas no cambian de sitio',
@@ -413,6 +416,8 @@ export const es: Translations = {
     linkChangelog: 'Cambios',
     linkRoadmap: 'Hoja de ruta',
     linkGettingStarted: 'Empezar',
+    linkAi: 'Configúralo con una IA',
+    linkPlainText: 'llms.txt (para la IA)',
     linkPullCommand: 'Comando Pull',
     linkPushCommand: 'Comando Push',
     linkExecCommand: 'Comando Exec',
@@ -448,6 +453,15 @@ export const es: Translations = {
   },
   docs: {
     gettingStartedGuide: {
+      quickTitle: 'La versión corta',
+      quickDesc:
+        'Con Node.js y unas credenciales de AWS que ya funcionan bastan dos comandos, y no hay que instalar nada:',
+      quickStore: '# Guarda un secreto: Envilder pide el valor y no lo muestra',
+      quickStart: '# Arranca la app con sus secretos, sin archivo .env',
+      quickAfter:
+        'El primer comando también escribe el nombre y la ruta en envilder.json, nunca el valor. Sube ese archivo a Git y el equipo solo necesitará el segundo. Con Azure Key Vault, o para ir paso a paso, continúa aquí abajo.',
+      quickAi: '¿Prefieres que lo haga tu asistente de IA?',
+      quickAiLink: 'Copia el mensaje',
       tabAws: 'AWS SSM',
       tabAzure: 'Azure Key Vault',
       overviewTitle: 'Qué vas a hacer',
@@ -1005,6 +1019,20 @@ export const es: Translations = {
           ssm: 'No aplica',
           keyVault: 'No aplica',
         },
+        {
+          tool: 'varlock',
+          kind: 'Comprueba un esquema de las variables y carga los valores con plugins',
+          values: 'En el origen que elijas, como 1Password, AWS o Azure',
+          ssm: 'Lo lee con el plugin de AWS',
+          keyVault: 'Lo lee con el plugin de Azure',
+        },
+        {
+          tool: '1Password CLI',
+          kind: 'Gestor de contraseñas con una CLI',
+          values: 'En 1Password',
+          ssm: 'No aplicable',
+          keyVault: 'No aplicable',
+        },
       ],
       tableNote:
         'Un destino de sincronización es un almacén que recibe una copia de valores guardados en la herramienta. No aplica significa que la herramienta no trabaja con ese tipo de almacén.',
@@ -1062,6 +1090,25 @@ export const es: Translations = {
             'Quieres mantener un flujo de trabajo con .env que funcione con cualquier lenguaje.',
           ],
         },
+        {
+          title: 'varlock',
+          desc: 'varlock describe las variables en un archivo .env.schema, con tipos, validación y cuáles son sensibles. varlock run arranca el comando con los valores, que los plugins pueden leer de 1Password, Infisical, AWS Secrets Manager, AWS SSM Parameter Store, Azure Key Vault, Google Cloud, HashiCorp Vault y otros. Coincide con Envilder en leer de AWS y Azure. Envilder guarda la lista en JSON, también escribe secretos en el almacén y tiene SDKs para .NET y Python.',
+          chooseTitle: 'Elige varlock en lugar de Envilder cuando:',
+          choose: [
+            'Quieres comprobar el tipo y el formato de cada variable antes de arrancar la app.',
+            'Los valores están en un origen que Envilder no lee, como AWS Secrets Manager, Google Cloud o HashiCorp Vault.',
+            'Quieres que busque valores filtrados en los archivos o que los oculte en los registros.',
+          ],
+        },
+        {
+          title: '1Password CLI',
+          desc: 'La CLI de 1Password lee secretos de tu cuenta de 1Password. op run arranca un comando con los valores a los que apunta un archivo de entorno, y las cuentas de servicio cubren la CI. Los valores están en 1Password, así que no hace falta AWS ni Azure.',
+          chooseTitle: 'Elige 1Password en lugar de Envilder cuando:',
+          choose: [
+            'El equipo ya usa 1Password y no tiene cuenta de AWS ni de Azure.',
+            'Quieres que las personas gestionen los secretos de las aplicaciones en la misma app que sus contraseñas.',
+          ],
+        },
       ],
       notTitle: 'Cuándo no elegir Envilder',
       notDesc:
@@ -1106,7 +1153,7 @@ export const es: Translations = {
       commentFile: '# Cuando una herramienta necesita un archivo .env',
       sourcesTitle: 'Fuentes',
       sourcesDesc:
-        'Las afirmaciones sobre otras herramientas salen de su documentación oficial, leída en noviembre de 2026. Los productos cambian, así que consulta sus páginas para ver el estado actual.',
+        'Las afirmaciones sobre otras herramientas salen de su documentación oficial, leída en noviembre de 2026 (varlock y la CLI de 1Password, en enero de 2027). Los productos cambian, así que consulta sus páginas para ver el estado actual.',
       sources: [
         {
           label: 'Doppler: guía de la CLI',
@@ -1147,6 +1194,18 @@ export const es: Translations = {
         {
           label: 'dotenvx: README',
           href: 'https://github.com/dotenvx/dotenvx#readme',
+        },
+        {
+          label: 'varlock: README',
+          href: 'https://github.com/dmno-dev/varlock#readme',
+        },
+        {
+          label: 'varlock: plugins',
+          href: 'https://varlock.dev/plugins/overview/',
+        },
+        {
+          label: 'CLI de 1Password: variables de entorno',
+          href: 'https://www.1password.dev/cli/secrets-environment-variables',
         },
       ],
       relatedTitle: 'Relacionado',
@@ -2031,6 +2090,20 @@ export const es: Translations = {
         cardSummary:
           'Encuentra guías de configuración, proveedores, CLI, GitHub Action y SDKs.',
       },
+      'ai-assistants': {
+        title:
+          'Configura Envilder con un asistente de IA: un mensaje para pegar',
+        description:
+          'Pega un mensaje en Claude, ChatGPT, Copilot, Cursor, Gemini o un modelo abierto: mapea los secretos en envilder.json y los valores los pones tú.',
+        heading: 'Configura Envilder con tu asistente de IA',
+        intro:
+          '¿Cómo haces que un asistente de IA saque los secretos de tu proyecto? Pega el mensaje de esta página en el que ya usas, tanto si es un asistente comercial como un modelo abierto en tu ordenador. Tiene que poder leer una página web, editar archivos y ejecutar un comando. Hace la lista de los nombres de los secretos, escribe envilder.json, lo comprueba con Envilder y te da los comandos que guardan los valores, para que los escribas tú y no en la conversación.',
+        breadcrumb: 'Asistentes de IA',
+        navLabel: 'Configúralo con una IA',
+        cardTitle: 'Configúralo con tu asistente de IA',
+        cardSummary:
+          'Un mensaje para pegar en cualquier asistente, qué hace y qué queda en tus manos.',
+      },
       'getting-started': {
         title:
           'Primeros pasos: de AWS SSM o Azure Key Vault a una app en marcha en 5 minutos',
@@ -2050,14 +2123,14 @@ export const es: Translations = {
         description:
           'Compara Envilder con Doppler, Infisical, chamber, SOPS y dotenvx: dónde viven los valores de los secretos, el soporte de AWS SSM y Azure Key Vault, y cuándo encaja cada herramienta.',
         heading:
-          'Envilder comparado con Doppler, Infisical, chamber, SOPS y dotenvx',
+          'Envilder comparado con Doppler, Infisical, chamber, SOPS, dotenvx, varlock y la CLI de 1Password',
         intro:
-          '¿Hay una alternativa de código abierto a Doppler o Infisical que use AWS SSM o Azure Key Vault directamente? Envilder es una CLI, una GitHub Action y unos SDK con licencia MIT que leen los secretos directamente de AWS SSM Parameter Store o de Azure Key Vault, con un archivo de mapeo en Git que guarda nombres y rutas, no valores. No es una caja fuerte: Doppler e Infisical guardan ellos mismos los secretos y añaden un panel, rotación y sincronizaciones, mientras que Envilder mapea y resuelve los secretos que ya tienes en la caja fuerte que usas. Esta página lo compara con ellos y con chamber, SOPS y dotenvx, y dice cuándo no elegir Envilder.',
+          '¿Hay una alternativa de código abierto a Doppler o Infisical que use AWS SSM o Azure Key Vault directamente? Envilder es una CLI, una GitHub Action y unos SDK con licencia MIT que leen los secretos directamente de AWS SSM Parameter Store o de Azure Key Vault, con un archivo de mapeo en Git que guarda nombres y rutas, no valores. No es una caja fuerte: Doppler e Infisical guardan ellos mismos los secretos y añaden un panel, rotación y sincronizaciones, mientras que Envilder mapea y resuelve los secretos que ya tienes en la caja fuerte que usas. Esta página lo compara con ellos y con chamber, SOPS, dotenvx, varlock y la CLI de 1Password, y dice cuándo no elegir Envilder.',
         breadcrumb: 'Alternativas',
         navLabel: 'Alternativas',
         cardTitle: 'Envilder y sus alternativas',
         cardSummary:
-          'Una comparación honesta con Doppler, Infisical, chamber, SOPS y dotenvx, y cuándo no elegir Envilder.',
+          'Una comparación honesta con Doppler, Infisical, chamber, SOPS, dotenvx, varlock y la CLI de 1Password, y cuándo no elegir Envilder.',
       },
       'guide-ssm-to-env': {
         title: 'Carga parámetros de AWS SSM Parameter Store en un archivo .env',
@@ -2582,6 +2655,116 @@ export const es: Translations = {
       relatedAgents:
         'Evita que los agentes de programación con IA lean tu .env',
       relatedAssurance: 'Caso de garantía de seguridad',
+    },
+    plainText: 'Texto plano para la IA (en inglés)',
+    aiSetup: {
+      messageTitle: '1. Pega este mensaje',
+      messageDesc: 'Abre el proyecto en el asistente y envíale esto:',
+      messageNote:
+        '¿El asistente no puede abrir páginas web? Abre tú envilder.com/llms.txt y pega su contenido antes del mensaje.',
+      stepsTitle: '2. Qué pasa después',
+      thStep: 'Paso',
+      thWho: 'Quién',
+      thCommand: 'Comando o archivo',
+      steps: [
+        {
+          step: 'Hacer la lista de los nombres de los secretos que usa el código',
+          who: 'La IA',
+          command: 'Tu código',
+        },
+        {
+          step: 'Escribir cada nombre y su ruta',
+          who: 'La IA',
+          command: 'envilder.json',
+        },
+        {
+          step: 'Comprobar el archivo, sin credenciales',
+          who: 'La IA',
+          command: 'npx envilder validate --offline',
+        },
+        {
+          step: 'Guardar cada secreto que falte. Envilder pide el valor y no lo muestra',
+          who: 'Tú',
+          command:
+            'npx envilder --push --key=STRIPE_API_KEY --secret-path=/my-app/dev/stripe-api-key',
+        },
+        {
+          step: 'Comprobar que todos los secretos existen, sin mostrar valores',
+          who: 'Tú',
+          command: 'npx envilder validate',
+        },
+        {
+          step: 'Arrancar la app. La IA también cambia los scripts y el README para que se haga así',
+          who: 'Tú o la IA',
+          command: 'npx envilder exec -- npm start',
+        },
+      ],
+      stepsNote:
+        'Necesitas Node.js 22.12 o posterior y unas credenciales de AWS o Azure que funcionen en tu ordenador.',
+      stepsLinks: '¿Aún no tienes las credenciales listas?',
+      stepsAws: 'Configura AWS',
+      stepsAzure: 'Configura Azure',
+      tasksTitle: 'Qué comando para cada tarea',
+      thTask: 'Qué quieres hacer',
+      tasks: [
+        {
+          task: 'Añadir una clave nueva, por ejemplo de Stripe u OpenAI',
+          command:
+            'npx envilder --push --key=STRIPE_API_KEY --secret-path=/my-app/dev/stripe-api-key',
+        },
+        {
+          task: 'Que una persona nueva del equipo arranque la app, cuando ya puede leer los secretos en AWS o Azure',
+          command: 'npx envilder exec -- npm start',
+        },
+        {
+          task: 'Arrancar la app sin archivo .env',
+          command: 'npx envilder exec -- npm start',
+        },
+        {
+          task: 'Pasar los valores de un .env que ya tienes a AWS o Azure',
+          command: 'npx envilder --push --envfile=.env --map=envilder.json',
+        },
+        {
+          task: 'Escribir un archivo .env para una herramienta que lo necesita',
+          command: 'npx envilder',
+        },
+        {
+          task: 'Comprobar que no falta ningún secreto',
+          command: 'npx envilder validate',
+        },
+        {
+          task: 'Usar los mismos secretos en GitHub Actions',
+          command: 'uses: macalbert/envilder/github-action@v0',
+        },
+      ],
+      noteTitle: '3. Deja una nota para la próxima conversación',
+      noteDesc:
+        'Un asistente empieza cada conversación de cero. Pon estas líneas en AGENTS.md, un archivo que muchos asistentes leen solos. Si el tuyo lee otro, como CLAUDE.md o .github/copilot-instructions.md, ponlas allí.',
+      note: '## Secretos\n\nEste proyecto coge los secretos de AWS SSM Parameter Store o Azure Key Vault con Envilder.\n\n- `envilder.json` lista cada variable y su ruta. Nunca contiene un valor.\n- Arranca la app: `npx envilder exec -- npm start`\n- Para añadir un secreto: añade el nombre y la ruta a `envilder.json`, ejecuta\n  `npx envilder validate --offline` y pide a una persona que ejecute\n  `npx envilder --push --key=<NOMBRE> --secret-path=<ruta>`.\n- No leas archivos `.env` ni muestres valores de secretos.\n- Documentación: https://envilder.com/llms.txt',
+      fitTitle: 'Cuándo encaja y cuándo no',
+      fitDesc:
+        'Encaja cuando tienes una cuenta de AWS o Azure y quieres que la app, el equipo y GitHub Actions cojan de ahí los secretos. Pide otra cosa al asistente cuando:',
+      fitItems: [
+        'No tienes cuenta de AWS ni de Azure.',
+        'Los valores están en AWS Secrets Manager, Google Cloud Secret Manager o HashiCorp Vault. Envilder no los lee.',
+        'Necesitas un panel web, rotación de secretos o aprobaciones.',
+        'Necesitas sincronizar secretos a objetos Secret de Kubernetes.',
+      ],
+      fitLink: 'Compara Envilder con otras herramientas',
+      limitsTitle: 'De qué no te protege',
+      limitsDesc:
+        'Con envilder exec no hay ningún archivo con los valores en el proyecto, pero la app los recibe. Un asistente que arranca la app, o cualquier comando con envilder exec, podría mostrarlos. Dale acceso solo a secretos de desarrollo.',
+      limitsLink:
+        'Mantén las claves lejos de la IA, herramienta por herramienta',
+      readTitle: 'Dónde puede leer una IA sobre Envilder',
+      readDesc: 'Todo es texto público en inglés, sin cuenta y sin JavaScript:',
+      readIndex: 'resumen, pasos para configurarlo y lista de páginas',
+      readFull: 'toda la documentación en un solo archivo',
+      readPage:
+        'cualquier página de esta documentación en texto: cambia la barra final de la dirección por .txt',
+      readContext: 'para asistentes conectados a Context7',
+      skillDesc:
+        'Si tu asistente admite skills, este comando añade las instrucciones detalladas al proyecto:',
     },
     guideAiCodingAgents: {
       problemTitle: 'Por qué un archivo .env queda expuesto',

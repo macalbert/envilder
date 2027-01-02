@@ -1,5 +1,6 @@
 export interface NavLinks {
   howItWorks: string;
+  ai: string;
   githubAction: string;
   sdks: string;
   developers: string;
@@ -25,6 +26,7 @@ export interface ThemeTranslations {
 }
 
 export interface HeroTranslations {
+  ai: string;
   eyebrow: string;
   title: string;
   titleAccent: string;
@@ -81,12 +83,12 @@ export interface FaqTranslations {
 export interface AiTranslations {
   title: string;
   text: string;
-  teach: string;
   copy: string;
+  copied: string;
+  messageLabel: string;
+  message: string;
+  setup: string;
   guide: string;
-  windowTitle: string;
-  request: string;
-  reply: string;
 }
 
 export interface ComparisonTranslations {
@@ -210,6 +212,8 @@ export interface FooterTranslations {
   linkChangelog: string;
   linkRoadmap: string;
   linkGettingStarted: string;
+  linkAi: string;
+  linkPlainText: string;
   linkPullCommand: string;
   linkPushCommand: string;
   linkExecCommand: string;
@@ -255,6 +259,13 @@ export interface DocsPageTranslations {
 }
 
 export interface GettingStartedGuideTranslations {
+  quickTitle: string;
+  quickDesc: string;
+  quickStore: string;
+  quickStart: string;
+  quickAfter: string;
+  quickAi: string;
+  quickAiLink: string;
   tabAws: string;
   tabAzure: string;
   overviewTitle: string;
@@ -543,6 +554,41 @@ export interface GuideAzureKeyVaultToEnvTranslations {
   relatedPush: string;
   relatedExec: string;
   relatedMap: string;
+}
+
+export interface AiSetupTranslations {
+  messageTitle: string;
+  messageDesc: string;
+  messageNote: string;
+  stepsTitle: string;
+  thStep: string;
+  thWho: string;
+  thCommand: string;
+  steps: { step: string; who: string; command: string }[];
+  stepsNote: string;
+  stepsLinks: string;
+  stepsAws: string;
+  stepsAzure: string;
+  tasksTitle: string;
+  thTask: string;
+  tasks: { task: string; command: string }[];
+  noteTitle: string;
+  noteDesc: string;
+  note: string;
+  fitTitle: string;
+  fitDesc: string;
+  fitItems: string[];
+  fitLink: string;
+  limitsTitle: string;
+  limitsDesc: string;
+  limitsLink: string;
+  readTitle: string;
+  readDesc: string;
+  readIndex: string;
+  readFull: string;
+  readPage: string;
+  readContext: string;
+  skillDesc: string;
 }
 
 export interface AlternativesTranslations {
@@ -1234,6 +1280,9 @@ export interface DocsTranslations {
   customProviderGuide: CustomProviderGuideTranslations;
   troubleshooting: TroubleshootingTranslations;
   securityPage: SecurityPageTranslations;
+  /** Link to the English plain text copy of the page. */
+  plainText: string;
+  aiSetup: AiSetupTranslations;
   guideAiCodingAgents: GuideAiCodingAgentsTranslations;
   /** Labels for links from existing pages to troubleshooting, security and the AI agents guide. */
   crossLinks: CrossLinkTranslations;
@@ -1246,6 +1295,7 @@ export interface DocsTranslations {
   pages: Record<
     | 'hub'
     | 'getting-started'
+    | 'ai-assistants'
     | 'alternatives'
     | 'guide-ssm-to-env'
     | 'guide-azure-key-vault-to-env'

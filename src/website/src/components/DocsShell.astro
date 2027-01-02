@@ -22,6 +22,8 @@ const navGroups = docsNavGroups.map((group) => ({
 }));
 
 const articleRoutes = docsArticleRoutes;
+const route = docsArticleRoutes.find(({ key }) => key === routeKey);
+const plainTextPath = route ? route.path.replace(/\/$/, '.txt') : '/llms.txt';
 ---
 
 <main class="docs-page" id="main-content">
@@ -79,6 +81,7 @@ const articleRoutes = docsArticleRoutes;
             <span aria-current="page">{page.breadcrumb}</span>
           </>
         )}
+        <a class="plain-text" href={plainTextPath} hreflang="en">{t.docs.plainText}</a>
       </nav>
       <header class="docs-header">
         <h1><span class="accent">{page.heading}</span></h1>
@@ -121,11 +124,9 @@ const articleRoutes = docsArticleRoutes;
   }
 
   .nav-section-title {
-    font-family: var(--font-pixel);
-    font-size: 0.5rem;
-    color: var(--color-primary);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-text);
     margin-bottom: var(--space-sm);
     margin-top: var(--space-lg);
   }
@@ -136,10 +137,9 @@ const articleRoutes = docsArticleRoutes;
 
   .docs-nav a {
     display: block;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.9rem;
     color: var(--color-text-muted);
-    padding: 3px 0 var(--space-sm);
+    padding: var(--space-xs) 0;
     border-left: 2px solid transparent;
     padding-left: var(--space-sm);
     transition: color var(--transition-fast), border-color var(--transition-fast);
@@ -157,8 +157,8 @@ const articleRoutes = docsArticleRoutes;
 
   .docs-mobile-select select {
     width: 100%;
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-family: var(--font-body);
+    font-size: 1rem;
     color: var(--color-text);
     background: var(--color-surface);
     border: 2px solid var(--color-border);
@@ -174,14 +174,19 @@ const articleRoutes = docsArticleRoutes;
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs);
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.9rem;
     color: var(--color-text-muted);
     margin-bottom: var(--space-lg);
   }
 
   .breadcrumb a {
     color: var(--color-text-muted);
+  }
+
+  .breadcrumb .plain-text {
+    margin-left: auto;
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .breadcrumb a:hover {
@@ -197,9 +202,10 @@ const articleRoutes = docsArticleRoutes;
   }
 
   .docs-intro {
+    max-width: 62ch;
     margin-top: var(--space-md);
-    font-size: 1rem;
-    color: var(--color-text-muted);
+    font-size: 1.1rem;
+    color: var(--color-text);
   }
 
   .sr-only {
@@ -221,6 +227,11 @@ const articleRoutes = docsArticleRoutes;
 
     .docs-sidebar {
       display: none;
+    }
+
+    .breadcrumb .plain-text {
+      margin-left: 0;
+      flex-basis: 100%;
     }
 
     .docs-mobile-select {

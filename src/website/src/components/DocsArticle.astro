@@ -2,7 +2,9 @@
 import type { DocsArticleRouteKey } from '../i18n/docs-routes';
 import { docsRouteManifest } from '../i18n/docs-routes';
 import { localizedPath, useTranslations } from '../i18n/utils';
+import AiMessage from './AiMessage.astro';
 import CodeBlock from './CodeBlock.astro';
+import Command from './Command.astro';
 import DocsShell from './DocsShell.astro';
 import TabbedCodeBlock from './TabbedCodeBlock.astro';
 
@@ -925,7 +927,15 @@ await Envilder.fromMapFile('envilder.json')
   .withContractValidation()
   .inject();`;
 
+const setup = t.docs.aiSetup;
 const gs = t.docs.gettingStartedGuide;
+const gsQuick = [
+  gs.quickStore,
+  'npx envilder --push --key=STRIPE_API_KEY --secret-path=/my-app/dev/stripe-api-key',
+  '',
+  gs.quickStart,
+  'npx envilder exec -- npm start',
+].join('\n');
 const cp = t.docs.customProviderGuide;
 const mf = t.docs.mapFileReference;
 
@@ -1791,6 +1801,14 @@ const aiErrors = [
 <DocsShell lang={lang} routeKey={routeKey}>
   {routeKey === 'getting-started' && (
     <>
+      <section id="quick" class="docs-section">
+        <h2>{gs.quickTitle}</h2>
+        <p>{gs.quickDesc}</p>
+        <CodeBlock lang="bash" code={gsQuick} />
+        <p>{gs.quickAfter}</p>
+        <p>{gs.quickAi} <a href={localizedPath(lang, '/docs/ai-assistants/')}>{gs.quickAiLink}</a></p>
+      </section>
+
       <section id="overview" class="docs-section">
         <h2>{gs.overviewTitle}</h2>
         <ol class="docs-list">
@@ -1886,6 +1904,79 @@ const aiErrors = [
           <li><a href={localizedPath(lang, '/docs/security/')}>{xl.security}</a></li>
         </ul>
         <p class="note">{gs.starNote} <a href="https://github.com/macalbert/envilder" target="_blank" rel="noopener noreferrer">{gs.starLink}</a></p>
+      </section>
+    </>
+  )}
+
+  {routeKey === 'ai-assistants' && (
+    <>
+      <section id="message" class="docs-section">
+        <h2>{setup.messageTitle}</h2>
+        <p>{setup.messageDesc}</p>
+        <div class="docs-message"><AiMessage lang={lang} /></div>
+        <p class="note">{setup.messageNote}</p>
+      </section>
+
+      <section id="steps" class="docs-section">
+        <h2>{setup.stepsTitle}</h2>
+        <table class="docs-table docs-table-stacked">
+          <thead>
+            <tr><th>{setup.thStep}</th><th>{setup.thWho}</th><th>{setup.thCommand}</th></tr>
+          </thead>
+          <tbody>
+            {setup.steps.map((row, index) => (
+              <tr><td>{row.step}</td><td><strong>{row.who}</strong></td><td>{index === 0 ? row.command : <Command text={row.command} />}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p>{setup.stepsNote} {setup.stepsLinks} <a href={localizedPath(lang, '/docs/providers/aws-ssm/')}>{setup.stepsAws}</a> · <a href={localizedPath(lang, '/docs/providers/azure-key-vault/')}>{setup.stepsAzure}</a></p>
+      </section>
+
+      <section id="note" class="docs-section">
+        <h2>{setup.noteTitle}</h2>
+        <p>{setup.noteDesc}</p>
+        <CodeBlock lang="text" filename="AGENTS.md" code={setup.note} />
+        <p>{setup.skillDesc}</p>
+        <CodeBlock lang="bash" code="npx skills add macalbert/envilder --skill envilder" />
+      </section>
+
+      <section id="tasks" class="docs-section">
+        <h2>{setup.tasksTitle}</h2>
+        <table class="docs-table docs-table-stacked">
+          <thead>
+            <tr><th>{setup.thTask}</th><th>{setup.thCommand}</th></tr>
+          </thead>
+          <tbody>
+            {setup.tasks.map((row) => (
+              <tr><td>{row.task}</td><td><Command text={row.command} /></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section id="fit" class="docs-section">
+        <h2>{setup.fitTitle}</h2>
+        <p>{setup.fitDesc}</p>
+        <ul class="docs-list">
+          {setup.fitItems.map((item) => <li>{item}</li>)}
+        </ul>
+        <p><a href={localizedPath(lang, '/docs/alternatives/')}>{setup.fitLink}</a></p>
+      </section>
+
+      <section id="limits" class="docs-section">
+        <h2>{setup.limitsTitle}</h2>
+        <p>{setup.limitsDesc} <a href={localizedPath(lang, '/docs/guides/ai-coding-agents-env/')}>{setup.limitsLink}</a></p>
+      </section>
+
+      <section id="read" class="docs-section">
+        <h2>{setup.readTitle}</h2>
+        <p>{setup.readDesc}</p>
+        <ul class="docs-list">
+          <li><a href="/llms.txt">envilder.com/llms.txt</a>: {setup.readIndex}</li>
+          <li><a href="/llms-full.txt">envilder.com/llms-full.txt</a>: {setup.readFull}</li>
+          <li><a href="/docs/getting-started.txt">envilder.com/docs/getting-started.txt</a>: {setup.readPage}</li>
+          <li><a href="https://context7.com/macalbert/envilder" rel="noopener">context7.com/macalbert/envilder</a>: {setup.readContext}</li>
+        </ul>
       </section>
     </>
   )}
@@ -2165,6 +2256,10 @@ const aiErrors = [
         - chamber: https://github.com/segmentio/chamber#readme
         - SOPS: https://getsops.io/docs/
         - dotenvx: https://github.com/dotenvx/dotenvx#readme
+        Read in January 2027:
+        - varlock: https://github.com/dmno-dev/varlock#readme
+          https://varlock.dev/plugins/overview/
+        - 1Password CLI: https://www.1password.dev/cli/secrets-environment-variables
       */}
       <section id="what-envilder-is" class="docs-section">
         <h2>{alt.whatTitle}</h2>
@@ -4710,8 +4805,8 @@ jobs:
     margin-bottom: var(--space-3xl);
     padding-top: var(--space-lg);
     border-top: 1px solid var(--color-border);
+    overflow-wrap: break-word;
   }
-
 
   .docs-section h2 {
     font-size: clamp(1.4rem, 2.5vw, 1.75rem);
@@ -4727,8 +4822,8 @@ jobs:
 
   .docs-section p,
   .docs-section :global(.tabbed-code-note) {
-    font-size: 0.92rem;
-    color: var(--color-text-muted);
+    max-width: 70ch;
+    color: var(--color-text);
     margin-bottom: var(--space-lg);
     line-height: 1.7;
   }
@@ -4751,19 +4846,29 @@ jobs:
     margin-bottom: var(--space-lg);
   }
 
+  .docs-message {
+    max-width: 46rem;
+    margin-bottom: var(--space-lg);
+  }
+
   /* -- Lists -- */
   .docs-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
+    max-width: 70ch;
     margin-bottom: var(--space-xl);
+    padding-left: 1.4em;
+  }
+
+  .docs-list li + li {
+    margin-top: var(--space-sm);
+  }
+
+  .docs-list li::marker {
+    color: var(--color-primary);
   }
 
   .docs-list li {
-    font-size: 0.92rem;
-    color: var(--color-text-muted);
-    line-height: 1.6;
+    color: var(--color-text);
+    line-height: 1.65;
   }
 
   .docs-list li strong {
@@ -4779,29 +4884,27 @@ jobs:
     width: 100%;
     border-collapse: collapse;
     margin-bottom: var(--space-xl);
-    font-size: 0.85rem;
+    font-size: 0.95rem;
   }
 
   .docs-table th {
-    font-family: var(--font-pixel);
-    font-size: 0.5rem;
+    font-weight: 600;
     color: var(--color-primary);
     text-align: left;
     padding: var(--space-sm) var(--space-md);
     border-bottom: 2px solid var(--color-border);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
 
   .docs-table td {
     padding: var(--space-sm) var(--space-md);
     border-bottom: 1px solid var(--color-border);
-    color: var(--color-text-muted);
+    color: var(--color-text);
     vertical-align: top;
   }
 
-  .docs-table code {
-    font-size: 0.82rem;
+  .docs-table :global(code) {
+    overflow-wrap: anywhere;
+    font-size: 0.88rem;
     background: var(--color-surface);
     padding: 1px 5px;
     border-radius: 3px;
@@ -4862,8 +4965,8 @@ jobs:
   }
 
   .callout div {
-    font-size: 0.88rem;
-    color: var(--color-text-muted);
+    font-size: 0.95rem;
+    color: var(--color-text);
     line-height: 1.6;
   }
 
@@ -4874,9 +4977,8 @@ jobs:
   /* -- Note -- */
   .docs-section p.note,
   .docs-section :global(.tabbed-code-note) {
-    font-size: 0.85rem;
+    font-size: 0.95rem;
     color: var(--color-text-muted);
-    font-style: italic;
     padding-left: var(--space-md);
     border-left: 2px solid var(--color-border);
   }
@@ -4987,13 +5089,12 @@ jobs:
 
   .pager-dir {
     font-family: var(--font-mono);
-    font-size: 0.7rem;
+    font-size: 0.85rem;
     color: var(--color-text-muted);
   }
 
   .pager-title {
-    font-family: var(--font-pixel);
-    font-size: 0.5rem;
+    font-weight: 600;
     color: var(--color-primary);
     line-height: 1.4;
   }
@@ -5004,8 +5105,41 @@ jobs:
       overflow-x: auto;
     }
 
-    .docs-table td:first-child {
-      white-space: nowrap;
+    .docs-table td:not(:first-child) {
+      min-width: 9rem;
+    }
+
+    .docs-table td:first-child:has(code) {
+      min-width: 9.75rem;
+    }
+
+    .docs-table :global(code) {
+      overflow-wrap: normal;
+    }
+
+    .docs-table-stacked tbody,
+    .docs-table-stacked tr,
+    .docs-table-stacked td {
+      display: block;
+    }
+
+    .docs-table-stacked thead {
+      display: none;
+    }
+
+    .docs-table-stacked tr {
+      padding: var(--space-md) 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .docs-table-stacked tr td {
+      min-width: 0;
+      padding: var(--space-xs) 0;
+      border: 0;
+    }
+
+    .docs-table-stacked :global(code) {
+      overflow-wrap: anywhere;
     }
 
     .multi-env-grid {

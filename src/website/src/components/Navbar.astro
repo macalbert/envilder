@@ -19,6 +19,7 @@ const starLabel = starCount
 
 const navLinks = [
   { label: t.nav.howItWorks, href: localizedPath(lang, '/#how-it-works') },
+  { label: t.nav.ai, href: localizedPath(lang, '/#ai') },
   { label: t.nav.developers, href: localizedPath(lang, '/#developers') },
   { label: t.nav.changelog, href: localizedPath(lang, '/changelog/') },
 ];
@@ -232,10 +233,8 @@ const docsDropdown = docsNavGroups.map((group) => ({
   }
 
   .nav-dropdown-group-title {
-    font-family: var(--font-pixel);
-    font-size: 0.5rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
     color: var(--color-primary);
     padding: var(--space-xs) var(--space-md);
     white-space: nowrap;

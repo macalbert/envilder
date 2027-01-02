@@ -39,6 +39,7 @@ const downloads = displayDownloads(await getAdoptionStats(), lang);
           {t.demo.play}
         </a>
       </div>
+      <p class="hero-ai"><a href="#ai">{t.hero.ai}</a></p>
       <p class="hero-note">
         {t.hero.free}<span data-downloads={t.hero.downloads} hidden={!downloads}>&nbsp;· <span data-downloads-text>{t.hero.downloads.replace('{count}', downloads)}</span></span>
       </p>
@@ -116,8 +117,17 @@ const downloads = displayDownloads(await getAdoptionStats(), lang);
     gap: var(--space-md);
   }
 
-  .hero-note {
+  .hero-ai {
     margin-top: var(--space-lg);
+  }
+
+  .hero-ai a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .hero-note {
+    margin-top: var(--space-sm);
     font-size: 0.95rem;
   }
 
