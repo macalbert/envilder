@@ -1572,7 +1572,7 @@ export const ca: Translations = {
       pointRealAwsWarn:
         "Defineix les quatre al mateix shell. Sense AWS_ENDPOINT_URL, Envilder crida l'AWS real amb les credencials fictícies i falla amb The security token included in the request is invalid. Mantén igualment les credencials fictícies: així una errada a l'endpoint mai no pot arribar a un compte real.",
       pointGitBashNote:
-        'A Git Bash a Windows, un argument que comença per / com --secret-path=/my-app/test/db-password es reescriu com una ruta de Windows abans que Envilder el vegi, i el fitxer de mapa acaba amb una ruta C:/Program Files/Git/.... Defineix abans MSYS_NO_PATHCONV=1, o usa PowerShell.',
+        'A Git Bash a Windows, un argument que comença per / com --secret-path=/my-app/test/db-password es reescriu com una ruta de Windows abans que Envilder el vegi, i el push fa servir un nom equivocat: C:/Program Files/Git/.... Defineix abans MSYS_NO_PATHCONV=1, o usa PowerShell.',
       seedTitle: 'Sembra els paràmetres de prova',
       seedDesc:
         "Escriu els valors que llegirà Envilder. Un push per variable crea el paràmetre a LocalStack i desa la relació al fitxer de mapa, així que no l'has d'escriure a mà. --push s'escriu expressament tot i que un push amb --key, --value i --secret-path no el necessita:",

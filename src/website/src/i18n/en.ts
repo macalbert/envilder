@@ -1565,7 +1565,7 @@ export const en: Translations = {
       pointRealAwsWarn:
         'Set all four in the same shell. Without AWS_ENDPOINT_URL, Envilder calls real AWS with the dummy credentials and fails with The security token included in the request is invalid. Keep the dummy credentials anyway: a typo in the endpoint can then never reach a real account.',
       pointGitBashNote:
-        'In Git Bash on Windows, an argument that starts with / such as --secret-path=/my-app/test/db-password is rewritten into a Windows path before Envilder sees it, and the map file ends up with a C:/Program Files/Git/... path. Set MSYS_NO_PATHCONV=1 first, or use PowerShell.',
+        'In Git Bash on Windows, an argument that starts with / such as --secret-path=/my-app/test/db-password is rewritten into a Windows path before Envilder sees it, so the push uses a wrong name: C:/Program Files/Git/.... Set MSYS_NO_PATHCONV=1 first, or use PowerShell.',
       seedTitle: 'Seed the test parameters',
       seedDesc:
         'Write the values Envilder will read. One push per variable creates the parameter in LocalStack and records the mapping in the map file, so you do not write it by hand. --push is written out although a push with --key, --value and --secret-path does not need it:',
