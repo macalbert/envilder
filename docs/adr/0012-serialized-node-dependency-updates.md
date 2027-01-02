@@ -18,8 +18,11 @@ routine production changes and creating avoidable manual work.
 
 ## Decision
 
-Node.js version updates are configured as one Dependabot `npm` entry covering
-the root package, Node.js SDK, and Node.js SDK tests. It follows these rules:
+Node.js version updates are configured as one Dependabot `npm` entry for the
+repository root. From there Dependabot reads every pnpm workspace package, so
+the packages are not listed as separate directories: when they were, refreshing
+a pull request opened a second one with the same content instead of updating it.
+The entry follows these rules:
 
 1. Dependabot opens at most one Node.js version-update pull request at a time.
 2. Minor and patch updates in each manifest are matched by one
