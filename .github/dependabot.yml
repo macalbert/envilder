@@ -6,10 +6,9 @@
 version: 2
 updates:
 - package-ecosystem: npm
-  directories:
-  - "/"
-  - "/src/sdks/nodejs"
-  - "/tests/sdks/nodejs"
+  # The root covers every pnpm workspace package. Listing them here too makes
+  # Dependabot open a duplicate PR when it refreshes one (ADR-0012).
+  directory: "/"
   pull-request-branch-name:
     separator: "/"
   schedule:
