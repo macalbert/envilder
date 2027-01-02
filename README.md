@@ -22,6 +22,9 @@ If Envilder helps you, a [star on GitHub](https://github.com/macalbert/envilder)
 
 ![A teammate starts the app and it stops because API_KEY is missing. One envilder command stores the key in the cloud and creates envilder.json. The teammate runs envilder exec and the app starts, without a .env file.](https://files.envilder.com/envilder-cli-first-secret-v1.gif)
 
+**To do the same you need** Node.js 22.12 or later, an AWS or Azure account, and permission for each teammate to read
+the secrets in it. [Set up access](docs/requirements-installation.md#4-set-up-iam-permissions).
+
 ## Why Envilder?
 
 Your new developer joins the team. They need environment variables to run the app locally.
@@ -144,7 +147,8 @@ npx envilder --push --key=DB_PASSWORD --secret-path=/my-app/db/password
 # ✓ Added DB_PASSWORD to envilder.json
 ```
 
-The secrets are stored in AWS SSM, and `envilder.json` now maps each variable to its secret path:
+The secrets are stored in AWS SSM, encrypted as `SecureString` parameters, and `envilder.json` now maps each variable
+to its secret path:
 
 ```json
 {
@@ -157,6 +161,8 @@ The values are never written to the file, so it is safe to commit and review in 
 in the cloud, write the same file by hand instead. Use `--map=<file>` to write a different file, or
 `--no-map-update` to push without touching any map file.
 See the [Push Command Guide](docs/push-command.md#single-variable-push) for the details.
+
+**A push to a path that already has a value replaces that value, without asking first.**
 
 > 💡 Using Azure Key Vault? Add `--provider=azure --vault-url=https://my-vault.vault.azure.net` to the first push
 > and Envilder writes the matching `$config`. See [Mapping File Format](#️-mapping-file-format) below.
@@ -186,6 +192,22 @@ Nothing is written to disk. Envilder options go before the command (or before an
 after belongs to your command. Exec mode is fail-closed: the command does not start if any secret is missing.
 It is not a sandbox: your command and everything it starts can read the secrets.
 
+Your app can use any language. Node.js is only needed to run Envilder:
+
+```bash
+npx envilder exec -- php -S localhost:8000 -t public
+npx envilder exec -- ./mvnw spring-boot:run
+npx envilder exec -- cargo run
+npx envilder exec -- dotnet run
+```
+
+To keep dev and production apart, use one map file for each and choose it when you start the app:
+
+```bash
+npx envilder exec --map=envilder.dev.json -- npm run dev
+npx envilder exec --map=envilder.production.json -- npm start
+```
+
 📖 See the [Exec Command Guide](docs/exec-command.md) for exit codes, signals and GitHub Actions masking.
 
 ### 5. Need a `.env` file? Pull it
@@ -203,9 +225,13 @@ Add `.env` to `.gitignore` and treat it as a secret.
 
 ### 🎥 See it in action
 
-A teammate merged code that needs one more key, and your app stops. See how you get that key without asking anyone:
+Your project already uses Envilder, and you start the app with a `.env` file you pulled some time ago. A teammate stores
+a new key in AWS and merges code that needs it, so your app stops. See how you get that key without asking anyone:
 
 ![After a git pull the app stops because the .env has no PAYMENTS_KEY. The same app started with envilder exec reads the map, gets the three keys from AWS and starts.](https://files.envilder.com/envilder-cli-new-key-v2.gif)
+
+This works because your AWS account can read the new key. Once you start the app with `envilder exec`, delete the old
+`.env` file: Envilder does not remove it.
 
 More demos, one for each task: [pull](docs/pull-command.md), [push](docs/push-command.md),
 [exec](docs/exec-command.md) and [validate](docs/validate-command.md).

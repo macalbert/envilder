@@ -324,6 +324,9 @@ in later versions; existing fields keep their meaning.
 
 ![The command envilder validate --offline checks envilder.json without calling AWS, and --format=json prints the result as JSON.](https://files.envilder.com/envilder-cli-validate-offline-v2.gif)
 
+`--offline` only finds mistakes in the file itself. A path that does not exist in AWS still passes: run
+`envilder validate` without `--offline` to find it.
+
 </details>
 
 ```yaml
