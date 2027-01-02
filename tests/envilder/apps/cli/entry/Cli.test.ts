@@ -53,6 +53,9 @@ function patchWithMocks() {
 const REQUIRED_OPTIONS =
   'Single-secret push requires non-empty --key, --value, and --secret-path.';
 
+const WINDOWS_PATH =
+  'Invalid --secret-path value: it is a Windows path. Nothing was pushed.';
+
 function fakeTerminal(): PassThrough {
   return Object.assign(new PassThrough(), {
     isTTY: true,
@@ -908,6 +911,29 @@ describe('Cli single-secret push without a value', () => {
     // Assert
     await expect(action).rejects.toThrow(REQUIRED_OPTIONS);
     expect(screen).toEqual([]);
+  });
+
+  it.each([
+    [
+      'TheValueIsGiven',
+      ['--key=A', '--value=fake', '--secret-path=C:/Program Files/Git/app/a'],
+    ],
+    [
+      'TheValueIsLeftOut',
+      ['--key=A', '--secret-path=C:/Program Files/Git/app/a'],
+    ],
+    [
+      'TheDeprecatedAliasIsUsed',
+      ['--key=A', '--value=fake', '--ssm-path=D:/app/a'],
+    ],
+  ])('Should_RejectAWindowsSecretPath_When_%s', async (_name, options) => {
+    // Act
+    const action = run(options);
+
+    // Assert
+    await expect(action).rejects.toThrow(WINDOWS_PATH);
+    expect(screen).toEqual([]);
+    expect(setSecret).not.toHaveBeenCalled();
   });
 
   it('Should_NotAsk_When_TheValueIsGiven', async () => {

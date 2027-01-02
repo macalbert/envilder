@@ -197,6 +197,8 @@ const WITHOUT_VALUE: [&str; 2] = ["--key=API_KEY", "--secret-path=/fake/key"];
 const REQUIRED_OPTIONS: &str =
     "Single-secret push requires non-empty --key, --value, and --secret-path.";
 
+const WINDOWS_PATH: &str = "Invalid --secret-path value: it is a Windows path. Nothing was pushed.";
+
 fn on_a_terminal(typed: HiddenLineOutcome) -> CliRun {
     CliRun {
         console: FakeConsole {
@@ -320,4 +322,27 @@ fn Should_FailWithoutAsking_When_TheValueIsEmpty() {
     // Assert
     assert_eq!(actual.exit_code, 1);
     assert!(actual.stderr.contains(REQUIRED_OPTIONS));
+}
+
+#[test]
+fn Should_PushNothing_When_TheSecretPathIsAWindowsPath() {
+    // Arrange
+    let cases = [
+        vec!["--key=A", "--value=fake", "--secret-path=C:/Git/app/a"],
+        vec!["--key=A", "--secret-path=C:/Git/app/a"],
+        vec!["--key=A", "--value=fake", "--ssm-path=D:/app/a"],
+    ];
+
+    for arguments in cases {
+        let sut = on_a_terminal(HiddenLineOutcome::Value("fake".to_owned()));
+
+        // Act
+        let actual = sut.run(&arguments);
+
+        // Assert
+        assert_eq!(actual.exit_code, 1);
+        assert!(actual.stderr.contains(WINDOWS_PATH), "{}", actual.stderr);
+        assert!(!actual.stderr.contains("hidden"));
+        assert_eq!(sut.files.get("envilder.json"), None);
+    }
 }

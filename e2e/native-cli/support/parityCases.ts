@@ -153,6 +153,10 @@ const USAGE_ERRORS: readonly ParityCase[] = [
     name: 'SingleSecretValueIsBlankWithoutATerminal',
     args: ['--key=A', '--value=', '--secret-path=/a'],
   },
+  {
+    name: 'SecretPathIsAWindowsPath',
+    args: ['--key=A', '--value=a', '--secret-path=C:/Program Files/Git/a'],
+  },
   { name: 'SsmPathIsAlone', args: ['--ssm-path=/fake/path'] },
   { name: 'SsmPathIsEmpty', args: ['--ssm-path='] },
   { name: 'CommandIsMissing', args: ['exec'] },

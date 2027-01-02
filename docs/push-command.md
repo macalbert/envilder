@@ -195,6 +195,16 @@ Pass `--provider`/`--vault-url` to override.
 - **Values with several lines**, such as a PEM key: a paste with more than one line is refused and nothing is
   pushed. Add the mapping to `envilder.json`, put the value in a `.env` file and run `envilder --push`.
 
+#### Git Bash on Windows
+
+Git Bash turns a value that starts with `/` into a Windows path, so `--secret-path=/myapp/api/key` reaches Envilder
+as `C:/Program Files/Git/myapp/api/key`. Envilder refuses it and pushes nothing. Run the command in PowerShell, or
+turn the conversion off first:
+
+```bash
+export MSYS_NO_PATHCONV=1
+```
+
 #### Map file update
 
 After a single push, `envilder.json` (or the file passed with `--map`) is ready for `envilder` and `envilder exec`:
