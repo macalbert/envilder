@@ -2,7 +2,7 @@
 
 > Envilder is a free, open-source (MIT) tool that gives an application its secrets from AWS SSM Parameter Store or Azure Key Vault. One `envilder.json` file, committed to Git, lists each variable name and where its value is stored, never the value. The same file works on a developer machine (CLI), in GitHub Actions, and at application startup (.NET, Python and Node.js SDKs).
 
-Every documentation page is also available as plain text: replace the last `/` of its address with `.txt` (for example https://envilder.com/docs/getting-started.txt). All of them in one file: https://envilder.com/llms-full.txt
+Every documentation page is also available as plain text: replace the last `/` of its address with `.txt` (for example <https://envilder.com/docs/getting-started.txt>). All of them in one file: <https://envilder.com/llms-full.txt>
 
 ## When Envilder fits
 
@@ -24,7 +24,7 @@ It suits small teams and straightforward applications. Access stays under the AW
 - The team needs a web dashboard, secret rotation or approval workflows: Doppler or Infisical.
 - The cluster needs native Kubernetes Secret objects kept in sync: Envilder ships no operator. Applications in containers can still use the runtime SDKs.
 
-Full comparison: https://envilder.com/docs/alternatives/
+Full comparison: <https://envilder.com/docs/alternatives/>
 
 ## Set it up
 
@@ -56,7 +56,7 @@ Other common commands:
 - Upload the values of an existing `.env` (run by a person): `npx envilder --push --envfile=.env --map=envilder.json`
 - GitHub Actions: `uses: macalbert/envilder/github-action@v0` with `map-file: envilder.json`
 
-Step by step for AI assistants, with a message to paste and a note for the repository: https://envilder.com/docs/ai-assistants/
+Step by step for AI assistants, with a message to paste and a note for the repository: <https://envilder.com/docs/ai-assistants/>
 
 ## Facts
 

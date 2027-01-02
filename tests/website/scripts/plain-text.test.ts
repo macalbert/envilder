@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { articleToMarkdown } from '../../src/website/scripts/plain-text.mjs';
-import { docsArticleRoutes } from '../../src/website/src/i18n/docs-routes';
+import { articleToMarkdown } from '../../../src/website/scripts/plain-text.mjs';
+import { docsArticleRoutes } from '../../../src/website/src/i18n/docs-routes';
 
 const siteUrl = 'https://envilder.com';
-const distDirectory = resolve(__dirname, '../../src/website/dist');
+const distDirectory = resolve(__dirname, '../../../src/website/dist');
 const readDistFile = (file: string) =>
   readFileSync(resolve(distDirectory, file), 'utf-8');
 const plainTextFile = (path: string) => `${path.slice(1, -1)}.txt`;
