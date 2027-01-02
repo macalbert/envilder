@@ -42,6 +42,11 @@ const links = {
       href: localizedPath(lang, '/docs/getting-started/'),
     },
     {
+      label: t.footer.linkAi,
+      href: localizedPath(lang, '/docs/ai-assistants/'),
+    },
+    { label: t.footer.linkPlainText, href: '/llms.txt' },
+    {
       label: t.footer.linkPullCommand,
       href: localizedPath(lang, '/docs/cli/pull/'),
     },
@@ -164,7 +169,7 @@ const links = {
           <ThemeSwitcher lang={lang} />
         </div>
         <p class="footer-copy">
-          &copy; {currentYear} <a href="https://github.com/macalbert">macalbert</a>.
+          &copy; {currentYear} <a href="https://github.com/macalbert">macalbert</a>.{' '}
           {t.footer.builtWith}
         </p>
       </div>
@@ -224,11 +229,8 @@ const links = {
   }
 
   .footer-links-group h4 {
-    font-family: var(--font-pixel);
-    font-size: 0.5rem;
-    color: var(--color-text-dim);
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.95rem;
+    color: var(--color-text);
     margin-bottom: var(--space-md);
   }
 

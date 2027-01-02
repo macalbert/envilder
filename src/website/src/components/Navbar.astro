@@ -17,8 +17,14 @@ const starLabel = starCount
   ? `${t.nav.starOnGithub} (${starCount})`
   : t.nav.starOnGithub;
 
+const isHome = Astro.url.pathname === localizedPath(lang, '/');
+const startHref = isHome
+  ? '#start'
+  : localizedPath(lang, '/docs/getting-started/');
+
 const navLinks = [
   { label: t.nav.howItWorks, href: localizedPath(lang, '/#how-it-works') },
+  { label: t.nav.ai, href: localizedPath(lang, '/#ai') },
   { label: t.nav.developers, href: localizedPath(lang, '/#developers') },
   { label: t.nav.changelog, href: localizedPath(lang, '/changelog/') },
 ];
@@ -95,7 +101,7 @@ const docsDropdown = docsNavGroups.map((group) => ({
           </svg>
         </a>
         <a
-          href={localizedPath(lang, '/docs/getting-started/')}
+          href={startHref}
           class="btn btn-primary btn-sm"
           data-analytics-event="click_get_started"
         >
@@ -232,10 +238,8 @@ const docsDropdown = docsNavGroups.map((group) => ({
   }
 
   .nav-dropdown-group-title {
-    font-family: var(--font-pixel);
-    font-size: 0.5rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: 0.85rem;
+    font-weight: 600;
     color: var(--color-primary);
     padding: var(--space-xs) var(--space-md);
     white-space: nowrap;
@@ -409,16 +413,8 @@ const docsDropdown = docsNavGroups.map((group) => ({
       toggle.setAttribute('aria-expanded', String(isOpen));
     });
 
-    // Close mobile menu when a nav link is clicked
-    navbar.querySelectorAll('.nav-link:not(.nav-dropdown-btn)').forEach((link) => {
-      link.addEventListener('click', () => {
-        navbar.classList.remove('nav-open');
-        toggle.setAttribute('aria-expanded', 'false');
-      });
-    });
-
-    // Close mobile menu when a dropdown link is clicked
-    navbar.querySelectorAll('.nav-dropdown-link').forEach((link) => {
+    // Close mobile menu when a link to a page or section is clicked
+    navbar.querySelectorAll('.nav-link:not(.nav-dropdown-btn), .nav-dropdown-link, .nav-actions .btn').forEach((link) => {
       link.addEventListener('click', () => {
         navbar.classList.remove('nav-open');
         toggle.setAttribute('aria-expanded', 'false');

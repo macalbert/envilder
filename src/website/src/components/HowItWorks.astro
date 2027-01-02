@@ -1,5 +1,6 @@
 ---
 import { useTranslations } from '../i18n/utils';
+import WindowFrame from './WindowFrame.astro';
 
 interface Props {
   lang?: string;
@@ -7,23 +8,40 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
+const [save, share, start] = t.howItWorks.steps;
 ---
 
 <section class="section section-alt" id="how-it-works">
   <div class="container">
     <div class="section-title">
-      <h2>{t.howItWorks.title}<span>{t.howItWorks.titleAccent}</span></h2>
+      <h2>{t.howItWorks.title}</h2>
       <p class="section-subtitle">{t.howItWorks.subtitle}</p>
     </div>
 
     <ol class="steps">
-      {t.howItWorks.steps.map(({ title, description }, index) => (
-        <li>
-          <span class="step-number" aria-hidden="true">{index + 1}</span>
-          <h3>{title}</h3>
-          <p>{description}</p>
-        </li>
-      ))}
+      <li>
+        <WindowFrame title="Terminal">
+          <p class="command">$ npx envilder --push <span>--key=PAYMENTS_KEY</span> <span>--secret-path=/app/payments-key</span></p>
+          <p>Value for PAYMENTS_KEY (hidden):<span class="cursor" aria-hidden="true"></span></p>
+        </WindowFrame>
+        <h3>{save.title}</h3>
+        <p>{save.description}</p>
+      </li>
+      <li>
+        <WindowFrame title="envilder.json">
+          <p>{'{'}<br /><span class="entry"><b>"PAYMENTS_KEY"</b>: "/app/payments-key"</span><br />{'}'}</p>
+        </WindowFrame>
+        <h3>{share.title}</h3>
+        <p>{share.description}</p>
+      </li>
+      <li>
+        <WindowFrame title="Terminal">
+          <p class="command">$ npx envilder exec -- npm start</p>
+          <p>&gt; node server.js<br /><b>Listening on http://localhost:3000</b></p>
+        </WindowFrame>
+        <h3>{start.title}</h3>
+        <p>{start.description}</p>
+      </li>
     </ol>
   </div>
 </section>
@@ -31,26 +49,52 @@ const t = useTranslations(lang);
 <style>
   .steps {
     display: grid;
-    gap: var(--space-2xl);
+    gap: var(--space-2xl) var(--space-xl);
     list-style: none;
   }
 
-  .step-number {
-    font-family: var(--font-display);
-    font-size: 2.75rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--color-primary);
-  }
-
   h3 {
-    margin: var(--space-sm) 0;
+    margin: var(--space-lg) 0 var(--space-sm);
     font-size: 1.4rem;
   }
 
-  @media (min-width: 768px) {
+  b {
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  .steps .command {
+    color: var(--color-code-text-muted);
+  }
+
+  .command span {
+    display: inline-block;
+  }
+
+  .entry {
+    display: inline-block;
+    padding-left: 1rem;
+  }
+
+  .cursor {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.1em;
+    margin-left: 0.5em;
+    vertical-align: text-bottom;
+    background: var(--color-primary);
+  }
+
+  @media (min-width: 900px) {
     .steps {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    li {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-row: span 3;
+      row-gap: 0;
     }
   }
 </style>

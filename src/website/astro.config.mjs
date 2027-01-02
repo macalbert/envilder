@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
+import { plainTextDocs } from './scripts/plain-text.mjs';
 import {
   createSitemapSerializer,
   readDocsDatesManifest,
@@ -77,6 +78,7 @@ export default defineConfig({
         'https://envilder.com',
       ),
     }),
+    plainTextDocs(),
   ],
   trailingSlash: 'always',
   i18n: {

@@ -1,5 +1,5 @@
 ---
-import { localizedPath, useTranslations } from '../i18n/utils';
+import { useTranslations } from '../i18n/utils';
 import { displayDownloads, getAdoptionStats } from '../utils/adoption';
 import ChatComparison from './ChatComparison.astro';
 import DemoDialog from './DemoDialog.astro';
@@ -23,7 +23,7 @@ const downloads = displayDownloads(await getAdoptionStats(), lang);
       </p>
       <div class="hero-actions">
         <a
-          href={localizedPath(lang, '/docs/getting-started/')}
+          href="#start"
           class="btn btn-primary"
           data-analytics-event="click_get_started"
           data-analytics-placement="hero"

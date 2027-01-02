@@ -73,6 +73,27 @@ html.smooth-scroll {
   --color-chat-avatar-1: #a2cd41;
   --color-chat-avatar-2: #6fb6b0;
   --color-chat-avatar-3: #d9b36c;
+  --color-chat-skin: #f3cfa8;
+  --color-chat-shirt: #f8f8f8;
+  --color-chat-hair: #8a4b2a;
+
+  /* Team chat window: the sidebar takes the theme accent */
+  --color-team-chat-bar: #2c4527;
+  --color-team-chat-sidebar: #37552f;
+  --color-team-chat-on-bar: #dcebc4;
+  --color-team-chat-open: #77be48;
+  --color-team-chat-on-open: #182016;
+  --color-team-chat-hover: rgba(255, 255, 255, 0.14);
+  --color-team-chat-bg: var(--color-surface);
+  --color-team-chat-text: var(--color-text);
+  --color-team-chat-muted: var(--color-text-muted);
+  --color-team-chat-line: var(--color-border);
+  --color-team-chat-pill: var(--color-surface-alt);
+  --color-team-chat-code: var(--color-chat-bad);
+  --color-team-chat-code-bg: var(--color-bg-alt);
+  --color-team-chat-dot-1: #ff5f57;
+  --color-team-chat-dot-2: #febc2e;
+  --color-team-chat-dot-3: #28c840;
 
   /* Typography */
   --font-pixel: "Press Start 2P", monospace;
@@ -145,6 +166,11 @@ html.smooth-scroll {
   --color-prompt: #b0468a; /* terminal prompt accent (Starship-style) */
   --color-path: #3f7d8c; /* terminal directory segment (teal) */
   --color-chat-bad: #8f3b3b; /* chat: password shared by hand */
+  --color-team-chat-bar: #3d3490;
+  --color-team-chat-sidebar: #4f43ae;
+  --color-team-chat-on-bar: #e6e4fa;
+  --color-team-chat-open: #ffffff;
+  --color-team-chat-on-open: #3d3490;
 
   --pixel-shadow: 4px 4px 0 var(--color-border);
   --pixel-shadow-primary: 4px 4px 0 var(--color-primary-dim);
@@ -194,6 +220,11 @@ html.smooth-scroll {
   --color-prompt: #973c76; /* terminal prompt accent (Starship-style) */
   --color-path: #336571; /* terminal directory segment (teal) */
   --color-chat-bad: #8f3b3b; /* chat: password shared by hand */
+  --color-team-chat-bar: #1f3326;
+  --color-team-chat-sidebar: #2f5d32;
+  --color-team-chat-on-bar: #e9f0dc;
+  --color-team-chat-open: #c6ec5a;
+  --color-team-chat-on-open: #1b2a1f;
 
   --pixel-shadow: 4px 4px 0 var(--color-border);
   --pixel-shadow-primary: 4px 4px 0 var(--color-primary-dim);
@@ -345,7 +376,7 @@ pre code,
 
 .section-title {
   text-align: center;
-  margin-bottom: var(--space-3xl);
+  margin-bottom: var(--space-2xl);
 }
 
 .section-title span {
@@ -353,6 +384,7 @@ pre code,
 }
 
 .section-subtitle {
+  text-wrap: balance;
   font-family: var(--font-body);
   font-size: 1.1rem;
   color: var(--color-text-muted);

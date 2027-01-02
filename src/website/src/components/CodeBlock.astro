@@ -101,17 +101,17 @@ const ariaLabel = filename ? `${filename} (${lang})` : `${lang} code block`;
   }
 
   .codeblock-lang {
-    font-family: var(--font-pixel);
-    font-size: 0.5rem;
-    color: var(--color-code-text-dim, var(--color-text-dim));
-    text-transform: uppercase;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-code-text-muted, var(--color-text-muted));
   }
 
   .codeblock-body {
     position: relative;
     padding: var(--space-lg);
+    padding-right: 3.25rem;
     font-family: var(--font-mono);
-    font-size: 0.82rem;
+    font-size: 0.88rem;
     line-height: 1.8;
     letter-spacing: -0.02em;
     margin: 0;
@@ -124,17 +124,11 @@ const ariaLabel = filename ? `${filename} (${lang})` : `${lang} code block`;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     color: var(--color-text-muted);
-    padding: 4px;
+    padding: 6px;
     cursor: pointer;
-    opacity: 0;
-    transition: opacity 0.2s, color 0.2s, background 0.2s;
+    transition: color 0.2s, background 0.2s;
     z-index: 1;
     line-height: 0;
-  }
-
-  .codeblock:hover .copy-btn,
-  .copy-btn:focus-visible {
-    opacity: 1;
   }
 
   .copy-btn:hover {
@@ -144,7 +138,6 @@ const ariaLabel = filename ? `${filename} (${lang})` : `${lang} code block`;
 
   .copy-btn.copied {
     color: var(--color-success);
-    opacity: 1;
   }
 
   .codeblock-body :global(pre) {
@@ -168,7 +161,7 @@ const ariaLabel = filename ? `${filename} (${lang})` : `${lang} code block`;
     content: '';
     position: absolute;
     top: 0;
-    right: 0;
+    right: 3.25rem;
     bottom: 10px;
     width: 32px;
     background: linear-gradient(
@@ -198,12 +191,9 @@ const ariaLabel = filename ? `${filename} (${lang})` : `${lang} code block`;
   @media (max-width: 640px) {
     .codeblock-body {
       padding: var(--space-md);
-      font-size: 0.72rem;
+      padding-right: 3.25rem;
+      font-size: 0.8rem;
       line-height: 1.6;
-    }
-
-    .copy-btn {
-      opacity: 1;
     }
   }
 </style>

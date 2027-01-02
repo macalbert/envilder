@@ -52,6 +52,14 @@ const alternateLanguageUrls = availableLanguages.map((language) => ({
   href: new URL(localizedPath(language, pathWithoutLocale), siteUrl).href,
 }));
 const isHomePage = pathWithoutLocale === '/';
+const isEnglishDocs =
+  lang === defaultLang && pathWithoutLocale.startsWith('/docs/');
+const plainTextPath =
+  isEnglishDocs && article
+    ? pathWithoutLocale.replace(/\/$/, '.txt')
+    : '/llms.txt';
+const hasPlainText =
+  !noindex && lang === defaultLang && (isHomePage || isEnglishDocs);
 const ogImageUrl = new URL('/og-image.png', siteUrl).href;
 const softwarePackages = [
   {
@@ -200,6 +208,7 @@ const structuredData = JSON.stringify({
         />
       ))}
     {!noindex && <link rel="alternate" hreflang="x-default" href={defaultLanguageUrl} />}
+    {hasPlainText && <link rel="alternate" type="text/plain" href={plainTextPath} />}
     <script type="application/ld+json" set:html={structuredData}></script>
 
     <!-- OG -->
