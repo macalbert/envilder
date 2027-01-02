@@ -12,7 +12,7 @@ const t = useTranslations(lang);
 <section class="section" id="demo">
   <div class="container">
     <div class="section-title">
-      <h2>{t.demo.title}<span>{t.demo.titleAccent}</span></h2>
+      <h2>{t.demo.title}</h2>
       <p class="section-subtitle">{t.demo.subtitle}</p>
     </div>
 
@@ -80,9 +80,9 @@ const t = useTranslations(lang);
 
   .demo-play {
     position: absolute;
-    bottom: var(--space-lg);
+    top: 77%;
     left: 50%;
-    translate: -50% 0;
+    translate: -50% -50%;
     white-space: nowrap;
   }
 
@@ -92,7 +92,6 @@ const t = useTranslations(lang);
 
   @media (max-width: 640px) {
     .demo-play {
-      bottom: var(--space-sm);
       padding: var(--space-sm) var(--space-md);
       font-size: 0.6rem;
     }

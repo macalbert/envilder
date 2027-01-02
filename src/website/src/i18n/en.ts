@@ -54,19 +54,31 @@ export const en: Translations = {
   },
   chat: {
     legend: 'Compare the same conversation',
-    channel: '# team',
+    workspace: 'Online shop',
+    search: 'Search Online shop',
+    channels: 'Channels',
+    otherChannel: 'general',
+    channel: 'payments',
     without: 'Without Envilder',
     with: 'With Envilder',
+    directMessages: 'Direct messages',
+    today: 'Today',
+    composer: 'Message #{channel}',
     withoutMessages: [
       {
         who: 'Maya',
         time: '9:02',
         text: 'We can take card payments now! 🎉',
+        reactions: [
+          ['🎉', 3],
+          ['🙌', 2],
+        ],
       },
       {
         who: 'You',
         time: '9:14',
         text: "I updated and the app won't start 😩",
+        reactions: [['👀', 1]],
       },
       {
         who: 'Maya',
@@ -86,11 +98,16 @@ export const en: Translations = {
         who: 'Maya',
         time: '9:02',
         text: 'We can take card payments now! 🎉 The password is in our AWS.',
+        reactions: [
+          ['🎉', 3],
+          ['🔐', 2],
+        ],
       },
       {
         who: 'You',
         time: '9:14',
         text: 'I updated and it just works 👍',
+        reactions: [['🚀', 2]],
       },
       {
         who: 'Tom',
@@ -108,8 +125,7 @@ export const en: Translations = {
     snykAlt: 'Snyk Secure Developer Program',
   },
   demo: {
-    title: 'See it ',
-    titleAccent: 'in action',
+    title: 'See it in action',
     subtitle: "From an app that won't start to one that works, in 2 minutes.",
     videoUrl: 'https://files.envilder.com/envilder-demo-en-v6.mp4',
     videoLabel: 'Envilder demo video, narrated and subtitled in English',
@@ -117,8 +133,7 @@ export const en: Translations = {
     close: 'Close',
   },
   howItWorks: {
-    title: 'Save it once. ',
-    titleAccent: 'The whole team has it.',
+    title: 'Save it once. The whole team has it.',
     subtitle:
       'Envilder stores nothing: it reads the passwords from the AWS or Azure account you already have.',
     steps: [
@@ -140,8 +155,7 @@ export const en: Translations = {
     ],
   },
   faq: {
-    title: 'What you are ',
-    titleAccent: 'probably asking',
+    title: 'What you are probably asking',
     items: [
       {
         q: 'Do you see our passwords?',
@@ -150,10 +164,6 @@ export const en: Translations = {
       {
         q: 'How much does it cost?',
         a: 'Envilder is free. You only pay whatever AWS or Azure already charges you.',
-      },
-      {
-        q: 'I work with an AI. Does it help?',
-        a: 'Yes. It can start the app without you pasting any password into the conversation.',
       },
       {
         q: 'What if I use Java or another language?',
@@ -183,24 +193,39 @@ export const en: Translations = {
           },
         ],
       },
-      {
-        q: 'How is it different from other tools?',
-        a: "You don't have to move anything: the passwords stay in the account you already have. Some other tools keep them in their own service, or in encrypted files inside the project.",
-        links: [
-          {
-            label: 'Compare them',
-            href: '/docs/alternatives/',
-          },
-        ],
-      },
     ],
   },
+  ai: {
+    title: 'Do you build with an AI?',
+    text: 'It can start the app without you pasting any password into the conversation.',
+    teach: 'Teach your assistant to set Envilder up:',
+    copy: 'Copy the command that adds the Envilder skill',
+    guide: 'Keep your keys away from the AI',
+    windowTitle: 'AI assistant',
+    request: 'Start the app',
+    reply: 'Done. The app is running with its keys.',
+  },
+  comparison: {
+    title: 'Your passwords stay where they are',
+    text: 'Envilder reads the AWS or Azure account you already have. There is nothing to move.',
+    tool: 'Tool',
+    location: 'Where the passwords live',
+    rows: [
+      { tool: 'Envilder', location: 'In your AWS or Azure' },
+      { tool: 'chamber', location: 'In your AWS (no Azure)' },
+      { tool: 'Doppler', location: 'In Doppler' },
+      { tool: 'Infisical', location: 'In Infisical, hosted by them or by you' },
+      { tool: 'SOPS', location: 'In encrypted files' },
+      { tool: 'dotenvx', location: 'In an encrypted .env file' },
+    ],
+    link: 'See the full comparison, and when to choose another tool',
+  },
   developers: {
-    title: 'Do you code? ',
-    titleAccent: 'It takes two commands.',
+    title: 'Do you code? It takes two commands.',
     text: 'It reads from AWS SSM Parameter Store and Azure Key Vault, with the permissions you already have. It also works in GitHub Actions and from your code.',
     install: 'Copy the command to install Envilder',
-    commentPush: '# Save the key once',
+    commentPush: '# Save the key: it asks for the value, hidden',
+    worksWith: 'Works with',
     commentExec: '# Start the app with the keys',
     docs: 'Read the docs',
   },
@@ -365,15 +390,14 @@ export const en: Translations = {
     ],
   },
   getStarted: {
-    title: "Don't let the next password ",
-    titleAccent: 'stop anyone.',
+    title: "Don't let the next password stop anyone.",
     subtitle: 'If you already have AWS or Azure, you can try it now.',
     guide: 'Start with the guide',
     github: 'See the code on GitHub',
   },
   footer: {
     tagline:
-      'One configuration model to resolve secrets consistently across environments and runtimes. Powered by your existing cloud infrastructure.',
+      "Your team's keys go from AWS or Azure to the app, and nobody sends them by hand.",
     project: 'Project',
     documentation: 'Documentation',
     community: 'Community',
@@ -2610,7 +2634,6 @@ export const en: Translations = {
     navGuides: 'Guides',
     navProviders: 'Providers',
     hubCardsLabel: 'Documentation guides',
-    openPage: 'Open guide',
     pagerLabel: 'Documentation pages',
     sidebarGettingStarted: 'Getting started',
     sidebarRequirements: 'Requirements',

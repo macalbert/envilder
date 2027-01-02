@@ -1,5 +1,9 @@
 ---
-import { docsRouteManifest } from '../i18n/docs-routes';
+import {
+  docsArticleRoutes,
+  docsNavGroups,
+  docsRouteManifest,
+} from '../i18n/docs-routes';
 import { localizedPath, useTranslations } from '../i18n/utils';
 import DocsShell from './DocsShell.astro';
 
@@ -9,7 +13,6 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
-const articleRoutes = docsRouteManifest.filter((route) => route.key !== 'hub');
 const legacyHashes = Object.fromEntries(
   docsRouteManifest.flatMap((route) =>
     route.legacyHashes.map((hash) => [hash, route.path]),
@@ -19,16 +22,21 @@ const legacyHashes = Object.fromEntries(
 
 <DocsShell lang={lang} routeKey="hub">
   <section class="docs-hub" aria-label={t.docs.hubCardsLabel}>
-    {articleRoutes.map((route) => {
-      const page = t.docs.pages[route.key];
-      return (
-        <a class="docs-card pixel-card" href={localizedPath(lang, route.path)}>
-          <h2>{page.cardTitle}</h2>
-          <p>{page.cardSummary}</p>
-          <span>{t.docs.openPage}</span>
-        </a>
-      );
-    })}
+    {docsNavGroups.map(({ key, labelKey }) => (
+      <section class="docs-group">
+        <h2>{t.docs[labelKey]}</h2>
+        <ul>
+          {docsArticleRoutes
+            .filter((route) => route.navGroup === key)
+            .map((route) => (
+              <li>
+                <a href={localizedPath(lang, route.path)}>{t.docs.pages[route.key].cardTitle}</a>
+                <p>{t.docs.pages[route.key].cardSummary}</p>
+              </li>
+            ))}
+        </ul>
+      </section>
+    ))}
   </section>
 </DocsShell>
 
@@ -47,40 +55,40 @@ const legacyHashes = Object.fromEntries(
 </script>
 
 <style>
-  .docs-hub {
+  .docs-hub,
+  .docs-group ul {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: var(--space-lg);
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .docs-card {
-    display: block;
-    padding: var(--space-xl);
-    color: var(--color-text);
-    text-decoration: none;
+  .docs-hub {
+    gap: var(--space-2xl);
   }
 
-  .docs-card:hover {
-    border-color: var(--color-primary);
+  .docs-group h2 {
+    padding-bottom: var(--space-sm);
+    border-bottom: 2px solid var(--color-border);
+    font-size: clamp(1.4rem, 2.5vw, 1.75rem);
   }
 
-  .docs-card h2 {
-    font-size: clamp(1.2rem, 2vw, 1.4rem);
-    margin-bottom: var(--space-md);
+  .docs-group ul {
+    gap: var(--space-lg) var(--space-xl);
+    margin-top: var(--space-lg);
+    list-style: none;
   }
 
-  .docs-card p {
+  .docs-group a {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .docs-group p {
+    margin-top: var(--space-xs);
     color: var(--color-text-muted);
-    margin-bottom: var(--space-lg);
-  }
-
-  .docs-card span {
-    font-family: var(--font-mono);
-    color: var(--color-primary);
   }
 
   @media (min-width: 640px) {
-    .docs-hub {
+    .docs-group ul {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }

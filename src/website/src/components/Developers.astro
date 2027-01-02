@@ -1,6 +1,7 @@
 ---
 import { localizedPath, useTranslations } from '../i18n/utils';
 import CodeBlock from './CodeBlock.astro';
+import CopyCommand from './CopyCommand.astro';
 
 interface Props {
   lang?: string;
@@ -10,42 +11,40 @@ const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
 const commands = [
   t.developers.commentPush,
-  'npx envilder --push --key=PAYMENTS_KEY --value=s3cret --secret-path=/app/payments-key',
+  'npx envilder --key=PAYMENTS_KEY --secret-path=/app/payments-key',
   '',
   t.developers.commentExec,
   'npx envilder exec -- npm start',
 ].join('\n');
+const integrations = [
+  { label: 'AWS SSM', path: '/docs/providers/aws-ssm/' },
+  { label: 'Azure Key Vault', path: '/docs/providers/azure-key-vault/' },
+  { label: 'GitHub Actions', path: '/docs/github-action/' },
+  { label: '.NET', path: '/docs/sdks/dotnet/' },
+  { label: 'Python', path: '/docs/sdks/python/' },
+  { label: 'Node.js', path: '/docs/sdks/nodejs/' },
+];
 ---
 
-<section class="section" id="developers">
+<section class="section section-alt" id="developers">
   <div class="container developers-grid">
     <div>
-      <h2>{t.developers.title}<span>{t.developers.titleAccent}</span></h2>
+      <h2>{t.developers.title}</h2>
       <p class="developers-text">{t.developers.text}</p>
-      <button
-        type="button"
-        class="developers-install"
-        aria-label={t.developers.install}
-        title={t.developers.install}
-        data-copy-command="npm install -g envilder"
-        data-analytics-event="copy_install_command"
-        data-analytics-package-manager="npm"
-      >
-        npm install -g envilder
-      </button>
-      <p><a href={localizedPath(lang, '/docs/')}>{t.developers.docs} →</a></p>
+      <CopyCommand command="npm install -g envilder" label={t.developers.install} />
+      <p class="developers-docs"><a href={localizedPath(lang, '/docs/')}>{t.developers.docs}</a></p>
     </div>
-    <CodeBlock lang="bash" code={commands} contentId="home-two-commands" />
+    <div>
+      <CodeBlock lang="bash" code={commands} contentId="home-two-commands" />
+      <p class="developers-works">{t.developers.worksWith}</p>
+      <ul>
+        {integrations.map(({ label, path }) => (
+          <li><a href={localizedPath(lang, path)}>{label}</a></li>
+        ))}
+      </ul>
+    </div>
   </div>
 </section>
-
-<script>
-  const install = document.querySelector('.developers-install');
-  install?.addEventListener('analytics:copied', () => {
-    install.classList.add('copied');
-    setTimeout(() => install.classList.remove('copied'), 2000);
-  });
-</script>
 
 <style>
   .developers-grid {
@@ -55,39 +54,36 @@ const commands = [
     align-items: center;
   }
 
-  h2 span {
-    color: var(--color-primary);
-  }
-
   .developers-text {
     margin: var(--space-md) 0 var(--space-lg);
   }
 
-  .developers-install {
-    margin-bottom: var(--space-md);
+  .developers-docs {
+    margin-top: var(--space-md);
+  }
+
+  .developers-works {
+    margin: var(--space-lg) 0 var(--space-sm);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    list-style: none;
+  }
+
+  li a {
+    display: block;
     padding: var(--space-sm) var(--space-md);
     border: 1px solid var(--color-border-light);
-    background: var(--color-surface);
-    font-family: var(--font-mono);
-    font-size: 0.9rem;
     color: var(--color-text);
-    cursor: pointer;
+    text-decoration: none;
   }
 
-  .developers-install::after {
-    content: '⧉';
-    display: inline-block;
-    width: 1.2em;
-    margin-left: var(--space-sm);
-    color: var(--color-primary);
-  }
-
-  .developers-install.copied::after {
-    content: '✓';
-  }
-
-  .developers-install:hover {
+  li a:hover {
     border-color: var(--color-primary);
+    color: var(--color-primary);
   }
 
   .developers-grid :global(.codeblock code) {

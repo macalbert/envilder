@@ -796,6 +796,36 @@ describe('Static website SEO', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('Should_StayShortAndKeepSecretsOffTheCommandLine_When_HomePagesAreBuilt', () => {
+    // Arrange
+    const maxWords = 600;
+    const homePages = ['index.html', 'ca/index.html', 'es/index.html'];
+    const expected = homePages.map((file) => ({
+      file,
+      short: true,
+      typedSecret: false,
+    }));
+
+    // Act
+    const actual = homePages.map((file) => {
+      const html = readDistFile(file);
+      const main = /<main[\s\S]*?<\/main>/.exec(html)?.[0] ?? '';
+      const words = main
+        .replace(/<(script|style|svg|pre|code|details)\b[\s\S]*?<\/\1>/g, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .split(/\s+/)
+        .filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+      return {
+        file,
+        short: words > 0 && words <= maxWords,
+        typedSecret: main.includes('--value'),
+      };
+    });
+
+    // Assert
+    expect(actual).toEqual(expected);
+  });
+
   it('Should_MirrorVisibleFaqInStructuredData_When_HomePagesAreBuilt', () => {
     // Arrange
     const homePages = ['index.html', 'ca/index.html', 'es/index.html'];

@@ -1,0 +1,59 @@
+---
+interface Props {
+  person: number;
+  size: number;
+}
+
+const { person, size } = Astro.props;
+const hair = [
+  'M1 1h6v1h1v5H7V3H1v4H0V2h1z',
+  'M1 1h6v1h1v1H0V2h1z',
+  'M2 0h1v1h1V0h1v1h1V0h1v1h1v2H0V1h2z',
+][person % 3];
+---
+
+<svg
+  class={`avatar avatar-${person % 3}`}
+  width={size}
+  height={size}
+  viewBox="0 0 8 8"
+  shape-rendering="crispEdges"
+  aria-hidden="true"
+>
+  <path class="avatar-skin" d="M1 2h6v4H5v1H3V6H1z" />
+  <path class="avatar-shirt" d="M1 7h6v1H1z" />
+  <path class="avatar-hair" d={hair} />
+  <path class="avatar-hair" d="M2 4h1v1H2zM5 4h1v1H5z" />
+</svg>
+
+<style>
+  .avatar {
+    flex: none;
+    border-radius: 15%;
+    background: var(--color-chat-avatar-1);
+  }
+
+  .avatar-1 {
+    background: var(--color-chat-avatar-2);
+  }
+
+  .avatar-2 {
+    background: var(--color-chat-avatar-3);
+  }
+
+  .avatar-skin {
+    fill: var(--color-chat-skin);
+  }
+
+  .avatar-shirt {
+    fill: var(--color-chat-shirt);
+  }
+
+  .avatar-hair {
+    fill: var(--color-chat-avatar-text);
+  }
+
+  .avatar-0 .avatar-hair {
+    fill: var(--color-chat-hair);
+  }
+</style>

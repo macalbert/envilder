@@ -54,19 +54,31 @@ export const ca: Translations = {
   },
   chat: {
     legend: 'Compara la mateixa conversa',
-    channel: '# equip',
+    workspace: 'Botiga en línia',
+    search: 'Cerca a Botiga en línia',
+    channels: 'Canals',
+    otherChannel: 'general',
+    channel: 'pagaments',
     without: 'Sense Envilder',
     with: 'Amb Envilder',
+    directMessages: 'Missatges directes',
+    today: 'Avui',
+    composer: 'Missatge a #{channel}',
     withoutMessages: [
       {
         who: 'Marta',
         time: '9:02',
         text: 'Ja podem cobrar amb targeta! 🎉',
+        reactions: [
+          ['🎉', 3],
+          ['🙌', 2],
+        ],
       },
       {
         who: 'Tu',
         time: '9:14',
         text: "He actualitzat i l'app no m'arrenca 😩",
+        reactions: [['👀', 1]],
       },
       {
         who: 'Marta',
@@ -86,11 +98,16 @@ export const ca: Translations = {
         who: 'Marta',
         time: '9:02',
         text: 'Ja podem cobrar amb targeta! 🎉 La contrasenya és al nostre AWS.',
+        reactions: [
+          ['🎉', 3],
+          ['🔐', 2],
+        ],
       },
       {
         who: 'Tu',
         time: '9:14',
         text: 'He actualitzat i ja em funciona 👍',
+        reactions: [['🚀', 2]],
       },
       {
         who: 'Pau',
@@ -108,8 +125,7 @@ export const ca: Translations = {
     snykAlt: 'Snyk Secure Developer Program',
   },
   demo: {
-    title: 'Mira-ho ',
-    titleAccent: 'en marxa',
+    title: 'Mira-ho en marxa',
     subtitle: "D'una app que no arrenca a una app que funciona, en 2 minuts.",
     videoUrl: 'https://files.envilder.com/envilder-demo-ca-v7.mp4',
     videoLabel:
@@ -118,8 +134,7 @@ export const ca: Translations = {
     close: 'Tanca',
   },
   howItWorks: {
-    title: 'Es desa un cop. ',
-    titleAccent: "La té tot l'equip.",
+    title: "Es desa un cop. La té tot l'equip.",
     subtitle:
       "Envilder no guarda res: llegeix les contrasenyes del compte d'AWS o Azure que ja teniu.",
     steps: [
@@ -141,8 +156,7 @@ export const ca: Translations = {
     ],
   },
   faq: {
-    title: 'El que segurament ',
-    titleAccent: 'et preguntes',
+    title: 'El que segurament et preguntes',
     items: [
       {
         q: 'Veieu les nostres contrasenyes?',
@@ -151,10 +165,6 @@ export const ca: Translations = {
       {
         q: 'Quant costa?',
         a: 'Envilder és gratis. Només pagueu el que ja us cobri AWS o Azure.',
-      },
-      {
-        q: 'Treballo amb una IA. Em serveix?',
-        a: "Sí. Pot engegar l'app sense que li enganxis cap contrasenya a la conversa.",
       },
       {
         q: 'I si faig servir Java o un altre llenguatge?',
@@ -184,24 +194,42 @@ export const ca: Translations = {
           },
         ],
       },
-      {
-        q: "En què es diferencia d'altres eines?",
-        a: 'No heu de canviar de lloc: les contrasenyes es queden al compte que ja teniu. Algunes altres eines les desen al seu servei o en fitxers xifrats dins del projecte.',
-        links: [
-          {
-            label: 'Compara-les',
-            href: '/docs/alternatives/',
-          },
-        ],
-      },
     ],
   },
+  ai: {
+    title: 'Treballes amb una IA?',
+    text: "Pot engegar l'app sense que li enganxis cap contrasenya a la conversa.",
+    teach: 'Ensenya al teu assistent a configurar Envilder:',
+    copy: "Copia l'ordre que afegeix la skill d'Envilder",
+    guide: 'Mantén les claus lluny de la IA',
+    windowTitle: "Assistent d'IA",
+    request: "Engega l'app",
+    reply: "Fet. L'app funciona amb les seves claus.",
+  },
+  comparison: {
+    title: 'Les contrasenyes no canvien de lloc',
+    text: "Envilder llegeix el compte d'AWS o Azure que ja teniu. No cal moure res.",
+    tool: 'Eina',
+    location: 'On viuen les contrasenyes',
+    rows: [
+      { tool: 'Envilder', location: 'Al vostre AWS o Azure' },
+      { tool: 'chamber', location: 'Al vostre AWS (sense Azure)' },
+      { tool: 'Doppler', location: 'A Doppler' },
+      {
+        tool: 'Infisical',
+        location: 'A Infisical, allotjat per ells o per vosaltres',
+      },
+      { tool: 'SOPS', location: 'En fitxers xifrats' },
+      { tool: 'dotenvx', location: 'En un fitxer .env xifrat' },
+    ],
+    link: 'Mira la comparació completa i quan triar una altra eina',
+  },
   developers: {
-    title: 'Programes? ',
-    titleAccent: 'Són dues ordres.',
+    title: 'Programes? Són dues ordres.',
     text: "Llegeix d'AWS SSM Parameter Store i d'Azure Key Vault, amb els permisos que ja teniu. També funciona a GitHub Actions i des del codi.",
     install: "Copia l'ordre per instal·lar Envilder",
-    commentPush: '# Desa la clau un cop',
+    commentPush: '# Desa la clau: et demana el valor sense mostrar-lo',
+    worksWith: 'Funciona amb',
     commentExec: "# Engega l'app amb les claus",
     docs: 'Mira la documentació',
   },
@@ -369,15 +397,14 @@ export const ca: Translations = {
     ],
   },
   getStarted: {
-    title: 'Que la pròxima contrasenya ',
-    titleAccent: 'no aturi ningú.',
+    title: 'Que la pròxima contrasenya no aturi ningú.',
     subtitle: 'Si ja teniu AWS o Azure, ho podeu provar ara.',
     guide: 'Comença amb la guia',
     github: 'Mira el codi a GitHub',
   },
   footer: {
     tagline:
-      'Un model de configuració per resoldre secrets de forma consistent a tots els entorns i runtimes. Basat en la teva infraestructura cloud existent.',
+      "Les claus de l'equip van d'AWS o Azure a l'app, i ningú les ha d'enviar a mà.",
     project: 'Projecte',
     documentation: 'Documentació',
     community: 'Comunitat',
@@ -2641,7 +2668,6 @@ export const ca: Translations = {
     navGuides: 'Guies',
     navProviders: 'Proveïdors',
     hubCardsLabel: 'Guies de documentació',
-    openPage: 'Obre la guia',
     pagerLabel: 'Pàgines de documentació',
     sidebarGettingStarted: 'Primers passos',
     sidebarRequirements: 'Requisits',

@@ -23,18 +23,16 @@ const faqSchema = JSON.stringify({
 }).replace(/</g, '\\u003c');
 ---
 
-<section class="section section-alt" id="faq">
-  <div class="container">
-    <div class="section-title">
-      <h2>{t.faq.title}<span>{t.faq.titleAccent}</span></h2>
-    </div>
+<section class="section" id="faq">
+  <div class="container faq-grid">
+    <h2>{t.faq.title}</h2>
 
-    <div class="faq-list">
-      {t.faq.items.map(({ q, a, links }) => {
+    <div>
+      {t.faq.items.map(({ q, a, links }, index) => {
         const [before, after] = a.split(execCommand);
         return (
-          <div>
-            <h3 data-question>{q}</h3>
+          <details open={index === 0}>
+            <summary><h3 data-question>{q}</h3></summary>
             <p>{before}{after && <><code>{execCommand}</code>{after}</>}</p>
             {links && (
               <p class="faq-links">
@@ -55,7 +53,7 @@ const faqSchema = JSON.stringify({
                 )}
               </p>
             )}
-          </div>
+          </details>
         );
       })}
     </div>
@@ -64,14 +62,58 @@ const faqSchema = JSON.stringify({
 </section>
 
 <style>
-  .faq-list {
+  .faq-grid {
     display: grid;
-    gap: var(--space-2xl) var(--space-3xl);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: start;
+  }
+
+  details {
+    padding-bottom: var(--space-md);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-top: var(--space-md);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    font-family: var(--font-pixel);
+    color: var(--color-primary);
+  }
+
+  details[open] summary::after {
+    content: '-';
+  }
+
+  summary:hover h3 {
+    color: var(--color-primary);
+  }
+
+  summary:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
   }
 
   h3 {
-    margin-bottom: var(--space-sm);
-    font-size: 1.4rem;
+    font-size: 1.25rem;
+  }
+
+  details p {
+    max-width: 65ch;
+    margin-top: var(--space-sm);
   }
 
   code {
@@ -82,7 +124,6 @@ const faqSchema = JSON.stringify({
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-sm) var(--space-lg);
-    margin-top: var(--space-sm);
   }
 
   .faq-links a {
@@ -91,9 +132,10 @@ const faqSchema = JSON.stringify({
     text-underline-offset: 0.2em;
   }
 
-  @media (min-width: 768px) {
-    .faq-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (min-width: 960px) {
+    .faq-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr);
+      gap: var(--space-3xl);
     }
   }
 </style>

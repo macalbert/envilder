@@ -1,0 +1,50 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<div class="window">
+  <p class="window-title">{title}</p>
+  <div class="window-body"><slot /></div>
+</div>
+
+<style>
+  .window {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 2px solid var(--color-border-light);
+    background: var(--color-code-bg);
+    box-shadow: var(--pixel-shadow);
+  }
+
+  .window :global(p) {
+    max-width: none;
+  }
+
+  .window-body :global(p) {
+    color: var(--color-code-text);
+  }
+
+  .window-title {
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: 2px solid var(--color-border-light);
+    background: var(--color-code-header);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--color-code-text-muted);
+  }
+
+  .window-body {
+    flex: 1;
+    padding: var(--space-md);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    line-height: 1.8;
+    color: var(--color-code-text);
+    overflow-wrap: anywhere;
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+interface Props {
+  command: string;
+  label: string;
+}
+
+const { command, label } = Astro.props;
+---
+
+<button
+  type="button"
+  class="copy-command"
+  aria-label={label}
+  title={label}
+  data-copy-command={command}
+  data-analytics-event="copy_install_command"
+  data-analytics-package-manager="npm"
+>
+  {command}
+</button>
+
+<script>
+  for (const button of document.querySelectorAll('.copy-command')) {
+    button.addEventListener('analytics:copied', () => {
+      button.classList.add('copied');
+      setTimeout(() => button.classList.remove('copied'), 2000);
+    });
+  }
+</script>
+
+<style>
+  .copy-command {
+    min-height: 44px;
+    max-width: 100%;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border-light);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+    color: var(--color-text);
+    cursor: pointer;
+  }
+
+  .copy-command::after {
+    content: '⧉';
+    display: inline-block;
+    width: 1.2em;
+    margin-left: var(--space-sm);
+    color: var(--color-primary);
+  }
+
+  .copy-command.copied::after {
+    content: '✓';
+  }
+
+  .copy-command:hover {
+    border-color: var(--color-primary);
+  }
+</style>

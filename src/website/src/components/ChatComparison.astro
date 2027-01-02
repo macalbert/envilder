@@ -1,5 +1,6 @@
 ---
 import { useTranslations } from '../i18n/utils';
+import PixelAvatar from './PixelAvatar.astro';
 
 interface Props {
   lang?: string;
@@ -26,7 +27,7 @@ const conversations = [
 const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
 ---
 
-<fieldset class="chat">
+<fieldset class="chat" data-chat>
   <legend>{t.chat.legend}</legend>
   {conversations.map(({ id }, index) => (
     <input
@@ -38,30 +39,113 @@ const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
     />
   ))}
   <div class="chat-switch">
-    {conversations.map(({ id, label }) => (
-      <label for={`chat-${id}`} class={`chat-tab-${id}`}>{label}</label>
+    {conversations.map(({ id, label, mark }) => (
+      <label for={`chat-${id}`} class={`chat-option-${id}`}>
+        <span aria-hidden="true">{mark}</span> {label}
+      </label>
     ))}
   </div>
-  <div class="chat-panels">
-    {conversations.map(({ id, messages, mark, result }) => (
-      <div class={`chat-panel chat-panel-${id}`}>
-        <p class="chat-channel">{t.chat.channel}</p>
-        <ul>
-          {messages.map(({ who, time, text, secret }) => (
-            <li>
-              <span class={`chat-avatar chat-avatar-${people.indexOf(who)}`} aria-hidden="true">{who[0]}</span>
-              <div>
-                <p class="chat-author">{who} · {time}</p>
-                <p class="chat-text">{text}{secret && <>{' '}<code>{secret}</code></>}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <p class="chat-result"><span aria-hidden="true">{mark}</span> {result}</p>
-      </div>
+
+  <div class="chat-window">
+    <div class="chat-topbar" aria-hidden="true">
+      <span class="chat-dots"><i></i><i></i><i></i></span>
+      <span class="chat-search">
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="7" r="5" /><path d="m11 11 4 4" /></svg>
+        {t.chat.search}
+      </span>
+    </div>
+
+    <div class="chat-sidebar" aria-hidden="true">
+      <p class="chat-workspace">{t.chat.workspace}</p>
+      <p class="chat-group">{t.chat.channels}</p>
+      <p class="chat-channel"># {t.chat.otherChannel}</p>
+      <p class="chat-channel chat-channel-open"># {t.chat.channel}</p>
+      <p class="chat-group chat-group-people">{t.chat.directMessages}</p>
+      {people.map((who, index) => (
+        <p class="chat-person"><PixelAvatar person={index} size={20} />{who}</p>
+      ))}
+    </div>
+
+    <div class="chat-panels">
+      {conversations.map(({ id, messages }) => (
+        <div class={`chat-panel chat-panel-${id}`}>
+          <div class="chat-header" aria-hidden="true">
+            <strong># {t.chat.channel}</strong>
+            <span class="chat-members">
+              {people.map((_, index) => <PixelAvatar person={index} size={20} />)}
+              {people.length}
+            </span>
+          </div>
+          <p class="chat-day" aria-hidden="true"><span>{t.chat.today}</span></p>
+          <ul>
+            {messages.map(({ who, time, text, secret, reactions }) => (
+              <li>
+                <PixelAvatar person={people.indexOf(who)} size={36} />
+                <div>
+                  <p class="chat-author"><strong>{who}</strong> <time>{time}</time></p>
+                  <p class="chat-text">{text}{secret && <>{' '}<code>{secret}</code></>}</p>
+                  {reactions && (
+                    <p class="chat-reactions" aria-hidden="true">
+                      {reactions.map(([emoji, count]) => <span>{emoji} {count}</span>)}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div class="chat-composer" aria-hidden="true">
+            <span>{t.chat.composer.replace('{channel}', t.chat.channel)}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 2 15 8 1.5 14 3 9l6-1-6-1z" /></svg>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="chat-results">
+    {conversations.map(({ id, mark, result }) => (
+      <p class={`chat-result chat-result-${id}`}><span aria-hidden="true">{mark}</span> {result}</p>
     ))}
   </div>
 </fieldset>
+
+<script>
+  const READING_TIME = 7000;
+  const chat = document.querySelector<HTMLElement>('[data-chat]');
+  const answer = chat?.querySelector<HTMLInputElement>('#chat-with');
+  const allowsMotion = window.matchMedia(
+    '(prefers-reduced-motion: no-preference)',
+  ).matches;
+
+  if (chat && answer && allowsMotion) {
+    let timer: number | undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        window.clearTimeout(timer);
+        if (!entry.isIntersecting) {
+          return;
+        }
+        timer = window.setTimeout(() => {
+          observer.disconnect();
+          chat.classList.add('chat-playing');
+          answer.checked = true;
+        }, READING_TIME);
+      },
+      { threshold: 0.6 },
+    );
+
+    const stop = () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      chat.classList.remove('chat-playing');
+    };
+
+    observer.observe(chat);
+    chat.addEventListener('pointerdown', stop, { once: true });
+    chat.addEventListener('focusin', stop, { once: true });
+  }
+</script>
 
 <style>
   .chat {
@@ -83,118 +167,329 @@ const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
   .chat-switch {
     display: grid;
     grid-template-columns: 1fr 1fr;
+    gap: 4px;
     margin-bottom: var(--space-md);
-    border: 2px solid var(--color-border-light);
+    padding: 4px;
+    border-radius: 10px;
+    background: var(--color-surface);
   }
 
   .chat-switch label {
-    padding: 0.8rem var(--space-sm);
-    font-weight: 600;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    border-radius: 7px;
+    font-size: clamp(0.85rem, 4vw, 1rem);
+    font-weight: 700;
     color: var(--color-text);
     cursor: pointer;
+    transition: background-color var(--transition-fast);
   }
 
   .chat-switch label:hover {
     background: var(--color-surface-alt);
   }
 
-  #chat-without:checked ~ .chat-switch .chat-tab-without {
+  #chat-without:checked ~ .chat-switch .chat-option-without {
     background: var(--color-chat-bad);
     color: var(--color-btn-text);
   }
 
-  #chat-with:checked ~ .chat-switch .chat-tab-with {
+  #chat-with:checked ~ .chat-switch .chat-option-with {
     background: var(--color-primary);
     color: var(--color-btn-text);
   }
 
-  input:focus-visible ~ .chat-switch {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 3px;
+  #chat-without:focus-visible ~ .chat-switch .chat-option-without,
+  #chat-with:focus-visible ~ .chat-switch .chat-option-with {
+    outline: 3px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
+  .chat-window {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: 10px;
+    color: var(--color-team-chat-text);
+  }
+
+  .chat-window p {
+    color: inherit;
+  }
+
+  .chat-topbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: 0.5rem 0.75rem;
+    background: var(--color-team-chat-bar);
+    color: var(--color-team-chat-on-bar);
+  }
+
+  .chat-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .chat-dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-team-chat-dot-1);
+  }
+
+  .chat-dots i:nth-child(2) {
+    background: var(--color-team-chat-dot-2);
+  }
+
+  .chat-dots i:nth-child(3) {
+    background: var(--color-team-chat-dot-3);
+  }
+
+  .chat-search {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    max-width: 20rem;
+    margin: 0 auto;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    background: var(--color-team-chat-hover);
+    font-size: 0.75rem;
+  }
+
+  .chat-sidebar {
+    display: none;
   }
 
   .chat-panels {
     display: grid;
+    min-width: 0;
+    background: var(--color-team-chat-bg);
   }
 
   .chat-panel {
     grid-area: 1 / 1;
     display: flex;
     flex-direction: column;
-    padding: var(--space-lg);
-    background: var(--color-surface);
-    border: 2px solid var(--color-border-light);
-    box-shadow: var(--pixel-shadow);
+    min-width: 0;
   }
 
-  #chat-without:not(:checked) ~ .chat-panels .chat-panel-without,
-  #chat-with:not(:checked) ~ .chat-panels .chat-panel-with {
+  #chat-without:not(:checked) ~ .chat-window .chat-panel-without,
+  #chat-with:not(:checked) ~ .chat-window .chat-panel-with,
+  #chat-without:not(:checked) ~ .chat-results .chat-result-without,
+  #chat-with:not(:checked) ~ .chat-results .chat-result-with {
     visibility: hidden;
   }
 
-  .chat-channel {
-    padding-bottom: var(--space-sm);
-    border-bottom: 1px solid var(--color-border);
-    font-size: 0.9rem;
+  .chat-panel,
+  .chat-panel :global(*),
+  .chat-result {
+    transition-property: none;
+  }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--color-team-chat-line);
+    font-size: 0.95rem;
+  }
+
+  .chat-members {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px 2px 3px;
+    border: 1px solid var(--color-team-chat-line);
+    border-radius: 6px;
+    font-size: 0.75rem;
+    color: var(--color-team-chat-muted);
+  }
+
+  .chat-day {
+    display: flex;
+    align-items: center;
+    margin: 0.75rem 0 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .chat-day::before,
+  .chat-day::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--color-team-chat-line);
+  }
+
+  .chat-day span {
+    padding: 0.1rem 0.75rem;
+    border: 1px solid var(--color-team-chat-line);
+    border-radius: 1rem;
   }
 
   ul {
     display: grid;
-    gap: var(--space-md);
-    margin: var(--space-md) 0;
+    align-content: start;
+    flex: 1;
     list-style: none;
   }
 
   li {
     display: grid;
-    grid-template-columns: 38px minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
-  .chat-avatar {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    font-weight: 700;
-    color: var(--color-chat-avatar-text);
-    background: var(--color-chat-avatar-1);
-  }
-
-  .chat-avatar-1 {
-    background: var(--color-chat-avatar-2);
-  }
-
-  .chat-avatar-2 {
-    background: var(--color-chat-avatar-3);
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 0.6rem;
+    padding: 0.45rem 1rem;
   }
 
   .chat-author {
-    font-size: 0.85rem;
-    line-height: 1.4;
+    font-size: 0.925rem;
+    line-height: 1.35;
+  }
+
+  .chat-author time {
+    margin-left: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--color-team-chat-muted);
   }
 
   .chat-text {
-    line-height: 1.4;
-    color: var(--color-text);
+    font-size: 0.95rem;
+    line-height: 1.45;
   }
 
   code {
-    border-color: var(--color-chat-bad);
-    color: var(--color-chat-bad);
+    padding: 0.1rem 0.25rem;
+    border: 1px solid var(--color-team-chat-line);
+    border-radius: 3px;
+    background: var(--color-team-chat-code-bg);
+    font-size: 0.8rem;
+    color: var(--color-team-chat-code);
     white-space: nowrap;
   }
 
+  .chat-reactions {
+    display: flex;
+    gap: 4px;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+  }
+
+  .chat-reactions span {
+    padding: 0.05rem 0.5rem;
+    border-radius: 1rem;
+    background: var(--color-team-chat-pill);
+  }
+
+  .chat-composer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin: 0.5rem 1rem 1rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-team-chat-muted);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    color: var(--color-team-chat-muted);
+  }
+
+  .chat-results {
+    display: grid;
+    margin-top: var(--space-lg);
+    text-align: center;
+  }
+
   .chat-result {
-    margin-top: auto;
-    padding-top: var(--space-md);
-    border-top: 1px solid var(--color-border);
+    grid-area: 1 / 1;
+    font-size: 1.1rem;
     font-weight: 600;
     color: var(--color-primary);
   }
 
-  .chat-panel-without .chat-result {
+  .chat-result-without {
     color: var(--color-chat-bad);
+  }
+
+  .chat-playing .chat-panel-with li,
+  .chat-playing .chat-result-with {
+    animation: chat-arrive 250ms ease-out both;
+  }
+
+  .chat-playing .chat-panel-with li:nth-child(2) {
+    animation-delay: 900ms;
+  }
+
+  .chat-playing .chat-panel-with li:nth-child(3) {
+    animation-delay: 1800ms;
+  }
+
+  .chat-playing .chat-result-with {
+    animation-delay: 2600ms;
+  }
+
+  @keyframes chat-arrive {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .chat-window {
+      grid-template-columns: 12.5rem minmax(0, 1fr);
+    }
+
+    .chat-topbar {
+      grid-column: 1 / -1;
+    }
+
+    .chat-sidebar {
+      display: block;
+      padding: 0.75rem 0.5rem;
+      background: var(--color-team-chat-sidebar);
+      color: var(--color-team-chat-on-bar);
+    }
+
+    .chat-workspace {
+      padding: 0 0.5rem 0.75rem;
+      font-weight: 800;
+    }
+
+    .chat-group {
+      padding: 0.25rem 0.5rem;
+      font-size: 0.8rem;
+    }
+
+    .chat-group-people {
+      margin-top: var(--space-md);
+    }
+
+    .chat-channel {
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+    }
+
+    .chat-sidebar .chat-channel-open {
+      background: var(--color-team-chat-open);
+      font-weight: 700;
+      color: var(--color-team-chat-on-open);
+    }
+
+    .chat-person {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.875rem;
+    }
   }
 </style>

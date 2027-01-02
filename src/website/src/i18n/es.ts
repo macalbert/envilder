@@ -54,19 +54,31 @@ export const es: Translations = {
   },
   chat: {
     legend: 'Compara la misma conversación',
-    channel: '# equipo',
+    workspace: 'Tienda online',
+    search: 'Buscar en Tienda online',
+    channels: 'Canales',
+    otherChannel: 'general',
+    channel: 'pagos',
     without: 'Sin Envilder',
     with: 'Con Envilder',
+    directMessages: 'Mensajes directos',
+    today: 'Hoy',
+    composer: 'Mensaje a #{channel}',
     withoutMessages: [
       {
         who: 'Marta',
         time: '9:02',
         text: '¡Ya podemos cobrar con tarjeta! 🎉',
+        reactions: [
+          ['🎉', 3],
+          ['🙌', 2],
+        ],
       },
       {
         who: 'Tú',
         time: '9:14',
         text: 'He actualizado y la app no me arranca 😩',
+        reactions: [['👀', 1]],
       },
       {
         who: 'Marta',
@@ -86,11 +98,16 @@ export const es: Translations = {
         who: 'Marta',
         time: '9:02',
         text: '¡Ya podemos cobrar con tarjeta! 🎉 La contraseña está en nuestro AWS.',
+        reactions: [
+          ['🎉', 3],
+          ['🔐', 2],
+        ],
       },
       {
         who: 'Tú',
         time: '9:14',
         text: 'He actualizado y ya me funciona 👍',
+        reactions: [['🚀', 2]],
       },
       {
         who: 'Pablo',
@@ -108,8 +125,7 @@ export const es: Translations = {
     snykAlt: 'Snyk Secure Developer Program',
   },
   demo: {
-    title: 'Míralo ',
-    titleAccent: 'en marcha',
+    title: 'Míralo en marcha',
     subtitle: 'De una app que no arranca a una app que funciona, en 2 minutos.',
     videoUrl: 'https://files.envilder.com/envilder-demo-es-v6.mp4',
     videoLabel:
@@ -118,8 +134,7 @@ export const es: Translations = {
     close: 'Cerrar',
   },
   howItWorks: {
-    title: 'Se guarda una vez. ',
-    titleAccent: 'La tiene todo el equipo.',
+    title: 'Se guarda una vez. La tiene todo el equipo.',
     subtitle:
       'Envilder no guarda nada: lee las contraseñas de la cuenta de AWS o Azure que ya tenéis.',
     steps: [
@@ -141,8 +156,7 @@ export const es: Translations = {
     ],
   },
   faq: {
-    title: 'Lo que seguramente ',
-    titleAccent: 'te preguntas',
+    title: 'Lo que seguramente te preguntas',
     items: [
       {
         q: '¿Veis nuestras contraseñas?',
@@ -151,10 +165,6 @@ export const es: Translations = {
       {
         q: '¿Cuánto cuesta?',
         a: 'Envilder es gratis. Solo pagáis lo que ya os cobre AWS o Azure.',
-      },
-      {
-        q: 'Trabajo con una IA. ¿Me sirve?',
-        a: 'Sí. Puede arrancar la app sin que le pegues ninguna contraseña en la conversación.',
       },
       {
         q: '¿Y si uso Java u otro lenguaje?',
@@ -184,24 +194,42 @@ export const es: Translations = {
           },
         ],
       },
-      {
-        q: '¿En qué se diferencia de otras herramientas?',
-        a: 'No tenéis que cambiar de sitio: las contraseñas se quedan en la cuenta que ya tenéis. Algunas otras herramientas las guardan en su servicio o en archivos cifrados dentro del proyecto.',
-        links: [
-          {
-            label: 'Compáralas',
-            href: '/docs/alternatives/',
-          },
-        ],
-      },
     ],
   },
+  ai: {
+    title: '¿Trabajas con una IA?',
+    text: 'Puede arrancar la app sin que le pegues ninguna contraseña en la conversación.',
+    teach: 'Enseña a tu asistente a configurar Envilder:',
+    copy: 'Copia el comando que añade la skill de Envilder',
+    guide: 'Mantén las claves lejos de la IA',
+    windowTitle: 'Asistente de IA',
+    request: 'Arranca la app',
+    reply: 'Hecho. La app funciona con sus claves.',
+  },
+  comparison: {
+    title: 'Las contraseñas no cambian de sitio',
+    text: 'Envilder lee la cuenta de AWS o Azure que ya tenéis. No hay que mover nada.',
+    tool: 'Herramienta',
+    location: 'Dónde viven las contraseñas',
+    rows: [
+      { tool: 'Envilder', location: 'En vuestro AWS o Azure' },
+      { tool: 'chamber', location: 'En vuestro AWS (sin Azure)' },
+      { tool: 'Doppler', location: 'En Doppler' },
+      {
+        tool: 'Infisical',
+        location: 'En Infisical, alojado por ellos o por vosotros',
+      },
+      { tool: 'SOPS', location: 'En archivos cifrados' },
+      { tool: 'dotenvx', location: 'En un archivo .env cifrado' },
+    ],
+    link: 'Mira la comparación completa y cuándo elegir otra herramienta',
+  },
   developers: {
-    title: '¿Programas? ',
-    titleAccent: 'Son dos comandos.',
+    title: '¿Programas? Son dos comandos.',
     text: 'Lee de AWS SSM Parameter Store y de Azure Key Vault, con los permisos que ya tenéis. También funciona en GitHub Actions y desde el código.',
     install: 'Copia el comando para instalar Envilder',
-    commentPush: '# Guarda la clave una vez',
+    commentPush: '# Guarda la clave: te pide el valor sin mostrarlo',
+    worksWith: 'Funciona con',
     commentExec: '# Arranca la app con las claves',
     docs: 'Mira la documentación',
   },
@@ -369,15 +397,14 @@ export const es: Translations = {
     ],
   },
   getStarted: {
-    title: 'Que la próxima contraseña ',
-    titleAccent: 'no pare a nadie.',
+    title: 'Que la próxima contraseña no pare a nadie.',
     subtitle: 'Si ya tenéis AWS o Azure, podéis probarlo ahora.',
     guide: 'Empieza con la guía',
     github: 'Mira el código en GitHub',
   },
   footer: {
     tagline:
-      'Un modelo de configuración para resolver secretos de forma consistente en todos los entornos y runtimes. Basado en tu infraestructura cloud existente.',
+      'Las claves del equipo van de AWS o Azure a la app, y nadie tiene que enviarlas a mano.',
     project: 'Proyecto',
     documentation: 'Documentación',
     community: 'Comunidad',
@@ -2650,7 +2677,6 @@ export const es: Translations = {
     navGuides: 'Guías',
     navProviders: 'Proveedores',
     hubCardsLabel: 'Guías de documentación',
-    openPage: 'Abrir guía',
     pagerLabel: 'Páginas de documentación',
     sidebarGettingStarted: 'Primeros pasos',
     sidebarRequirements: 'Requisitos',

@@ -1,4 +1,6 @@
 ---
+import AiAssistants from '../../components/AiAssistants.astro';
+import Comparison from '../../components/Comparison.astro';
 import Demo from '../../components/Demo.astro';
 import Developers from '../../components/Developers.astro';
 import Faq from '../../components/Faq.astro';
@@ -25,8 +27,10 @@ const t = useTranslations(lang);
     <Hero lang={lang} />
     <HowItWorks lang={lang} />
     <Demo lang={lang} />
-    <Faq lang={lang} />
+    <AiAssistants lang={lang} />
+    <Comparison lang={lang} />
     <Developers lang={lang} />
+    <Faq lang={lang} />
     <GetStarted lang={lang} />
     <Sponsors lang={lang} />
   </main>

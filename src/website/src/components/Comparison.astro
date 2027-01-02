@@ -1,0 +1,95 @@
+---
+import { localizedPath, useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="section" id="comparison">
+  <div class="container comparison-grid">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{t.comparison.tool}</th>
+          <th scope="col">{t.comparison.location}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {t.comparison.rows.map(({ tool, location }) => (
+          <tr>
+            <th scope="row">{tool}</th>
+            <td>{location}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div>
+      <h2>{t.comparison.title}</h2>
+      <p class="comparison-text">{t.comparison.text}</p>
+      <p><a href={localizedPath(lang, '/docs/alternatives/')}>{t.comparison.link}</a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .comparison-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  .comparison-grid > div {
+    order: -1;
+  }
+
+  .comparison-text {
+    margin: var(--space-md) 0;
+    font-size: 1.1rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+
+  th,
+  td {
+    padding: 0.8rem var(--space-md);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  thead th {
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  tbody th {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  tbody tr:first-child > * {
+    border: 0;
+    background: var(--color-primary);
+    font-weight: 700;
+    color: var(--color-btn-text);
+  }
+
+  @media (min-width: 960px) {
+    .comparison-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-3xl);
+    }
+
+    .comparison-grid > div {
+      order: 0;
+    }
+  }
+</style>

@@ -41,13 +41,21 @@ export interface ChatMessage {
   time: string;
   text: string;
   secret?: string;
+  reactions?: [emoji: string, count: number][];
 }
 
 export interface ChatTranslations {
   legend: string;
+  workspace: string;
+  search: string;
+  channels: string;
+  otherChannel: string;
   channel: string;
   without: string;
   with: string;
+  directMessages: string;
+  today: string;
+  composer: string;
   withoutMessages: ChatMessage[];
   withoutResult: string;
   withMessages: ChatMessage[];
@@ -67,8 +75,27 @@ export interface FaqItem {
 
 export interface FaqTranslations {
   title: string;
-  titleAccent: string;
   items: FaqItem[];
+}
+
+export interface AiTranslations {
+  title: string;
+  text: string;
+  teach: string;
+  copy: string;
+  guide: string;
+  windowTitle: string;
+  request: string;
+  reply: string;
+}
+
+export interface ComparisonTranslations {
+  title: string;
+  text: string;
+  tool: string;
+  location: string;
+  rows: { tool: string; location: string }[];
+  link: string;
 }
 
 export interface StepItem {
@@ -78,7 +105,6 @@ export interface StepItem {
 
 export interface DemoTranslations {
   title: string;
-  titleAccent: string;
   subtitle: string;
   videoUrl: string;
   videoLabel: string;
@@ -88,7 +114,6 @@ export interface DemoTranslations {
 
 export interface HowItWorksTranslations {
   title: string;
-  titleAccent: string;
   subtitle: string;
   steps: StepItem[];
 }
@@ -160,17 +185,16 @@ export interface RoadmapTranslations {
 
 export interface DevelopersTranslations {
   title: string;
-  titleAccent: string;
   text: string;
   install: string;
   commentPush: string;
+  worksWith: string;
   commentExec: string;
   docs: string;
 }
 
 export interface GetStartedTranslations {
   title: string;
-  titleAccent: string;
   subtitle: string;
   guide: string;
   github: string;
@@ -1257,7 +1281,6 @@ export interface DocsTranslations {
   navGuides: string;
   navProviders: string;
   hubCardsLabel: string;
-  openPage: string;
   pagerLabel: string;
   // Sidebar
   sidebarGettingStarted: string;
@@ -1615,6 +1638,8 @@ export interface Translations {
   demo: DemoTranslations;
   howItWorks: HowItWorksTranslations;
   faq: FaqTranslations;
+  ai: AiTranslations;
+  comparison: ComparisonTranslations;
   developers: DevelopersTranslations;
   gha: GhaTranslations;
   sdks: SdksTranslations;
