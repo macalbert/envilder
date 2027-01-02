@@ -351,10 +351,104 @@ jobs:
           retention-days: 1
 
   # ────────────────────────────────────────────────────────────────────────────
+  # 🦀 Rust core
+  # ────────────────────────────────────────────────────────────────────────────
+  test-rust-core:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: 🧲 Checkout
+        uses: actions/checkout@v7
+
+      - name: 🛠️ Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.x"
+
+      - name: 🏎️ Run tests with coverage
+        run: |
+          set -o pipefail
+          mkdir -p output
+          node scripts/core.mjs coverage 2>&1 | tee output/test-output.txt
+
+      - name: 📋 Generate coverage report
+        if: always()
+        uses: danielpalme/ReportGenerator-GitHub-Action@v5.6.4
+        with:
+          reports: src/core/coverage/lcov.info
+          sourcedirs: src/core
+          targetdir: report
+          reporttypes: Html;MarkdownSummaryGithub;Badges
+          filefilters: +*src/core/*
+          title: "Envilder Rust Core"
+
+      - name: 📊 Extract test stats
+        if: always()
+        run: node .github/workflows/coverage-report/extract-test-stats.mjs output/test-output.txt report/test-stats.json cargo
+
+      - name: 📤 Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-core
+          path: report/
+          retention-days: 1
+
+  # ────────────────────────────────────────────────────────────────────────────
+  # 🦀 Native CLI (Rust)
+  # ────────────────────────────────────────────────────────────────────────────
+  test-rust-cli:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: 🧲 Checkout
+        uses: actions/checkout@v7
+
+      - name: 🛠️ Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22.x"
+
+      - name: 🏎️ Run tests with coverage
+        run: |
+          set -o pipefail
+          mkdir -p output
+          node scripts/cli.mjs coverage 2>&1 | tee output/test-output.txt
+
+      - name: 📋 Generate coverage report
+        if: always()
+        uses: danielpalme/ReportGenerator-GitHub-Action@v5.6.4
+        with:
+          reports: src/cli/coverage/lcov.info
+          sourcedirs: src/cli
+          targetdir: report
+          reporttypes: Html;MarkdownSummaryGithub;Badges
+          filefilters: +*src/cli/*
+          title: "Envilder Native CLI"
+
+      - name: 📊 Extract test stats
+        if: always()
+        run: node .github/workflows/coverage-report/extract-test-stats.mjs output/test-output.txt report/test-stats.json cargo
+
+      - name: 📤 Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rust-cli
+          path: report/
+          retention-days: 1
+
+  # ────────────────────────────────────────────────────────────────────────────
   # 📊 Publish aggregated dashboard
   # ────────────────────────────────────────────────────────────────────────────
   publish-report:
-    needs: [test-cli, test-dotnet, test-python, test-nodejs-sdk, test-iac]
+    needs: [test-cli, test-dotnet, test-python, test-nodejs-sdk, test-iac, test-rust-core, test-rust-cli]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -370,6 +464,8 @@ jobs:
           [ "${{ needs.test-python.result }}" != "success" ] && failed="$failed python"
           [ "${{ needs.test-nodejs-sdk.result }}" != "success" ] && failed="$failed nodejs-sdk"
           [ "${{ needs.test-iac.result }}" != "success" ] && failed="$failed iac"
+          [ "${{ needs.test-rust-core.result }}" != "success" ] && failed="$failed rust-core"
+          [ "${{ needs.test-rust-cli.result }}" != "success" ] && failed="$failed rust-cli"
 
           if [ -n "$failed" ]; then
             echo "::error::Test suites did not succeed:$failed"

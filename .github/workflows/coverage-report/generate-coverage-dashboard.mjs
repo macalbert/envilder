@@ -81,6 +81,7 @@ const configPath = flagValue('--config');
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const STACK_ICONS = {
+  rust: '🦀',
   core: '🎮',
   cli: '🎮',
   dotnet: '⚙️',
