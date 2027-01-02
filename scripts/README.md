@@ -26,6 +26,17 @@ pnpm exec tsx scripts/pack-and-install.ts
 
 You can also run this command directly if you prefer.
 
+## `claude-files.mjs`
+
+Writes the files that let Claude Code load the skills and agents of `.github/`.
+Each file in `.claude/skills/` and `.claude/agents/` keeps the description of its
+source and points to it, so the instructions are written once.
+
+```bash
+pnpm claude:sync                       # regenerate after changing a source
+node scripts/claude-files.mjs --check  # fail when they differ (part of pnpm lint)
+```
+
 ## `core.mjs`
 
 Checks and builds the shared Rust core (`src/core`) inside the official
