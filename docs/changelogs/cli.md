@@ -5,7 +5,7 @@ For SDK-specific changes, see `sdk-dotnet.md`, `sdk-python.md`, or `sdk-nodejs.m
 
 ---
 
-## [Unreleased]
+## [0.23.1] - 2027-01-02
 
 ### Fixed
 
@@ -14,7 +14,10 @@ For SDK-specific changes, see `sdk-dotnet.md`, `sdk-python.md`, or `sdk-nodejs.m
   `C:/Program Files/Git/myapp/api/key` before Envilder receives it. AWS and
   Azure do not allow that name, so their error was about a path you never
   typed. Envilder now stops before calling them and explains how to run the
-  command. [Guide](../push-command.md#git-bash-on-windows)
+  command ([#783](https://github.com/macalbert/envilder/pull/783)).
+  [Guide](../push-command.md#git-bash-on-windows)
+
+---
 
 ## [0.23.0] - 2026-12-31
 
