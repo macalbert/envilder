@@ -1,7 +1,11 @@
 {
+  "/docs/ai-assistants/": {
+    "hash": "3ae8cd4917c6a17ed174f57d4be71b89815edd6917709c4100977df4d75169e8",
+    "dateModified": "2027-01-02"
+  },
   "/docs/alternatives/": {
-    "hash": "e0901984bb0c8572e3e7722e4e21ab9d9e5e9e01de7012ac9f6e296d343aca74",
-    "dateModified": "2026-11-18"
+    "hash": "76ecaebdeb5f5735349aabd4bdd17517072f506bb16610bd068280ca087f09ae",
+    "dateModified": "2027-01-02"
   },
   "/docs/cli/exec/": {
     "hash": "d377e5c1141e055da8af699ca0abcdb3011de50bac215163558cf58fbd2ab016",
@@ -20,7 +24,7 @@
     "dateModified": "2026-11-17"
   },
   "/docs/getting-started/": {
-    "hash": "8a4f3cb9926f17e588a99f8a5ff0245a14b41a2a4609fe55ddeae235ed7a240f",
+    "hash": "89a3b2d9e0c6efd65253b92577c3c9745b222416c318b240d4a1b85ecb93bb29",
     "dateModified": "2027-01-02"
   },
   "/docs/github-action/": {
@@ -44,8 +48,8 @@
     "dateModified": "2026-11-16"
   },
   "/docs/guides/localstack-integration-tests/": {
-    "hash": "c1e951c3264cf459ee27e5eadb087a76cec682aad563251c7d203be856e85c5a",
-    "dateModified": "2026-11-28"
+    "hash": "edf57cce51e4af5155be25e3ff734a923dbf81248781ac2d2a1654d4f3d3d554",
+    "dateModified": "2027-01-02"
   },
   "/docs/guides/ssm-to-env/": {
     "hash": "c30092e3130622569ebd1ca8a6595cfcf1634442290c7443f088d353cd2e450e",

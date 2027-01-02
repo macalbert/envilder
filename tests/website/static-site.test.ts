@@ -138,7 +138,11 @@ function getSeoIssues(file: string, path: string, lang: string): string[] {
     .filter((href) => href.startsWith('/') && !href.startsWith('//'))
     .filter((href) => {
       const pathname = href.split(/[?#]/)[0];
-      return pathname !== '/' && !pathname.endsWith('/');
+      return (
+        pathname !== '/' &&
+        !pathname.endsWith('/') &&
+        !pathname.endsWith('.txt')
+      );
     });
 
   return [
@@ -170,7 +174,11 @@ function getSeoIssues(file: string, path: string, lang: string): string[] {
 function getHreflangIssues(file: string, path: string): string[] {
   const html = readDistFile(file);
   const actual = getTags(html, 'link')
-    .filter((tag) => getAttribute(tag, 'rel') === 'alternate')
+    .filter(
+      (tag) =>
+        getAttribute(tag, 'rel') === 'alternate' &&
+        getAttribute(tag, 'hreflang') !== undefined,
+    )
     .map((tag) => getAttribute(tag, 'href'))
     .filter((href): href is string => href !== undefined);
   const expected = getExpectedAlternateUrls(path);
@@ -796,6 +804,41 @@ describe('Static website SEO', () => {
     expect(actual).toEqual(expected);
   });
 
+  it('Should_StayShortAndKeepSecretsOffTheCommandLine_When_HomePagesAreBuilt', () => {
+    // Arrange
+    const maxWords = 750;
+    const homePages = ['index.html', 'ca/index.html', 'es/index.html'];
+    const expected = homePages.map((file) => ({
+      file,
+      short: true,
+      typedSecret: false,
+    }));
+
+    // Act
+    const actual = homePages.map((file) => {
+      const html = readDistFile(file);
+      const main = /<main[\s\S]*?<\/main>/.exec(html)?.[0] ?? '';
+      const words = main
+        .replace(
+          /<details(?![^>]*\sopen)[^>]*>\s*(<summary[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g,
+          ' $1 ',
+        )
+        .replace(/<pre class="astro-code[\s\S]*?<\/pre>/g, ' ')
+        .replace(/<(script|style|svg|code)\b[\s\S]*?<\/\1>/g, ' ')
+        .replace(/<[^>]+>/g, ' ')
+        .split(/\s+/)
+        .filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+      return {
+        file,
+        short: words > 0 && words <= maxWords,
+        typedSecret: main.includes('--value'),
+      };
+    });
+
+    // Assert
+    expect(actual).toEqual(expected);
+  });
+
   it('Should_MirrorVisibleFaqInStructuredData_When_HomePagesAreBuilt', () => {
     // Arrange
     const homePages = ['index.html', 'ca/index.html', 'es/index.html'];
@@ -915,7 +958,6 @@ describe('Static website SEO', () => {
       hasGitHubEvent: true,
       hasPackageEvent: true,
       hasCopyCodeEvent: true,
-      hasCopyInstallEvent: true,
       sendsCodeAsAnalyticsLabel: false,
     };
     const html = indexablePages
@@ -930,9 +972,6 @@ describe('Static website SEO', () => {
       hasGitHubEvent: html.includes('data-analytics-event="click_github"'),
       hasPackageEvent: html.includes('data-analytics-event="click_package"'),
       hasCopyCodeEvent: html.includes('data-analytics-event="copy_code"'),
-      hasCopyInstallEvent: html.includes(
-        'data-analytics-event="copy_install_command"',
-      ),
       sendsCodeAsAnalyticsLabel: html.includes('event_label'),
     };
 

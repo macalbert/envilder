@@ -1,6 +1,6 @@
 ---
 import Demo from '../components/Demo.astro';
-import Developers from '../components/Developers.astro';
+import Everywhere from '../components/Everywhere.astro';
 import Faq from '../components/Faq.astro';
 import Footer from '../components/Footer.astro';
 import GetStarted from '../components/GetStarted.astro';
@@ -8,6 +8,7 @@ import Hero from '../components/Hero.astro';
 import HowItWorks from '../components/HowItWorks.astro';
 import Navbar from '../components/Navbar.astro';
 import Sponsors from '../components/Sponsors.astro';
+import TryIt from '../components/TryIt.astro';
 import { useTranslations } from '../i18n/utils';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -24,9 +25,10 @@ const t = useTranslations(lang);
   <main id="main-content">
     <Hero lang={lang} />
     <HowItWorks lang={lang} />
+    <Everywhere lang={lang} />
+    <TryIt lang={lang} />
     <Demo lang={lang} />
     <Faq lang={lang} />
-    <Developers lang={lang} />
     <GetStarted lang={lang} />
     <Sponsors lang={lang} />
   </main>

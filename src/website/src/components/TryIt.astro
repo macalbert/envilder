@@ -1,0 +1,109 @@
+---
+import { localizedPath, useTranslations } from '../i18n/utils';
+import AiMessage from './AiMessage.astro';
+import CodeBlock from './CodeBlock.astro';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="section section-alt" id="start">
+  <div class="container">
+    <div class="section-title">
+      <h2>{t.start.title}</h2>
+      <p class="section-subtitle">{t.start.subtitle}</p>
+    </div>
+
+    <div class="ways">
+      <div id="ai">
+        <h3>{t.ai.title}</h3>
+        <p>{t.ai.text}</p>
+        <AiMessage lang={lang} />
+        <p><a href={localizedPath(lang, '/docs/ai-assistants/')}>{t.ai.setup}</a></p>
+      </div>
+
+      <div id="developers">
+        <h3>{t.developers.title}</h3>
+        <ol>
+          <li>
+            <p>{t.developers.save}</p>
+            <CodeBlock
+              lang="bash"
+              code="npx envilder --push --key=PAYMENTS_KEY --secret-path=/app/payments-key"
+              contentId="home-save"
+            />
+          </li>
+          <li>
+            <p>{t.developers.map}</p>
+          </li>
+          <li>
+            <p>{t.developers.run}</p>
+            <CodeBlock lang="bash" code="npx envilder exec -- npm start" contentId="home-start" />
+          </li>
+        </ol>
+        <p>{t.developers.text}</p>
+        <p><a href={localizedPath(lang, '/docs/getting-started/')}>{t.developers.docs}</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .ways {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3xl);
+  }
+
+  .ways > div {
+    display: grid;
+    gap: var(--space-md);
+    align-content: start;
+  }
+
+  h3 {
+    font-size: 1.6rem;
+  }
+
+  ol {
+    display: grid;
+    gap: var(--space-lg);
+    padding-left: 1.5rem;
+  }
+
+  li::marker {
+    font-weight: 700;
+    color: var(--color-primary);
+  }
+
+  li p {
+    margin-bottom: var(--space-sm);
+    color: var(--color-text);
+  }
+
+  a {
+    display: inline-block;
+    padding: var(--space-xs) 0;
+    font-weight: 600;
+  }
+
+  .ways :global(.codeblock code) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .ways :global(.codeblock .line > span) {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  @media (min-width: 960px) {
+    .ways {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
