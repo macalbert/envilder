@@ -5,10 +5,10 @@
 The push command uploads environment variables from a local `.env` file to your cloud provider (AWS SSM Parameter Store
 or Azure Key Vault) using a mapping file.
 
-![The command envilder --push copies the values of a .env file to AWS, and envilder validate --envfile=.env confirms that AWS has the same values.](https://files.envilder.com/envilder-cli-push-env-v2.gif)
+![A .env file has two secrets and a PORT. envilder.json lists only the two secrets and their paths. The command envilder --push copies them to AWS, and envilder validate --envfile=.env confirms that the values match.](https://files.envilder.com/envilder-cli-push-env-v3.gif)
 
-**Before you start:** [install Envilder and sign in to your cloud](requirements-installation.md), and have a map file
-with the path of each variable.
+**Before you start:** [install Envilder and sign in to your cloud](requirements-installation.md), and write a map
+file with the path of each secret, as in the demo. Variables that are not in the map file are not pushed.
 
 ## Usage
 
