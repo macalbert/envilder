@@ -1,16 +1,12 @@
-use std::collections::HashMap;
-
-use envilder_core::domain::env_file::{EnvFileEntry, parse_env_file_entries};
+use envilder_core::domain::env_file::EnvFileEntry;
 use envilder_core::domain::env_file_update::update_env_file;
 use envilder_core::domain::environment_variable_name::{
     invalid_environment_variable_name_message, is_valid_environment_variable_name,
 };
-use envilder_core::domain::json_document::JsonValue;
 
 use crate::application::map_file::read_map_file::read_map_file_mappings;
 use crate::application::secrets::fetch_secrets::fetch_secrets;
 use crate::domain::cli_error::CliError;
-use crate::domain::javascript_object::as_javascript_object;
 use crate::domain::portable_env_file_name::{
     is_portable_env_file_name, non_portable_env_file_names_message,
 };
@@ -37,7 +33,6 @@ pub fn pull_secrets_to_env(
     report: &mut dyn FnMut(PullEvent),
 ) -> Result<PullSummary, CliError> {
     let mappings = read_map_file_mappings(files, map_path)?;
-    let current = read_current_variables(files, env_file_path)?;
     let outcomes = fetch_secrets(provider, &mappings)?;
     report(PullEvent::Resolved(&outcomes));
     let failures: Vec<_> = outcomes
@@ -50,71 +45,27 @@ pub fn pull_secrets_to_env(
     if !failures.is_empty() {
         return Err(CliError::SecretsFetch(failures));
     }
-    let resolved: Vec<(&str, &str)> = outcomes
+    let resolved: Vec<EnvFileEntry> = outcomes
         .iter()
         .filter_map(|outcome| match outcome {
-            SecretOutcome::Resolved { variable, value } => {
-                Some((variable.as_str(), value.as_str()))
-            }
+            SecretOutcome::Resolved { variable, value } => Some(EnvFileEntry {
+                key: variable.clone(),
+                value: value.encode_utf16().collect(),
+            }),
             _ => None,
         })
         .collect();
-    save(files, env_file_path, merge(current, &resolved), report)?;
+    save(files, env_file_path, &resolved, report)?;
     Ok(PullSummary {
         resolved: resolved.len(),
         total: mappings.len(),
     })
 }
 
-fn read_current_variables(
-    files: &dyn FileStore,
-    path: &str,
-) -> Result<Vec<EnvFileEntry>, CliError> {
-    let content = match files.load(path) {
-        Ok(content) => content,
-        Err(FileError::NotFound(_)) => return Ok(Vec::new()),
-        Err(FileError::Other(reason)) => return Err(CliError::EnvironmentFile(reason)),
-    };
-    let units: Vec<u16> = content.encode_utf16().collect();
-    Ok(parse_env_file_entries(&units)
-        .into_iter()
-        .filter(|entry| entry.key != "__proto__")
-        .collect())
-}
-
-fn merge(current: Vec<EnvFileEntry>, resolved: &[(&str, &str)]) -> Vec<EnvFileEntry> {
-    let mut latest: HashMap<String, usize> = HashMap::new();
-    let mut entries: Vec<(Vec<u16>, JsonValue)> = Vec::new();
-    let current = current.into_iter().map(|it| (it.key, it.value));
-    let resolved = resolved.iter().map(|(variable, value)| {
-        let value: Vec<u16> = value.encode_utf16().collect();
-        ((*variable).to_owned(), value)
-    });
-    for (key, value) in current.chain(resolved) {
-        let units: Vec<u16> = key.encode_utf16().collect();
-        let value = JsonValue::Text(value);
-        if let Some(&index) = latest.get(&key) {
-            entries[index].1 = value;
-            continue;
-        }
-        latest.insert(key, entries.len());
-        entries.push((units, value));
-    }
-    as_javascript_object(entries)
-        .into_iter()
-        .filter_map(|(key, value)| {
-            let JsonValue::Text(value) = value else {
-                return None;
-            };
-            Some(EnvFileEntry { key, value })
-        })
-        .collect()
-}
-
 fn save(
     files: &dyn FileStore,
     path: &str,
-    variables: Vec<EnvFileEntry>,
+    variables: &[EnvFileEntry],
     report: &mut dyn FnMut(PullEvent),
 ) -> Result<(), CliError> {
     if let Some(invalid) = variables
@@ -145,7 +96,7 @@ fn save(
             ));
         }
     };
-    let content = update_env_file(existing.as_deref(), &variables)
+    let content = update_env_file(existing.as_deref(), variables)
         .map_err(|problem| CliError::EnvironmentFile(problem.message()))?;
     files
         .save(path, &String::from_utf16_lossy(&content))

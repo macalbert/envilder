@@ -40,12 +40,11 @@ export class PullSecretsToEnvCommandHandler {
    * @param command - The PullSecretsToEnvCommand containing mapPath and envFilePath
    */
   async handle(command: PullSecretsToEnvCommand): Promise<void> {
-    const { requestVariables, currentVariables } =
-      await this.loadVariables(command);
-    const { variables, resolvedCount, totalCount } = await this.envild(
-      requestVariables,
-      currentVariables,
+    const requestVariables = await this.variableStore.getMapping(
+      command.mapPath,
     );
+    const { variables, resolvedCount, totalCount } =
+      await this.envild(requestVariables);
     await this.saveEnvFile(command.envFilePath, variables);
 
     this.logger.info(
@@ -57,20 +56,6 @@ export class PullSecretsToEnvCommandHandler {
     );
   }
 
-  private async loadVariables(command: PullSecretsToEnvCommand): Promise<{
-    requestVariables: Record<string, string>;
-    currentVariables: Record<string, string>;
-  }> {
-    const requestVariables = await this.variableStore.getMapping(
-      command.mapPath,
-    );
-    const currentVariables = await this.variableStore.getEnvironment(
-      command.envFilePath,
-    );
-
-    return { requestVariables, currentVariables };
-  }
-
   private async saveEnvFile(
     envFilePath: string,
     variables: Record<string, string>,
@@ -78,20 +63,13 @@ export class PullSecretsToEnvCommandHandler {
     await this.variableStore.saveEnvironment(envFilePath, variables);
   }
 
-  private async envild(
-    paramMap: Record<string, string>,
-    existingEnvVariables: Record<string, string>,
-  ): Promise<{
+  private async envild(paramMap: Record<string, string>): Promise<{
     variables: Record<string, string>;
     resolvedCount: number;
     totalCount: number;
   }> {
     const { resolved, warnings, errors } =
       await this.secretResolver.resolve(paramMap);
-
-    for (const outcome of resolved) {
-      existingEnvVariables[outcome.envVar] = outcome.value;
-    }
 
     this.secretResolver.logSecretsSection(resolved, warnings);
 
@@ -102,7 +80,9 @@ export class PullSecretsToEnvCommandHandler {
     }
 
     return {
-      variables: existingEnvVariables,
+      variables: Object.fromEntries(
+        resolved.map((outcome) => [outcome.envVar, outcome.value]),
+      ),
       resolvedCount: resolved.length,
       totalCount: Object.keys(paramMap).length,
     };

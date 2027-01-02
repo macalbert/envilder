@@ -15,6 +15,11 @@ For SDK-specific changes, see `sdk-dotnet.md`, `sdk-python.md`, or `sdk-nodejs.m
   Azure do not allow that name, so their error was about a path you never
   typed. Envilder now stops before calling them and explains how to run the
   command. [Guide](../push-command.md#git-bash-on-windows)
+* **Pull leaves repeated variables alone**: when a `.env` assigned the same
+  variable twice and the map file did not declare it, a pull gave every line
+  the last value, so `OTHER=one` followed by `OTHER=two` became `OTHER=two`
+  twice. A pull now writes only the variables it fetched and keeps every
+  other line as it was
 
 ## [0.23.0] - 2026-12-31
 
