@@ -17,6 +17,11 @@ const starLabel = starCount
   ? `${t.nav.starOnGithub} (${starCount})`
   : t.nav.starOnGithub;
 
+const isHome = Astro.url.pathname === localizedPath(lang, '/');
+const startHref = isHome
+  ? '#start'
+  : localizedPath(lang, '/docs/getting-started/');
+
 const navLinks = [
   { label: t.nav.howItWorks, href: localizedPath(lang, '/#how-it-works') },
   { label: t.nav.ai, href: localizedPath(lang, '/#ai') },
@@ -96,7 +101,7 @@ const docsDropdown = docsNavGroups.map((group) => ({
           </svg>
         </a>
         <a
-          href={localizedPath(lang, '/docs/getting-started/')}
+          href={startHref}
           class="btn btn-primary btn-sm"
           data-analytics-event="click_get_started"
         >

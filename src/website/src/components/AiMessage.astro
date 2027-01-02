@@ -7,21 +7,25 @@ interface Props {
 
 const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
+// Options such as --offline stay on one line
+const parts = t.ai.message.split(/(--\S+)/);
 ---
 
 <div class="ai-message">
-  <p class="ai-message-label">{t.ai.messageLabel}</p>
-  <pre>{t.ai.message}</pre>
-  <button
-    type="button"
-    class="btn btn-primary ai-message-copy"
-    data-copied-label={t.ai.copied}
-    data-copy-command={t.ai.message}
-    data-analytics-event="copy_code"
-    data-analytics-content-id="ai-message"
-  >
-    <span aria-live="polite">{t.ai.copy}</span>
-  </button>
+  <div class="ai-message-header">
+    <p>{t.ai.messageLabel}</p>
+    <button
+      type="button"
+      class="btn btn-primary ai-message-copy"
+      data-copied-label={t.ai.copied}
+      data-copy-command={t.ai.message}
+      data-analytics-event="copy_code"
+      data-analytics-content-id="ai-message"
+    >
+      <span aria-live="polite">{t.ai.copy}</span>
+    </button>
+  </div>
+  <pre>{parts.map((part) => part.startsWith('--') ? <span>{part}</span> : part)}</pre>
 </div>
 
 <script>
@@ -48,12 +52,23 @@ const t = useTranslations(lang);
     box-shadow: var(--pixel-shadow);
   }
 
-  .ai-message-label {
-    max-width: none;
-    padding: var(--space-sm) var(--space-lg);
+  .ai-message-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm) var(--space-md);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) var(--space-lg);
     border-bottom: 2px solid var(--color-border);
-    font-size: 0.9rem;
+  }
+
+  .ai-message-header p {
     font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .ai-message pre span {
+    white-space: nowrap;
   }
 
   .ai-message pre {
@@ -68,6 +83,5 @@ const t = useTranslations(lang);
 
   .ai-message-copy {
     min-height: 44px;
-    margin: 0 var(--space-lg) var(--space-lg);
   }
 </style>

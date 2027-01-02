@@ -1,0 +1,122 @@
+---
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang?: string;
+}
+
+const { lang = 'en' } = Astro.props;
+const t = useTranslations(lang);
+const commands = [
+  'npx envilder exec -- npm start',
+  'uses: macalbert/envilder/github-action@v0',
+  "await Envilder.load('envilder.json')",
+];
+---
+
+<section class="section" id="everywhere">
+  <div class="container everywhere-grid">
+    <div>
+      <h2>{t.everywhere.title}</h2>
+      <p class="everywhere-text">{t.everywhere.text}</p>
+      <p class="everywhere-safe">{t.everywhere.safe}</p>
+    </div>
+    <div>
+      <p class="file">envilder.json</p>
+      <ul>
+        {t.everywhere.places.map(({ place, tool }, index) => (
+          <li>
+            <h3>{place}</h3>
+            <p>{tool}</p>
+            <code>{commands[index]}</code>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  h2 {
+    white-space: pre-line;
+  }
+
+  .everywhere-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xl);
+    align-items: center;
+  }
+
+  .everywhere-text {
+    margin: var(--space-lg) 0 var(--space-md);
+    font-size: 1.1rem;
+  }
+
+  .everywhere-safe {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  .file {
+    display: inline-block;
+    padding: var(--space-sm) var(--space-md);
+    background: var(--color-primary);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--color-btn-text);
+  }
+
+  ul {
+    margin-left: var(--space-lg);
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+    padding: var(--space-lg) 0 0 var(--space-xl);
+    border-left: 2px solid var(--color-primary);
+  }
+
+  li:last-child {
+    border-color: transparent;
+  }
+
+  li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -2px;
+    width: var(--space-lg);
+    height: 2.4rem;
+    border-bottom: 2px solid var(--color-primary);
+    border-left: 2px solid var(--color-primary);
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  code {
+    justify-self: start;
+    max-width: 100%;
+    margin-top: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border-light);
+    background: var(--color-code-bg);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+    color: var(--color-code-text);
+  }
+
+  @media (min-width: 960px) {
+    .everywhere-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3xl);
+    }
+  }
+</style>

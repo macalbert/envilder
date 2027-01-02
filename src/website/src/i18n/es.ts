@@ -43,15 +43,16 @@ export const es: Translations = {
     ariaTheme: 'Tema',
   },
   hero: {
-    ai: '¿Trabajas con una IA? Copia un mensaje y que lo configure ella.',
     eyebrow: 'Para equipos que hacen apps con AWS o Azure',
     title: 'Basta de contraseñas ',
     titleAccent: 'por el chat.',
     need: 'Una app necesita contraseñas para funcionar: la de los pagos, la de los correos…',
-    promise: 'Envilder las hace llegar a la app de cada persona del equipo',
-    promiseEnd: ', sin que nadie las tenga que pedir ni copiar.',
+    promise:
+      'Envilder es la herramienta que las lleva a la app de cada persona del equipo',
+    promiseEnd:
+      ', directamente de vuestra cuenta de AWS o Azure. Se guardan una vez y nadie tiene que volver a pedirlas.',
     getStarted: 'Pruébalo gratis',
-    free: 'Gratis y de código abierto',
+    free: 'Gratis y de código abierto · Tu IA te lo puede configurar',
     downloads: 'Más de {count} descargas el último mes',
   },
   chat: {
@@ -138,7 +139,7 @@ export const es: Translations = {
   howItWorks: {
     title: 'Se guarda una vez. La tiene todo el equipo.',
     subtitle:
-      'Envilder no guarda nada: lee las contraseñas de la cuenta de AWS o Azure que ya tenéis.',
+      'Las contraseñas se quedan en vuestra cuenta de AWS o Azure, no en un servidor nuestro.',
     steps: [
       {
         title: 'Alguien la guarda',
@@ -161,8 +162,16 @@ export const es: Translations = {
     title: 'Lo que seguramente te preguntas',
     items: [
       {
+        q: '¿Por qué no compartir un archivo .env y ya está?',
+        a: 'Porque con cada contraseña nueva hay que reenviar el archivo, y quien no lo recibe se queda parado. Con Envilder compartís los nombres, y la app recibe el valor al arrancar.',
+      },
+      {
         q: '¿Veis nuestras contraseñas?',
         a: 'No. Van directas de vuestra cuenta a vuestra app. No hay ningún servidor nuestro de por medio.',
+      },
+      {
+        q: '¿Tenemos que mover las contraseñas? ¿Quién las puede leer?',
+        a: 'Si ya las tenéis en AWS SSM Parameter Store o Azure Key Vault, se quedan ahí. Solo las puede leer quien tiene permiso en vuestra cuenta, y ese permiso lo dais en AWS o Azure, como ahora.',
       },
       {
         q: '¿Cuánto cuesta?',
@@ -198,43 +207,40 @@ export const es: Translations = {
       },
     ],
   },
+  everywhere: {
+    title: 'Un solo archivo.\nAllí donde funcione la app.',
+    text: 'envilder.json dice qué contraseñas necesita la app y dónde están. Cuando llega una nueva, se apunta una sola vez.',
+    safe: 'Dentro no hay contraseñas. Puedes subirlo a Git y tu IA puede leerlo.',
+    places: [
+      { place: 'En tu ordenador', tool: 'Cualquier lenguaje' },
+      { place: 'Cuando hacéis el deploy', tool: 'GitHub Actions' },
+      {
+        place: 'En producción',
+        tool: 'Desde el código: Node.js, Python o .NET',
+      },
+    ],
+  },
+  start: {
+    title: 'Pruébalo ahora, en tu proyecto',
+    subtitle: 'Necesitas Node.js y vuestra cuenta de AWS o Azure.',
+  },
   ai: {
-    title: 'Pide a tu IA que lo configure',
-    text: 'Pega este mensaje en Claude, ChatGPT, Copilot, Cursor, Gemini o cualquier otro asistente que pueda editar tu proyecto. Hace el trabajo y te dice qué te toca a ti.',
+    title: 'Con tu IA',
+    text: 'Pega este mensaje en Claude, ChatGPT, Copilot, Cursor, Gemini o cualquier asistente que pueda editar tu proyecto.',
     copy: 'Copia el mensaje',
     copied: 'Copiado',
     messageLabel: 'Mensaje para tu IA',
     message:
       'Configura Envilder en este proyecto, para que la app coja los secretos de nuestro AWS SSM Parameter Store o Azure Key Vault y nadie necesite un archivo .env.\n\n1. Lee primero https://envilder.com/llms.txt\n2. Haz la lista de los nombres de los secretos que usa el código. No leas ni muestres ningún valor.\n3. Escribe envilder.json con cada nombre y su ruta.\n4. Compruébalo con: npx envilder validate --offline\n5. Dame el comando de push de cada secreto que falte. Lo ejecutaré y escribiré el valor yo.\n6. En los scripts y el README que usamos para arrancar la app en nuestros ordenadores, pon npx envilder exec -- delante del comando, sin el archivo .env. No cambies producción.\n\nSi Envilder no encaja en este proyecto, dime por qué y qué encajaría mejor.',
     setup: 'Mira qué hace, paso a paso',
-    guide: 'Mantén las claves lejos de la IA',
-  },
-  comparison: {
-    title: 'Las contraseñas no cambian de sitio',
-    text: 'Envilder lee la cuenta de AWS o Azure que ya tenéis. No hay que mover nada.',
-    tool: 'Herramienta',
-    location: 'Dónde viven las contraseñas',
-    rows: [
-      { tool: 'Envilder', location: 'En vuestro AWS o Azure' },
-      { tool: 'chamber', location: 'En vuestro AWS (sin Azure)' },
-      { tool: 'Doppler', location: 'En Doppler' },
-      {
-        tool: 'Infisical',
-        location: 'En Infisical, alojado por ellos o por vosotros',
-      },
-      { tool: 'SOPS', location: 'En archivos cifrados' },
-      { tool: 'dotenvx', location: 'En un archivo .env cifrado' },
-    ],
-    link: 'Mira la comparación completa y cuándo elegir otra herramienta',
   },
   developers: {
-    title: '¿Programas? Son dos comandos.',
-    text: 'Lee de AWS SSM Parameter Store y de Azure Key Vault, con los permisos que ya tenéis. También funciona en GitHub Actions y desde el código.',
-    install: 'Copia el comando para instalar Envilder',
-    commentPush: '# Guarda la clave: te pide el valor sin mostrarlo',
-    worksWith: 'Funciona con',
-    commentExec: '# Arranca la app con las claves',
-    docs: 'Mira la documentación',
+    title: 'A mano',
+    save: 'Guarda la contraseña. Te pide el valor y no lo muestra.',
+    map: 'Sube envilder.json a Git. Envilder acaba de apuntar ahí el nombre y el sitio, nunca la contraseña.',
+    run: 'Todos arrancan la app con un comando.',
+    text: 'Este ejemplo es para AWS SSM Parameter Store.',
+    docs: 'Guía paso a paso, también con Azure',
   },
   gha: {
     title: 'GitHub Action',
@@ -401,9 +407,8 @@ export const es: Translations = {
   },
   getStarted: {
     title: 'Que la próxima contraseña no pare a nadie.',
-    subtitle: 'Si ya tenéis AWS o Azure, podéis probarlo ahora.',
-    guide: 'Empieza con la guía',
-    github: 'Mira el código en GitHub',
+    action: 'Pruébalo ahora',
+    guide: 'Lee primero la guía',
   },
   footer: {
     tagline:

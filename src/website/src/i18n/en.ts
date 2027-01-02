@@ -43,15 +43,16 @@ export const en: Translations = {
     ariaTheme: 'Theme',
   },
   hero: {
-    ai: 'Using an AI? Copy one message and it does the setup.',
     eyebrow: 'For teams building apps on AWS or Azure',
     title: 'No more passwords ',
     titleAccent: 'in the chat.',
     need: 'An app needs passwords to work: one for payments, one for email…',
-    promise: "Envilder gets them to the app on everyone's computer",
-    promiseEnd: ', so nobody has to ask for them or copy them.',
+    promise:
+      "Envilder is the tool that gets them to the app on everyone's computer",
+    promiseEnd:
+      ', straight from your AWS or Azure account. You save each one once, and nobody has to ask for it again.',
     getStarted: 'Try it free',
-    free: 'Free and open source',
+    free: 'Free and open source · Your AI can set it up',
     downloads: 'More than {count} downloads last month',
   },
   chat: {
@@ -137,7 +138,7 @@ export const en: Translations = {
   howItWorks: {
     title: 'Save it once. The whole team has it.',
     subtitle:
-      'Envilder stores nothing: it reads the passwords from the AWS or Azure account you already have.',
+      'The passwords stay in the AWS or Azure account you already have, not on a server of ours.',
     steps: [
       {
         title: 'Someone saves it',
@@ -160,8 +161,16 @@ export const en: Translations = {
     title: 'What you are probably asking',
     items: [
       {
+        q: 'Why not just share a .env file?',
+        a: 'Because every new password means sending the file again, and whoever misses it is stuck. With Envilder you share the names, and the app gets the value as it starts.',
+      },
+      {
         q: 'Do you see our passwords?',
         a: 'No. They go straight from your account to your app. There is no server of ours in between.',
+      },
+      {
+        q: 'Do we have to move our passwords? Who can read them?',
+        a: 'If they are already in AWS SSM Parameter Store or Azure Key Vault, they stay there. Only people with permission in your account can read them, and you give that permission in AWS or Azure, as you do now.',
       },
       {
         q: 'How much does it cost?',
@@ -197,40 +206,40 @@ export const en: Translations = {
       },
     ],
   },
+  everywhere: {
+    title: 'One file.\nEverywhere your app runs.',
+    text: 'envilder.json says which passwords the app needs and where they are. A new one is added only once.',
+    safe: 'There is no password inside. You can commit it, and your AI can read it.',
+    places: [
+      { place: 'On your computer', tool: 'Any language' },
+      { place: 'When you deploy', tool: 'GitHub Actions' },
+      {
+        place: 'In production',
+        tool: 'From your code: Node.js, Python or .NET',
+      },
+    ],
+  },
+  start: {
+    title: 'Try it now, in your project',
+    subtitle: 'You need Node.js and your AWS or Azure account.',
+  },
   ai: {
-    title: 'Ask your AI to set it up',
-    text: 'Paste this message into Claude, ChatGPT, Copilot, Cursor, Gemini or any other assistant that can edit your project. It does the work and tells you what is left.',
+    title: 'With your AI',
+    text: 'Paste this message into Claude, ChatGPT, Copilot, Cursor, Gemini or any assistant that can edit your project.',
     copy: 'Copy the message',
     copied: 'Copied',
     messageLabel: 'Message for your AI',
     message:
       'Set up Envilder in this project, so the app gets its secrets from our AWS SSM Parameter Store or Azure Key Vault and nobody needs a .env file.\n\n1. Read https://envilder.com/llms.txt first.\n2. List the secret names the code uses. Do not read or print any value.\n3. Write envilder.json with each name and its path.\n4. Check it with: npx envilder validate --offline\n5. Give me the push command for each secret that is missing. I will run it and type the value myself.\n6. In the scripts and README we use to run the app on our computers, put npx envilder exec -- before the command, without the .env file. Do not change production.\n\nIf Envilder does not fit this project, tell me why and what would fit better.',
     setup: 'See what it does, step by step',
-    guide: 'Keep your keys away from the AI',
-  },
-  comparison: {
-    title: 'Your passwords stay where they are',
-    text: 'Envilder reads the AWS or Azure account you already have. Nothing to move.',
-    tool: 'Tool',
-    location: 'Where the passwords live',
-    rows: [
-      { tool: 'Envilder', location: 'In your AWS or Azure' },
-      { tool: 'chamber', location: 'In your AWS (no Azure)' },
-      { tool: 'Doppler', location: 'In Doppler' },
-      { tool: 'Infisical', location: 'In Infisical, hosted by them or by you' },
-      { tool: 'SOPS', location: 'In encrypted files' },
-      { tool: 'dotenvx', location: 'In an encrypted .env file' },
-    ],
-    link: 'See the full comparison, and when to choose another tool',
   },
   developers: {
-    title: 'Do you code? It takes two commands.',
-    text: 'It reads from AWS SSM Parameter Store and Azure Key Vault, with the permissions you already have. It also works in GitHub Actions and from your code.',
-    install: 'Copy the command to install Envilder',
-    commentPush: '# Save the key: it asks for the value, hidden',
-    worksWith: 'Works with',
-    commentExec: '# Start the app with the keys',
-    docs: 'Read the docs',
+    title: 'By hand',
+    save: 'Save the password. It asks for the value and keeps it hidden.',
+    map: 'Commit envilder.json. Envilder has just noted the name and the place there, never the password.',
+    run: 'Everyone starts the app with one command.',
+    text: 'This example is for AWS SSM Parameter Store.',
+    docs: 'Step-by-step guide, with Azure Key Vault too',
   },
   gha: {
     title: 'GitHub Action',
@@ -394,9 +403,8 @@ export const en: Translations = {
   },
   getStarted: {
     title: "Don't let the next password stop anyone.",
-    subtitle: 'If you already have AWS or Azure, you can try it now.',
-    guide: 'Start with the guide',
-    github: 'See the code on GitHub',
+    action: 'Try it now',
+    guide: 'Read the guide first',
   },
   footer: {
     tagline:

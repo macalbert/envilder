@@ -953,7 +953,6 @@ describe('Static website SEO', () => {
       hasGitHubEvent: true,
       hasPackageEvent: true,
       hasCopyCodeEvent: true,
-      hasCopyInstallEvent: true,
       sendsCodeAsAnalyticsLabel: false,
     };
     const html = indexablePages
@@ -968,9 +967,6 @@ describe('Static website SEO', () => {
       hasGitHubEvent: html.includes('data-analytics-event="click_github"'),
       hasPackageEvent: html.includes('data-analytics-event="click_package"'),
       hasCopyCodeEvent: html.includes('data-analytics-event="copy_code"'),
-      hasCopyInstallEvent: html.includes(
-        'data-analytics-event="copy_install_command"',
-      ),
       sendsCodeAsAnalyticsLabel: html.includes('event_label'),
     };
 

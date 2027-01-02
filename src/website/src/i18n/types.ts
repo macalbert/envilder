@@ -26,7 +26,6 @@ export interface ThemeTranslations {
 }
 
 export interface HeroTranslations {
-  ai: string;
   eyebrow: string;
   title: string;
   titleAccent: string;
@@ -88,16 +87,18 @@ export interface AiTranslations {
   messageLabel: string;
   message: string;
   setup: string;
-  guide: string;
 }
 
-export interface ComparisonTranslations {
+export interface EverywhereTranslations {
   title: string;
   text: string;
-  tool: string;
-  location: string;
-  rows: { tool: string; location: string }[];
-  link: string;
+  safe: string;
+  places: { place: string; tool: string }[];
+}
+
+export interface StartTranslations {
+  title: string;
+  subtitle: string;
 }
 
 export interface StepItem {
@@ -187,19 +188,17 @@ export interface RoadmapTranslations {
 
 export interface DevelopersTranslations {
   title: string;
+  save: string;
+  map: string;
+  run: string;
   text: string;
-  install: string;
-  commentPush: string;
-  worksWith: string;
-  commentExec: string;
   docs: string;
 }
 
 export interface GetStartedTranslations {
   title: string;
-  subtitle: string;
+  action: string;
   guide: string;
-  github: string;
 }
 
 export interface FooterTranslations {
@@ -1689,7 +1688,8 @@ export interface Translations {
   howItWorks: HowItWorksTranslations;
   faq: FaqTranslations;
   ai: AiTranslations;
-  comparison: ComparisonTranslations;
+  everywhere: EverywhereTranslations;
+  start: StartTranslations;
   developers: DevelopersTranslations;
   gha: GhaTranslations;
   sdks: SdksTranslations;

@@ -9,7 +9,7 @@ const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section class="section section-alt" id="demo">
+<section class="section" id="demo">
   <div class="container">
     <div class="section-title">
       <h2>{t.demo.title}</h2>
@@ -60,10 +60,6 @@ const t = useTranslations(lang);
 </script>
 
 <style>
-  .section-subtitle {
-    text-wrap: balance;
-  }
-
   .demo-frame {
     position: relative;
     max-width: 960px;

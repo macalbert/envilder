@@ -43,15 +43,16 @@ export const ca: Translations = {
     ariaTheme: 'Tema',
   },
   hero: {
-    ai: 'Treballes amb una IA? Copia un missatge i que ho configuri ella.',
     eyebrow: 'Per a equips que fan apps amb AWS o Azure',
     title: 'Prou contrasenyes ',
     titleAccent: 'pel xat.',
     need: 'Una app necessita contrasenyes per funcionar: la dels pagaments, la dels correus…',
-    promise: "Envilder les fa arribar a l'app de cada persona de l'equip",
-    promiseEnd: ', sense que ningú les hagi de demanar ni copiar.',
+    promise:
+      "Envilder és l'eina que les porta a l'app de cada persona de l'equip",
+    promiseEnd:
+      ", directament del vostre compte d'AWS o Azure. Es desen un cop i ningú les ha de tornar a demanar.",
     getStarted: 'Prova-ho gratis',
-    free: 'Gratis i de codi obert',
+    free: "Gratis i de codi obert · La teva IA te'l pot configurar",
     downloads: "Més de {count} descàrregues l'últim mes",
   },
   chat: {
@@ -138,7 +139,7 @@ export const ca: Translations = {
   howItWorks: {
     title: "Es desa un cop. La té tot l'equip.",
     subtitle:
-      "Envilder no guarda res: llegeix les contrasenyes del compte d'AWS o Azure que ja teniu.",
+      "Les contrasenyes es queden al compte d'AWS o Azure que ja teniu, no en cap servidor nostre.",
     steps: [
       {
         title: 'Algú la desa',
@@ -161,8 +162,16 @@ export const ca: Translations = {
     title: 'El que segurament et preguntes',
     items: [
       {
+        q: 'Per què no compartir un fitxer .env i ja està?',
+        a: "Perquè cada contrasenya nova vol dir tornar a enviar el fitxer, i qui no el rep es queda aturat. Amb Envilder compartiu els noms, i l'app rep el valor en arrencar.",
+      },
+      {
         q: 'Veieu les nostres contrasenyes?',
         a: 'No. Van directes del vostre compte a la vostra app. No hi ha cap servidor nostre pel mig.',
+      },
+      {
+        q: 'Hem de moure les contrasenyes? Qui les pot llegir?',
+        a: 'Si ja les teniu a AWS SSM Parameter Store o Azure Key Vault, es queden allà. Només les pot llegir qui té permís al vostre compte, i aquest permís el doneu a AWS o Azure, com ara.',
       },
       {
         q: 'Quant costa?',
@@ -198,43 +207,37 @@ export const ca: Translations = {
       },
     ],
   },
+  everywhere: {
+    title: "Un sol fitxer.\nAllà on funcioni l'app.",
+    text: "envilder.json diu quines contrasenyes necessita l'app i on són. Quan n'arriba una de nova, s'hi apunta un sol cop.",
+    safe: 'A dins no hi ha cap contrasenya. El pots pujar a Git i la teva IA el pot llegir.',
+    places: [
+      { place: 'Al teu ordinador', tool: 'Qualsevol llenguatge' },
+      { place: 'Quan feu el deploy', tool: 'GitHub Actions' },
+      { place: 'A producció', tool: 'Des del codi: Node.js, Python o .NET' },
+    ],
+  },
+  start: {
+    title: 'Prova-ho ara, al teu projecte',
+    subtitle: "Cal Node.js i el vostre compte d'AWS o Azure.",
+  },
   ai: {
-    title: 'Demana a la teva IA que ho configuri',
-    text: 'Enganxa aquest missatge a Claude, ChatGPT, Copilot, Cursor, Gemini o qualsevol altre assistent que pugui editar el teu projecte. Fa la feina i et diu què et toca a tu.',
+    title: 'Amb la teva IA',
+    text: 'Enganxa aquest missatge a Claude, ChatGPT, Copilot, Cursor, Gemini o qualsevol assistent que pugui editar el teu projecte.',
     copy: 'Copia el missatge',
     copied: 'Copiat',
     messageLabel: 'Missatge per a la teva IA',
     message:
       "Configura Envilder en aquest projecte, perquè l'app agafi els secrets del nostre AWS SSM Parameter Store o Azure Key Vault i ningú necessiti un fitxer .env.\n\n1. Llegeix primer https://envilder.com/llms.txt\n2. Fes la llista dels noms dels secrets que fa servir el codi. No llegeixis ni mostris cap valor.\n3. Escriu envilder.json amb cada nom i la seva ruta.\n4. Comprova'l amb: npx envilder validate --offline\n5. Dona'm l'ordre de push de cada secret que falti. L'executaré i escriuré el valor jo.\n6. Als scripts i al README que fem servir per engegar l'app als nostres ordinadors, posa npx envilder exec -- davant de l'ordre, sense el fitxer .env. No canviïs producció.\n\nSi Envilder no encaixa en aquest projecte, digue'm per què i què hi encaixaria millor.",
     setup: 'Mira què fa, pas a pas',
-    guide: 'Mantén les claus lluny de la IA',
-  },
-  comparison: {
-    title: 'Les contrasenyes no canvien de lloc',
-    text: "Envilder llegeix el compte d'AWS o Azure que ja teniu. No cal moure res.",
-    tool: 'Eina',
-    location: 'On viuen les contrasenyes',
-    rows: [
-      { tool: 'Envilder', location: 'Al vostre AWS o Azure' },
-      { tool: 'chamber', location: 'Al vostre AWS (sense Azure)' },
-      { tool: 'Doppler', location: 'A Doppler' },
-      {
-        tool: 'Infisical',
-        location: 'A Infisical, allotjat per ells o per vosaltres',
-      },
-      { tool: 'SOPS', location: 'En fitxers xifrats' },
-      { tool: 'dotenvx', location: 'En un fitxer .env xifrat' },
-    ],
-    link: 'Mira la comparació completa i quan triar una altra eina',
   },
   developers: {
-    title: 'Programes? Són dues ordres.',
-    text: "Llegeix d'AWS SSM Parameter Store i d'Azure Key Vault, amb els permisos que ja teniu. També funciona a GitHub Actions i des del codi.",
-    install: "Copia l'ordre per instal·lar Envilder",
-    commentPush: '# Desa la clau: et demana el valor sense mostrar-lo',
-    worksWith: 'Funciona amb',
-    commentExec: "# Engega l'app amb les claus",
-    docs: 'Mira la documentació',
+    title: 'A mà',
+    save: 'Desa la contrasenya. Et demana el valor i no el mostra.',
+    map: "Puja envilder.json a Git. Envilder hi acaba d'apuntar el nom i el lloc, mai la contrasenya.",
+    run: "Tothom engega l'app amb una ordre.",
+    text: 'Aquest exemple és per a AWS SSM Parameter Store.',
+    docs: 'Guia pas a pas, també amb Azure Key Vault',
   },
   gha: {
     title: 'GitHub Action',
@@ -401,9 +404,8 @@ export const ca: Translations = {
   },
   getStarted: {
     title: 'Que la pròxima contrasenya no aturi ningú.',
-    subtitle: 'Si ja teniu AWS o Azure, ho podeu provar ara.',
-    guide: 'Comença amb la guia',
-    github: 'Mira el codi a GitHub',
+    action: 'Prova-ho ara',
+    guide: 'Llegeix primer la guia',
   },
   footer: {
     tagline:
