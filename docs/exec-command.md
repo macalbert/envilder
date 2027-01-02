@@ -8,6 +8,9 @@ disk**.
 
 ![An app without a .env file stops because its secrets are missing. Started with envilder exec, it gets both secrets and runs.](https://files.envilder.com/envilder-cli-exec-v2.gif)
 
+**Before you start:** [install Envilder and sign in to your cloud](requirements-installation.md), and have a map file
+whose secrets are already stored. Your app can use any language; Node.js is only needed to run Envilder.
+
 ```bash
 envilder exec -- npm run dev
 envilder exec --map=config/envilder.json -- node server.js

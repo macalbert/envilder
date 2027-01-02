@@ -85,10 +85,12 @@ CLI flags override `$config` values in the map file.
 
 Your IAM user or role must have these permissions:
 
-- `ssm:GetParameter`
-- `ssm:PutParameter`
+- `ssm:GetParameter`: read secrets (pull, `envilder exec`)
+- `ssm:GetParameters`: check that secrets exist (`envilder validate`)
+- `ssm:PutParameter`: store secrets (push)
 
-Example IAM policy:
+A teammate who only runs the app does not need to store secrets. Give them read access to the paths of your app.
+Both policies use `/my-app/*`: change it to the paths in your map file.
 
 ```json
 {
@@ -98,15 +100,36 @@ Example IAM policy:
       "Effect": "Allow",
       "Action": [
         "ssm:GetParameter",
-        "ssm:PutParameter"
+        "ssm:GetParameters"
       ],
-      "Resource": "*"
+      "Resource": "arn:aws:ssm:*:*:parameter/my-app/*"
     }
   ]
 }
 ```
 
-Attach this policy to your IAM user or role using the AWS Console or CLI.
+For the people who also store secrets, add `ssm:PutParameter`:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter",
+        "ssm:GetParameters",
+        "ssm:PutParameter"
+      ],
+      "Resource": "arn:aws:ssm:*:*:parameter/my-app/*"
+    }
+  ]
+}
+```
+
+If a secret is encrypted with a customer managed KMS key, reading it also needs `kms:Decrypt` on that key.
+
+Attach the policy to your IAM user or role using the AWS Console or CLI.
 
 ### Azure
 

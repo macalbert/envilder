@@ -5,7 +5,10 @@
 The push command uploads environment variables from a local `.env` file to your cloud provider (AWS SSM Parameter Store
 or Azure Key Vault) using a mapping file.
 
-![The command envilder --push copies the values of a .env file to AWS, and envilder validate --envfile=.env confirms that AWS has the same values.](https://files.envilder.com/envilder-cli-push-env-v2.gif)
+![A .env file has two secrets and a PORT. envilder.json lists only the two secrets and their paths. The command envilder --push copies them to AWS, and envilder validate --envfile=.env confirms that the values match.](https://files.envilder.com/envilder-cli-push-env-v3.gif)
+
+**Before you start:** [install Envilder and sign in to your cloud](requirements-installation.md), and write a map
+file with the path of each secret, as in the demo. Variables that are not in the map file are not pushed.
 
 ## Usage
 
@@ -66,7 +69,10 @@ DB_PASSWORD=secret456
 ## What Happens
 
 - Each variable found in both `.env` and mapping file is pushed to the corresponding secret path.
-- No files are modified locally.
+- A secret that already has a value gets the new one, without asking first.
+- In AWS, each secret is stored as an encrypted `SecureString` parameter.
+- Pushing a `.env` file does not change any local file. A [single variable push](#single-variable-push) also updates the
+  map file.
 - Use `--provider=azure` or `$config.provider` in the map file to push to Azure Key Vault instead of AWS SSM.
 - Use the `--vault-url` flag or `$config.vaultUrl` for the Azure Key Vault URL.
 - Use the `--profile` flag for different AWS accounts (AWS only).
@@ -135,12 +141,17 @@ Push a single environment variable directly to your cloud provider without using
 
 ![The envilder command with --key, --secret-path, --provider=azure and --vault-url asks for the value, stores it in Azure Key Vault and creates envilder.json. Then the app starts with that secret.](https://files.envilder.com/envilder-cli-start-azure-v2.gif)
 
+Sign in with `az login` first. In PowerShell, write the command on one line, without the `\`. Key Vault names cannot
+contain `/`, so Envilder stores `/my-app/api-key` as `my-app-api-key`.
+
 </details>
 
 <details>
 <summary>🎥 How to add a secret to your project</summary>
 
-![The envilder command stores DB_PASSWORD in AWS and adds it to envilder.json. With --no-map-update another value is stored without changing that file.](https://files.envilder.com/envilder-cli-add-secret-v2.gif)
+![The envilder command stores DB_PASSWORD in AWS and adds it to envilder.json. Then the app starts with its key and its password.](https://files.envilder.com/envilder-cli-add-secret-v3.gif)
+
+To store a value without adding it to `envilder.json`, use `--no-map-update`.
 
 </details>
 

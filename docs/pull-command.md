@@ -7,6 +7,9 @@ and writes them to a local `.env` file using a mapping file.
 
 ![A new project has no .env file. The envilder command creates it with the secrets from AWS, and the app starts with it.](https://files.envilder.com/envilder-cli-env-file-v2.gif)
 
+**Before you start:** [install Envilder and sign in to your cloud](requirements-installation.md), have a map file whose
+secrets are already stored, and add `.env` to `.gitignore`.
+
 ## Pull Mode
 
 Download secrets from your cloud provider and generate a local `.env` file using a mapping JSON.
@@ -71,6 +74,20 @@ SECRET_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
 > **Azure:** Provide the vault URL via `$config.vaultUrl` in your map file or use `--vault-url`.
 > CLI flags (`--provider`, `--vault-url`, `--profile`) override `$config` values in the map file.
 
+### Your existing `.env` file
+
+When the `.env` file already exists, a pull only changes the values of the variables in the map file. Your comments,
+sections, blank lines and other variables stay as they are. A variable of the map file that is not in the `.env` yet is
+added at the end. The one exception is a variable outside the map file that is assigned more than once: every assignment
+gets the last value.
+
+<details>
+<summary>🎥 How to add Envilder to a .env full of comments</summary>
+
+![A .env file has sections, comments and an old DB_PASSWORD. After one command to store the new password and another to update the file, only that value has changed.](https://files.envilder.com/envilder-cli-keep-env-v1.gif)
+
+</details>
+
 ### Pull Mode Examples
 
 <details>
@@ -85,12 +102,20 @@ SECRET_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
 
 ![The envilder command gets the secrets from AWS. With --provider=azure and --vault-url the .env gets the values from Azure Key Vault, and the map file stays the same.](https://files.envilder.com/envilder-cli-provider-v2.gif)
 
+Sign in with `az login` first. Key Vault names cannot contain `/`, so Envilder reads `/my-app/api-key` from the secret
+`my-app-api-key`.
+
 </details>
 
 <details>
 <summary>🎥 How to keep dev and production secrets apart</summary>
 
 ![Two map files, dev.json and production.json, create .env.dev and .env.production. Then envilder exec starts the app with the production secrets.](https://files.envilder.com/envilder-cli-environments-v2.gif)
+
+Use one map file for each environment when the secrets have different paths. When the paths are the same in two AWS
+accounts, one map file is enough: choose the account with `--profile`.
+
+`.env.production` holds real production values. Add it to `.gitignore`, or use `envilder exec` to write no file.
 
 </details>
 
@@ -143,7 +168,7 @@ envilder --provider=azure --vault-url=https://my-vault.vault.azure.net --map=env
 
 ```bash
 # Default
-envilder --map=envilder.json --envfile=.env.dev
+envilder --map=envilder.json --envfile=.env
 # Development
 envilder --map=envilder.json --envfile=.env.dev --profile=dev-account
 # Production
