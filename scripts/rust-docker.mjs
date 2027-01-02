@@ -12,6 +12,13 @@ export const RUST_MUSL_IMAGE = {
   name: 'rust:1.101.0-alpine@sha256:8d4d01b8a90fa378730b35ca7a07c6dae02c95a3b4ca5e4905807206f26ae997',
   toolchainVolume: 'envilder-core-rustup-musl',
 };
+const CARGO_LLVM_COV_VERSION = '0.9.4';
+export const COVERAGE_SCRIPT = [
+  'rustup component add llvm-tools',
+  `cargo install cargo-llvm-cov --version ${CARGO_LLVM_COV_VERSION} --locked`,
+  'mkdir -p coverage',
+  'cargo llvm-cov --locked --lcov --output-path coverage/lcov.info',
+].join(' && ');
 export const REPOSITORY = path.resolve(fileURLToPath(import.meta.url), '../..');
 
 export function runInRustImage(

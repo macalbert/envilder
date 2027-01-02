@@ -7,10 +7,16 @@
  *   node scripts/core.mjs format   formats the Rust sources and tests
  *   node scripts/core.mjs build    regenerates the module the CLI embeds
  *   node scripts/core.mjs verify   fails when that module is stale
+ *   node scripts/core.mjs coverage writes src/core/coverage/lcov.info
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { REPOSITORY, runCommand, runInRustImage } from './rust-docker.mjs';
+import {
+  COVERAGE_SCRIPT,
+  REPOSITORY,
+  runCommand,
+  runInRustImage,
+} from './rust-docker.mjs';
 
 const CRATE = 'src/core';
 const WASM_FILE = '/target/wasm32-unknown-unknown/release/envilder_core.wasm';
@@ -26,6 +32,7 @@ const commands = {
       'cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo clippy --locked --target wasm32-unknown-unknown -- -D warnings && cargo test --locked',
     ),
   format: () => runInRustImage(CRATE, 'cargo fmt'),
+  coverage: () => runInRustImage(CRATE, COVERAGE_SCRIPT),
   build: () => writeFileSync(GENERATED_FILE, generateModule()),
   verify: () => {
     if (readFileSync(GENERATED_FILE, 'utf-8') !== generateModule()) {
