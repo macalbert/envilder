@@ -9,28 +9,20 @@ const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section class="section section-alt" id="get-started">
+<section class="section" id="get-started">
   <div class="container">
-    <h2>{t.getStarted.title}<span>{t.getStarted.titleAccent}</span></h2>
-    <p class="section-subtitle">{t.getStarted.subtitle}</p>
+    <h2>{t.getStarted.title}</h2>
     <div class="actions">
       <a
-        href={localizedPath(lang, '/docs/getting-started/')}
+        href="#start"
         class="btn btn-primary"
         data-analytics-event="click_get_started"
         data-analytics-placement="final"
       >
-        {t.getStarted.guide}
+        {t.getStarted.action}
       </a>
-      <a
-        href="https://github.com/macalbert/envilder"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn btn-outline"
-        data-analytics-event="click_github"
-        data-analytics-placement="final"
-      >
-        {t.getStarted.github}
+      <a href={localizedPath(lang, '/docs/getting-started/')} class="btn btn-outline">
+        {t.getStarted.guide}
       </a>
     </div>
   </div>
@@ -39,10 +31,6 @@ const t = useTranslations(lang);
 <style>
   .container {
     text-align: center;
-  }
-
-  h2 span {
-    color: var(--color-primary);
   }
 
   .actions {

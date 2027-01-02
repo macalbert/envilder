@@ -17,7 +17,9 @@ export const COVERAGE_SCRIPT = [
   'rustup component add llvm-tools',
   `cargo install cargo-llvm-cov --version ${CARGO_LLVM_COV_VERSION} --locked`,
   'mkdir -p coverage',
-  'cargo llvm-cov --locked --lcov --output-path coverage/lcov.info',
+  // Branch coverage is unstable, hence RUSTC_BOOTSTRAP. With per-function data
+  // llvm-cov crashes while it writes the LCOV file of the CLI.
+  'RUSTC_BOOTSTRAP=1 LLVM_COV_FLAGS=--skip-functions cargo llvm-cov --branch --locked --lcov --output-path coverage/lcov.info',
 ].join(' && ');
 export const REPOSITORY = path.resolve(fileURLToPath(import.meta.url), '../..');
 

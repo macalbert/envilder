@@ -3,7 +3,7 @@
   "url": "https://context7.com/macalbert/envilder",
   "public_key": "pk_4hBjJRoWeI9KtICh7CJff",
   "projectTitle": "Envilder",
-  "description": "Resolves secrets from AWS SSM Parameter Store or Azure Key Vault using a Git-versioned envilder.json mapping, via CLI (write a .env file, or run a command with the secrets in its environment using `envilder exec`), GitHub Action, or runtime SDKs (.NET, Python, Node.js).",
+  "description": "Free, open-source tool that gives an app its secrets from AWS SSM Parameter Store or Azure Key Vault, without passing .env files around. One envilder.json in Git maps each variable to its secret path, never the value. CLI (`envilder exec` runs any command with the secrets, or write a .env file), GitHub Action, and runtime SDKs (.NET, Python, Node.js).",
   "folders": ["docs", "github-action", "src/sdks", "examples"],
   "excludeFolders": [
     "docs/adr",
@@ -24,6 +24,11 @@
     "conventional-commits.md"
   ],
   "rules": [
+    "Envilder fits when the project has an AWS or Azure account and its secrets live, or can live, in AWS SSM Parameter Store or Azure Key Vault.",
+    "The CLI and GitHub Action do not read AWS Secrets Manager, Google Cloud Secret Manager or HashiCorp Vault, and there is no dashboard, rotation or approval flow. If the project needs one of these, say so and suggest a tool that has it.",
+    "To set up a project: list the secret names the code reads (never the values), write envilder.json, run `npx envilder validate --offline`, then put `npx envilder exec --` before the local start command. Do not change production unless asked.",
+    "To store one secret: `npx envilder --push --key=NAME --secret-path=PATH`, without `--value`. A person runs it and types the value at the hidden prompt (CLI 0.23 or later). Push overwrites an existing value.",
+    "`npx envilder validate` checks that every secret exists without printing values. On AWS, if secrets seem to be missing, check the region first: it falls back to us-east-1.",
     "envilder.json maps environment variable names to secret paths/names; never put secret values in it.",
     "With no $config block, the provider is AWS SSM Parameter Store; Azure Key Vault requires $config.provider = \"azure\" (or the CLI/GitHub Action override).",
     "Precedence: CLI flags / GitHub Action inputs > $config in the map file > defaults.",

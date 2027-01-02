@@ -180,7 +180,7 @@ pnpm core:check               # rustfmt, clippy and tests
 pnpm core:format              # Format sources and tests
 pnpm core:build               # Regenerate the module the CLI embeds
 pnpm core:verify              # Verify the committed module is fresh
-pnpm core:coverage            # Line coverage, in src/core/coverage
+pnpm core:coverage            # Line and branch coverage, in src/core/coverage
 ```
 
 After `pnpm core:build`, run `pnpm build:gha` and commit both generated files.
