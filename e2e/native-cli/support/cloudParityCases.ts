@@ -289,7 +289,10 @@ const EXEC: readonly CloudParityCase[] = [
     args: exec('npm', 'pkg', 'get', 'name'),
     account: { parameters: BOTH },
     files: { 'envilder.json': MAP, 'package.json': '{"name":"fake-name"}' },
-    env: { npm_config_cache: join(tmpdir(), 'envilder-parity-npm') },
+    env: {
+      npm_config_cache: join(tmpdir(), 'envilder-parity-npm'),
+      npm_config_update_notifier: 'false',
+    },
   },
   {
     name: 'ExecHasNoVariables',
