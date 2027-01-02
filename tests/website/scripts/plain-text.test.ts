@@ -43,6 +43,8 @@ describe('articleToMarkdown', () => {
       '<pre class="x">Run:\n\n1. a -- &lt;b&gt;</pre>',
       '```text\nRun:\n\n1. a -- <b>\n```',
     ],
+    ['<p>a</p><script>x()</script><p>b</p>', 'a\n\nb'],
+    ['<p>a</p><scr<script>x()</script>ipt>y()</SCRIPT ><p>b</p>', 'a\n\nb'],
   ])('Should_ConvertMarkup_When_ArticleContains (%s)', (html, expected) => {
     // Act
     const actual = convert(html);

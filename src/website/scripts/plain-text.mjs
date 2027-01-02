@@ -39,6 +39,17 @@ function element(name) {
   return new RegExp(`<${name}\\b(${ATTRIBUTES})>([\\s\\S]*?)</${name}>`, 'g');
 }
 
+function withoutScripts(html) {
+  let current = html;
+  let previous;
+  do {
+    previous = current;
+    current = current.replace(/<(script|style)\b[\s\S]*?<\/\1\b[^>]*>/gi, '');
+  } while (current !== previous);
+
+  return current;
+}
+
 function toFence(block) {
   const filename = block.match(/codeblock-filename"[^>]*>([^<]*)</)?.[1];
   const code = decode(attribute(block, 'data-copy-command'));
@@ -110,9 +121,7 @@ export function articleToMarkdown(html, url) {
     fences.push(fence);
     return `\n\n\uE000${fences.length - 1}\uE000\n\n`;
   };
-  const article = html
-    .slice(start, end)
-    .replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '')
+  const article = withoutScripts(html.slice(start, end))
     .replace(CODE_BLOCK, (block) => keepFence(toFence(block)))
     .replace(element('pre'), (_, __, text) =>
       keepFence(`\`\`\`text\n${decode(text)}\n\`\`\``),
