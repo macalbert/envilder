@@ -177,7 +177,7 @@ jobs:
     needs: changes
     runs-on: windows-latest
     if: ${{ github.event_name == 'workflow_dispatch' || (needs.changes.outputs.rust_core == 'true' && !github.event.pull_request.draft) }}
-    timeout-minutes: 20
+    timeout-minutes: 35
     permissions:
       contents: read
 
@@ -186,6 +186,16 @@ jobs:
         uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - name: 🧱 Brick Block (Lint and test the Rust core)
+        working-directory: src/core
+        env:
+          CARGO_TARGET_DIR: ${{ github.workspace }}/src/cli/target
+        run: |
+          rustup toolchain install
+          cargo clippy --locked --all-targets -- -D warnings
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cargo test --locked
 
       - name: 🏁 Flagpole (Lint and test the native CLI)
         working-directory: src/cli

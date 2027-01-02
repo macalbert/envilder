@@ -115,9 +115,13 @@ describe.skipIf(!CAN_RUN)(
       };
     }
 
-    it.concurrent.for(AZURE_PARITY_CASES)(
-      'Should_BehaveLikeTheNodeCli_When_$name',
-      async (parityCase, { onTestFinished }) => {
+    it.concurrent.for(
+      AZURE_PARITY_CASES.map(
+        (parityCase) => [parityCase.name, parityCase] as const,
+      ),
+    )(
+      'Should_BehaveLikeTheNodeCli_When_%s',
+      async ([, parityCase], { onTestFinished }) => {
         // Arrange
         const expected = await observe(
           [process.execPath, NODE_CLI],

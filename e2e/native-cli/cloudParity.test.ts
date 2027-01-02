@@ -66,9 +66,13 @@ async function observe(
 describe.skipIf(!NATIVE_BINARY)(
   `Native CLI parity with a fake AWS account${SKIP_REASON}`,
   () => {
-    it.concurrent.for(CLOUD_PARITY_CASES)(
-      'Should_BehaveLikeTheNodeCli_When_$name',
-      async (parityCase, { onTestFinished }) => {
+    it.concurrent.for(
+      CLOUD_PARITY_CASES.map(
+        (parityCase) => [parityCase.name, parityCase] as const,
+      ),
+    )(
+      'Should_BehaveLikeTheNodeCli_When_%s',
+      async ([, parityCase], { onTestFinished }) => {
         // Arrange
         const expected = await observe(
           [process.execPath, NODE_CLI],

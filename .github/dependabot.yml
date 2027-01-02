@@ -219,6 +219,7 @@ updates:
 - package-ecosystem: cargo
   directories:
   - "/src/core"
+  - "/src/cli"
   pull-request-branch-name:
     separator: "/"
   schedule:

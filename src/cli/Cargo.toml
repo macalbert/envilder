@@ -11,66 +11,19 @@ path = "lib.rs"
 
 [[bin]]
 name = "envilder"
-path = "entry/main.rs"
+path = "main.rs"
 
 [dependencies]
-async-trait = "0.1"
-aws-config = { version = "1.15.1", default-features = false, features = [
-    "behavior-version-latest",
-    "credentials-login",
-    "credentials-process",
-    "default-https-client",
-    "rt-tokio",
-    "sso",
-] }
-aws-credential-types = "1.4.0"
-aws-sdk-ssm = { version = "1.145.0", default-features = false, features = [
-    "default-https-client",
-    "rt-tokio",
-] }
-aws-lc-rs = "1.20.0"
-aws-smithy-http-client = { version = "1.6.2", default-features = false, features = [
-    "rustls-aws-lc",
-] }
-aws-sdk-sts = { version = "1.136.0", default-features = false, features = [
-    "default-https-client",
-    "rt-tokio",
-] }
-azure_core = "1.1.0"
-azure_identity = "1.0.0"
-azure_security_keyvault_secrets = "1.0.1"
-base64 = "0.23"
 envilder-core = { path = "../core" }
-futures = "0.3"
-percent-encoding = "2.3"
-reqwest = { version = "0.13", default-features = false, features = [
-    "deflate",
-    "gzip",
-    "rustls",
-    "stream",
-] }
-rustls-native-certs = "0.8"
-rustls-pki-types = "1"
-serde_json = "1.0.157"
 terminal_size = "0.4.4"
-tokio = { version = "1.55.1", features = [
-    "macros",
-    "net",
-    "process",
-    "rt",
-    "signal",
-    "time",
-] }
 url = "2.5.9"
-webpki-root-certs = "1.0.12"
 
 [target.'cfg(unix)'.dependencies]
-rustix = { version = "1.1.7", features = ["process", "stdio", "termios"] }
+rustix = { version = "1.1.7", features = ["stdio", "termios"] }
 
 [target.'cfg(windows)'.dependencies]
 crossterm_winapi = "0.9.1"
 enable-ansi-support = "0.3.1"
-win32job = "2.1.0"
 
 [build-dependencies]
 serde_json = "1.0.157"
@@ -88,93 +41,41 @@ strip = true
 
 # Tests live in the mirrored folder every stack of this repository uses.
 [[test]]
+name = "main"
+path = "../../tests/cli/main_test.rs"
+
+[[test]]
 name = "run"
 path = "../../tests/cli/run_test.rs"
 
 [[test]]
-name = "style"
-path = "../../tests/cli/style_test.rs"
+name = "parse"
+path = "../../tests/cli/parser/parse_test.rs"
 
 [[test]]
 name = "help"
-path = "../../tests/cli/command_line/help_test.rs"
+path = "../../tests/cli/parser/help_test.rs"
+
+[[test]]
+name = "style"
+path = "../../tests/cli/terminal/style_test.rs"
 
 [[test]]
 name = "hidden_line"
-path = "../../tests/cli/domain/hidden_line_test.rs"
+path = "../../tests/cli/terminal/hidden_line_test.rs"
 
 [[test]]
-name = "map_file_path"
-path = "../../tests/cli/domain/map_file_path_test.rs"
+name = "root_run"
+path = "../../tests/cli/commands/root/run_test.rs"
 
 [[test]]
-name = "validate_map_file_command_handler"
-path = "../../tests/cli/application/validate_map_file/validate_map_file_command_handler_test.rs"
+name = "exec_run"
+path = "../../tests/cli/commands/exec/run_test.rs"
 
 [[test]]
-name = "command_line_formatter"
-path = "../../tests/cli/application/exec_with_secrets/command_line_formatter_test.rs"
-
-[[test]]
-name = "pull"
-path = "../../tests/cli/pull_test.rs"
-
-[[test]]
-name = "push"
-path = "../../tests/cli/push_test.rs"
-
-[[test]]
-name = "validate"
-path = "../../tests/cli/validate_test.rs"
-
-[[test]]
-name = "exec"
-path = "../../tests/cli/exec_test.rs"
+name = "validate_run"
+path = "../../tests/cli/commands/validate/run_test.rs"
 
 [[test]]
 name = "sso_login_recovery"
-path = "../../tests/cli/recovery/sso_login_recovery_test.rs"
-
-[[test]]
-name = "windows_launch"
-path = "../../tests/cli/infrastructure/process/windows_launch_test.rs"
-
-[[test]]
-name = "system_process_runner"
-path = "../../tests/cli/infrastructure/process/system_process_runner_test.rs"
-
-[[test]]
-name = "aws_cli_login"
-path = "../../tests/cli/infrastructure/process/aws_cli_login_test.rs"
-
-[[test]]
-name = "aws_session"
-path = "../../tests/cli/infrastructure/aws/aws_session_test.rs"
-
-[[test]]
-name = "azure_key_vault_secret_provider"
-path = "../../tests/cli/infrastructure/azure/azure_key_vault_secret_provider_test.rs"
-
-[[test]]
-name = "azure_chain"
-path = "../../tests/cli/infrastructure/azure/credentials/chain_test.rs"
-
-[[test]]
-name = "azure_challenge_tenant"
-path = "../../tests/cli/infrastructure/azure/credentials/challenge_tenant_test.rs"
-
-[[test]]
-name = "azure_environment"
-path = "../../tests/cli/infrastructure/azure/credentials/environment_test.rs"
-
-[[test]]
-name = "azure_powershell"
-path = "../../tests/cli/infrastructure/azure/credentials/powershell_test.rs"
-
-[[test]]
-name = "azure_selection"
-path = "../../tests/cli/infrastructure/azure/credentials/selection_test.rs"
-
-[[test]]
-name = "azure_workload_identity"
-path = "../../tests/cli/infrastructure/azure/credentials/workload_identity_test.rs"
+path = "../../tests/cli/commands/shared/sso_login_recovery_test.rs"

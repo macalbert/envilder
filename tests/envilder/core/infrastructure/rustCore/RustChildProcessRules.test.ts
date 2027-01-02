@@ -170,11 +170,11 @@ describe('RustChildProcessRules', () => {
   );
 
   it.each([
-    ['SIGKILL', 137],
-    ['SIGTERM', 143],
+    ['Sigkill', 'SIGKILL', 137],
+    ['Sigterm', 'SIGTERM', 143],
   ] as const)(
     'Should_ExitWith128PlusSignal_When_ChildIsKilledBy%s',
-    (signal, expected) => {
+    (_name, signal, expected) => {
       // Act
       const actual = sut.exitCode({ code: null, signal }, signalNumber);
 

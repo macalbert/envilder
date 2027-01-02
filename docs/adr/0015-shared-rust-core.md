@@ -88,13 +88,19 @@ places where crossing into the core would only add coupling:
 
 ### 2. What Stays in Each Language
 
-The core receives text and options and returns results: it does no I/O, reads
-no environment and holds no state.
+**Layers in the core, commands in the CLI, no DDD layers in the CLI.** What
+would still be needed without a terminal belongs in `src/core`: the rules, the
+use cases (pull, push, push one secret, exec, validate, provider choice), their
+ports, and the adapters for AWS, Azure, files and processes. What is about
+options, colors or asking the user belongs in `src/cli`, which depends on the
+core and never the reverse.
 
-The rules stay in the core. The I/O of the command line (AWS, Azure, processes
-and files) lives in a second crate, `src/cli`, with its own use cases,
-ports and adapters. It depends on the core and is never compiled to
-WebAssembly. Calls to AWS and Azure made by the SDKs stay in each language.
+The core is compiled twice. The native build has everything. The WebAssembly
+build leaves out the native adapters and their dependencies
+(`cfg(not(target_arch = "wasm32"))`, in `Cargo.toml` and in
+`infrastructure/mod.rs`): it receives text and options, returns results, does no
+I/O, reads no environment and holds no state. Calls to AWS and Azure made by the
+SDKs stay in each language.
 
 The native `exec` supervises the command as Node.js does, on every platform.
 Replacing its own process with `execvp` is rejected: it exists only on Unix,
@@ -135,14 +141,30 @@ How Python and .NET load the core is decided in phase 3.
 
 ### 4. Same Architecture and Conventions
 
-Both crates follow the layers of the TypeScript code
-(`domain` / `application` / `infrastructure`), with the command line itself at
-the root of the CLI crate, and their tests follow `common-testing-conventions` in mirrored folders
+The core follows the layers of the TypeScript code
+(`domain` / `application` / `infrastructure`). The CLI is presentation only and
+is organized by command:
+
+| In `src/cli` | What it holds |
+| ------------ | ------------- |
+| `main.rs`, `host.rs`, `run.rs` | The adapters the program runs with, and the path from the arguments to one command |
+| `commands/mod.rs` | The list of commands |
+| `commands/<command>/` | `definition.rs` (options, help, exit code of a wrong command line), `run.rs` (calls the use case) and `output.rs`, or an `output/` folder (what it prints) |
+| `commands/shared/` | Only what two or more commands use. No command imports another |
+| `parser/` | Options, help and parse errors of any list of commands. It knows no command by name |
+| `terminal/` | Colors, streams, alignment, errors and questions. It knows no command and no option |
+
+Adding a command touches its own folder and `commands/mod.rs`, plus a use case
+in the core only when the product cannot do it yet. `envilder` without a
+subcommand is the root command. It is not one more entry of the list, because
+its options are read before those of any subcommand.
+
+The tests of both crates follow `common-testing-conventions` in mirrored folders
 (`tests/core`, `tests/cli`). While both command lines exist,
 `e2e/native-cli` also runs the same arguments through each of them and
 compares output, streams and exit code.
 
-The layers and `lib.rs` sit next to `Cargo.toml`, without the `src` folder Cargo
+The modules and `lib.rs` sit next to `Cargo.toml`, without the `src` folder Cargo
 expects ([ADR-0016](./0016-repository-layout.md)), so every target declares its
 `path`.
 
@@ -151,7 +173,7 @@ expects ([ADR-0016](./0016-repository-layout.md)), so every target declares its
 | Test framework and assertions | `cargo test`, `assert_eq!` |
 | Format | `rustfmt` |
 | Lint | `clippy`, warnings are errors |
-| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in the core; the AWS and Azure SDKs, `terminal_size` and `enable-ansi-support` in the CLI; `rustix` (Unix) and `win32job` (Windows) to stop the child of `exec` |
+| Dependencies | `serde`, `serde_json`, `url`, `ryu-js` in every build of the core; the AWS and Azure SDKs only in its native build, with `rustix` (Unix) and `win32job` (Windows) to stop the child of `exec`; `terminal_size` and `url` in the CLI, with `rustix` (Unix) and `crossterm_winapi` (Windows) to read a hidden value and `enable-ansi-support` for colors on Windows |
 
 A push rewrites the map file, and the result must be the one JavaScript writes:
 integer-like keys first, numbers printed as doubles and half a surrogate pair
@@ -177,8 +199,8 @@ machine that compiles
 changes the bytes of the module, so `portable-rustc.sh` replaces that name with
 the package and its version. CI rebuilds the module on both architectures.
 
-The image only builds for Linux, so CI also builds and tests the CLI on Windows
-with the toolchain of the runner, at the same version.
+The image only builds for Linux, so CI also tests both crates and builds the CLI
+on Windows with the toolchain of the runner, at the same version.
 
 ### 5. Azure Sign-in in the Native CLI
 
@@ -299,7 +321,8 @@ Manual steps for the owner:
 ### Positive
 
 - A rule is written and tested once.
-- The core cannot leak a secret by itself: it has no access to the outside.
+- The WebAssembly module cannot leak a secret by itself: it has no access to the
+  outside.
 - The path to a CLI without Node.js reuses this code.
 
 ### Negative

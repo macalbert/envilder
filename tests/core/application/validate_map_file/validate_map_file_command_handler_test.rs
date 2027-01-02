@@ -1,8 +1,15 @@
 #![allow(non_snake_case)]
 
+#[path = "../../support/in_memory_files.rs"]
+mod in_memory_files;
+
 use envilder_core::application::validate_map_file::validate_map_file_command::ValidateMapFileCommand;
 use envilder_core::application::validate_map_file::validate_map_file_command_handler::ValidateMapFileCommandHandler;
-use envilder_core::domain::map_file_validator::{MapFileValidationContext, MapFileViolation};
+use envilder_core::domain::envilder_error::EnvilderError;
+use envilder_core::domain::map_file_validator::{
+    MapFileValidationContext, MapFileViolation, ProviderOverrides,
+};
+use in_memory_files::InMemoryFiles;
 
 const MAP_PATH: &str = "config/envilder.json";
 const SECRET_LOOKING_VALUE: &str = "fake-secret-value-4Kd8Np3Xs6Vb";
@@ -118,4 +125,25 @@ fn Should_NotQuoteFileContent_When_ParseErrorIsReported() {
 
     // Assert
     assert!(!format!("{actual:?}").contains(SECRET_LOOKING_VALUE));
+}
+
+#[test]
+fn Should_FailToRead_When_TheMapFileDoesNotExist() {
+    // Arrange
+    let map_files = InMemoryFiles::default();
+
+    // Act
+    let actual = ValidateMapFileCommandHandler.handle_file(
+        &map_files,
+        "absent.json",
+        ProviderOverrides::default(),
+    );
+
+    // Assert
+    assert_eq!(
+        actual,
+        Err(EnvilderError::EnvironmentFile(
+            "Failed to read map file: absent.json".to_owned()
+        ))
+    );
 }

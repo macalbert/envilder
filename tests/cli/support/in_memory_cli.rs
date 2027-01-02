@@ -1,66 +1,28 @@
 #![allow(dead_code)]
 
+#[path = "../../core/support/in_memory_files.rs"]
+mod in_memory_files;
+
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::io::{self, Write};
 use std::rc::Rc;
 
-use envilder_cli::domain::hidden_line::HiddenLineOutcome;
-use envilder_cli::domain::ports::console::Console;
-use envilder_cli::domain::ports::file_store::{FileError, FileStore};
-use envilder_cli::domain::ports::map_file_reader::MapFileReader;
-use envilder_cli::domain::ports::process_runner::{ProcessError, ProcessRequest, ProcessRunner};
-use envilder_cli::domain::ports::secret_provider::{
+use envilder_cli::host::Host;
+use envilder_cli::run::run;
+use envilder_cli::terminal::console::Console;
+use envilder_cli::terminal::hidden_line::HiddenLineOutcome;
+use envilder_cli::terminal::output::Streams;
+use envilder_cli::terminal::style::Terminal;
+use envilder_core::domain::exec_exit_code::ChildExit;
+use envilder_core::domain::ports::process_runner::{ProcessError, ProcessRequest, ProcessRunner};
+use envilder_core::domain::ports::secret_provider::{
     ProviderChoice, ProviderError, ProviderIdentity, SecretExistence, SecretProvider,
     SecretProviderFactory,
 };
-use envilder_cli::domain::ports::sso_login::{LoginOutcome, LoginOutput, SsoLogin};
-use envilder_cli::run::{Host, Streams, run};
-use envilder_cli::style::Terminal;
-use envilder_core::domain::exec_exit_code::ChildExit;
+use envilder_core::domain::ports::sso_login::{LoginOutcome, LoginOutput, SsoLogin};
 use envilder_core::domain::secret_existence::SecretExistenceStatus;
-
-#[derive(Default)]
-pub struct InMemoryFiles(pub RefCell<HashMap<String, String>>);
-
-impl InMemoryFiles {
-    pub fn put(&self, path: &str, content: &str) {
-        self.0
-            .borrow_mut()
-            .insert(path.to_owned(), content.to_owned());
-    }
-
-    pub fn get(&self, path: &str) -> Option<String> {
-        self.0.borrow().get(path).cloned()
-    }
-}
-
-impl MapFileReader for InMemoryFiles {
-    fn read(&self, path: &str) -> Option<String> {
-        self.get(path)
-    }
-
-    fn exists(&self, path: &str) -> bool {
-        self.0.borrow().contains_key(path)
-    }
-}
-
-impl FileStore for InMemoryFiles {
-    fn load(&self, path: &str) -> Result<String, FileError> {
-        self.get(path)
-            .ok_or_else(|| FileError::NotFound(format!("no file {path}")))
-    }
-
-    fn save(&self, path: &str, content: &str) -> Result<(), FileError> {
-        self.put(path, content);
-        Ok(())
-    }
-
-    fn remove(&self, path: &str) -> Result<(), FileError> {
-        self.0.borrow_mut().remove(path);
-        Ok(())
-    }
-}
+use in_memory_files::InMemoryFiles;
 
 #[derive(Default)]
 pub struct Vault {

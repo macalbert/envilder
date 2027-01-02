@@ -101,18 +101,21 @@ const CASES: readonly LineCase[] = [
 ];
 
 describe('HiddenLine', () => {
-  it.each(CASES)('Should_ReadTheLine_When_$name', ({ typed, expected }) => {
-    // Arrange
-    const sut = new HiddenLine();
+  it.each(CASES.map((lineCase) => [lineCase.name, lineCase] as const))(
+    'Should_ReadTheLine_When_%s',
+    (_name, { typed, expected }) => {
+      // Arrange
+      const sut = new HiddenLine();
 
-    // Act
-    for (const text of typed) {
-      sut.feed(text);
-    }
+      // Act
+      for (const text of typed) {
+        sut.feed(text);
+      }
 
-    // Assert
-    expect(sut.outcome).toEqual(expected);
-  });
+      // Assert
+      expect(sut.outcome).toEqual(expected);
+    },
+  );
 
   it('Should_HaveNoOutcome_When_EnterWasNotPressed', () => {
     // Arrange

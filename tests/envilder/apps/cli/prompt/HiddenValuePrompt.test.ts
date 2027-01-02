@@ -162,38 +162,26 @@ describe('HiddenValuePrompt', () => {
   });
 
   it.each([
-    {
-      name: 'BothAreTerminals',
-      stdin: true,
-      stderr: true,
-      ci: undefined,
-      expected: true,
-    },
-    { name: 'CiIsEmpty', stdin: true, stderr: true, ci: '', expected: true },
-    {
-      name: 'StdinIsPiped',
-      stdin: false,
-      stderr: true,
-      ci: undefined,
-      expected: false,
-    },
-    {
-      name: 'StderrIsPiped',
-      stdin: true,
-      stderr: false,
-      ci: undefined,
-      expected: false,
-    },
-    {
-      name: 'CiHasATerminal',
-      stdin: true,
-      stderr: true,
-      ci: 'true',
-      expected: false,
-    },
+    [
+      'BothAreTerminals',
+      { stdin: true, stderr: true, ci: undefined, expected: true },
+    ],
+    ['CiIsEmpty', { stdin: true, stderr: true, ci: '', expected: true }],
+    [
+      'StdinIsPiped',
+      { stdin: false, stderr: true, ci: undefined, expected: false },
+    ],
+    [
+      'StderrIsPiped',
+      { stdin: true, stderr: false, ci: undefined, expected: false },
+    ],
+    [
+      'CiHasATerminal',
+      { stdin: true, stderr: true, ci: 'true', expected: false },
+    ],
   ])(
-    'Should_DecideIfItCanAsk_When_$name',
-    ({ stdin, stderr, ci, expected }) => {
+    'Should_DecideIfItCanAsk_When_%s',
+    (_name, { stdin, stderr, ci, expected }) => {
       // Act
       const actual = canAskForValue({
         stdin: { isTTY: stdin },
