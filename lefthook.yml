@@ -16,12 +16,8 @@ pre-commit:
         - "**/action.{yml,yaml}"
       run: node scripts/check-actions-lockfile.mjs
     claude-files:
-      # Default staged files leave out deletions; a removed skill must
-      # still trigger the check
-      files: git diff --cached --name-only
-      glob:
-        - ".github/skills/*/SKILL.md"
-        - ".github/agents/*.agent.md"
+      # No glob on purpose: lefthook leaves deleted files out of it, and a
+      # removed skill must still trigger the check
       run: node scripts/claude-files.mjs --check
     docs-dates:
       glob: "src/website/src/**"

@@ -136,6 +136,14 @@ export function checkClaudeFiles(root) {
 
 export function writeClaudeFiles(root) {
   const expected = expectedFiles(root);
+  const local = [...expected.keys()].filter(
+    (path) => contentOf(root, path)?.includes(GENERATED) === false,
+  );
+  if (local.length > 0) {
+    throw new Error(
+      `Rename or remove these files, they are not generated but have the name of a source:\n${local.join('\n')}`,
+    );
+  }
   for (const path of generatedFiles(root)) {
     if (!expected.has(path)) rmSync(join(root, path));
   }

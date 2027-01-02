@@ -109,6 +109,24 @@ tools: Skill, Read, Grep, Glob
     expect(existsSync(join(dir, '.claude/skills/mine/SKILL.md'))).toBe(true);
   });
 
+  it('Should_ThrowWithoutChangingFiles_When_LocalFileHasTheNameOfASource', () => {
+    // Arrange
+    const mine = '.claude/skills/zoom-out/SKILL.md';
+    const old = '.claude/agents/old.md';
+    const dir = aRepository({ ...SOURCES, [mine]: SKILL, [old]: LEFT_OVER });
+
+    // Act
+    const action = () => writeClaudeFiles(dir);
+
+    // Assert
+    expect(action).toThrow(mine);
+    expect(readFileSync(join(dir, mine), 'utf8')).toBe(SKILL);
+    expect(existsSync(join(dir, old))).toBe(true);
+    expect(existsSync(join(dir, '.claude/agents/final-verifier.md'))).toBe(
+      false,
+    );
+  });
+
   it('Should_Throw_When_AgentUsesAnUnknownTool', () => {
     // Arrange
     const dir = aRepository({
