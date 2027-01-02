@@ -2737,11 +2737,9 @@ export const es: Translations = {
           task: 'Comprobar que no falta ningún secreto',
           command: 'npx envilder validate',
         },
-        {
-          task: 'Usar los mismos secretos en GitHub Actions',
-          command: 'uses: macalbert/envilder/github-action@v0',
-        },
       ],
+      tasksActions:
+        'En GitHub Actions, añade este paso después del que inicia sesión en AWS o Azure:',
       noteTitle: '3. Deja una nota para la próxima conversación',
       noteDesc:
         'Un asistente empieza cada conversación de cero. Pon estas líneas en AGENTS.md, un archivo que muchos asistentes leen solos. Si el tuyo lee otro, como CLAUDE.md o .github/copilot-instructions.md, ponlas allí.',
@@ -2766,7 +2764,7 @@ export const es: Translations = {
       readIndex: 'resumen, pasos para configurarlo y lista de páginas',
       readFull: 'toda la documentación en un solo archivo',
       readPage:
-        'cualquier página de esta documentación en texto: cambia la barra final de la dirección por .txt',
+        'cualquier página de esta documentación en texto, en inglés: quita /es de la dirección y cambia la barra final por .txt',
       readContext: 'para asistentes conectados a Context7',
       skillDesc:
         'Si tu asistente admite skills, este comando añade las instrucciones detalladas al proyecto:',

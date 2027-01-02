@@ -2700,11 +2700,9 @@ export const en: Translations = {
           task: 'Check that no secret is missing',
           command: 'npx envilder validate',
         },
-        {
-          task: 'Use the same secrets in GitHub Actions',
-          command: 'uses: macalbert/envilder/github-action@v0',
-        },
       ],
+      tasksActions:
+        'In GitHub Actions, add this step after the one that signs in to AWS or Azure:',
       noteTitle: '3. Leave a note for the next conversation',
       noteDesc:
         'An assistant starts each conversation from zero. Put these lines in AGENTS.md, a file that many assistants read on their own. If yours reads another one, such as CLAUDE.md or .github/copilot-instructions.md, put them there.',

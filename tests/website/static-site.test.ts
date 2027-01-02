@@ -174,7 +174,11 @@ function getSeoIssues(file: string, path: string, lang: string): string[] {
 function getHreflangIssues(file: string, path: string): string[] {
   const html = readDistFile(file);
   const actual = getTags(html, 'link')
-    .filter((tag) => getAttribute(tag, 'hreflang') !== undefined)
+    .filter(
+      (tag) =>
+        getAttribute(tag, 'rel') === 'alternate' &&
+        getAttribute(tag, 'hreflang') !== undefined,
+    )
     .map((tag) => getAttribute(tag, 'href'))
     .filter((href): href is string => href !== undefined);
   const expected = getExpectedAlternateUrls(path);
@@ -802,7 +806,7 @@ describe('Static website SEO', () => {
 
   it('Should_StayShortAndKeepSecretsOffTheCommandLine_When_HomePagesAreBuilt', () => {
     // Arrange
-    const maxWords = 600;
+    const maxWords = 750;
     const homePages = ['index.html', 'ca/index.html', 'es/index.html'];
     const expected = homePages.map((file) => ({
       file,
@@ -819,7 +823,8 @@ describe('Static website SEO', () => {
           /<details(?![^>]*\sopen)[^>]*>\s*(<summary[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g,
           ' $1 ',
         )
-        .replace(/<(script|style|svg|pre|code)\b[\s\S]*?<\/\1>/g, ' ')
+        .replace(/<pre class="astro-code[\s\S]*?<\/pre>/g, ' ')
+        .replace(/<(script|style|svg|code)\b[\s\S]*?<\/\1>/g, ' ')
         .replace(/<[^>]+>/g, ' ')
         .split(/\s+/)
         .filter((word) => /[\p{L}\p{N}]/u.test(word)).length;

@@ -108,6 +108,9 @@ function labelTabs(html) {
     );
 }
 
+const withoutTags = (html) =>
+  html.replace(new RegExp(`</?[a-z][\\w-]*\\b${ATTRIBUTES}>`, 'gi'), '');
+
 /** Markdown of a built docs page: title, source address and every section. */
 export function articleToMarkdown(html, url) {
   const start = html.indexOf(ARTICLE_START);
@@ -124,11 +127,11 @@ export function articleToMarkdown(html, url) {
   const article = withoutScripts(html.slice(start, end))
     .replace(CODE_BLOCK, (block) => keepFence(toFence(block)))
     .replace(element('pre'), (_, __, text) =>
-      keepFence(`\`\`\`text\n${decode(text)}\n\`\`\``),
+      keepFence(`\`\`\`text\n${decode(withoutTags(text))}\n\`\`\``),
     )
     .replace(/<svg\b[\s\S]*?<\/svg>/g, '')
     .replace(/<span class="callout-icon"[\s\S]*?<\/span>/g, '');
-  const markdown = toInline(labelTabs(article), url)
+  const blocks = toInline(labelTabs(article), url)
     .replace(element('table'), toTable)
     .replace(
       element('ol'),
@@ -142,9 +145,8 @@ export function articleToMarkdown(html, url) {
       /<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/g,
       (_, level, text) => `\n\n${'#'.repeat(Number(level))} ${text.trim()}\n\n`,
     )
-    .replace(/<\/?(?:p|div|section|header)\b[^>]*>/g, '\n\n')
-    .replace(new RegExp(`</?[a-z][\\w-]*\\b${ATTRIBUTES}>`, 'gi'), '');
-  const text = decode(markdown)
+    .replace(/<\/?(?:p|div|section|header)\b[^>]*>/g, '\n\n');
+  const text = decode(withoutTags(blocks))
     .replace(/[^\S\n]+/g, ' ')
     .replace(/ ?\n ?/g, '\n')
     .replace(/\n{3,}/g, '\n\n')

@@ -40,9 +40,9 @@ Requires Node.js 22.12 or later and working AWS or Azure credentials. Nothing to
    }
    ```
 
-   AWS SSM is the default provider. For Azure Key Vault add `"$config": { "provider": "azure", "vaultUrl": "https://my-vault.vault.azure.net" }` and use secret names such as `my-app-dev-stripe-api-key`.
+   AWS SSM is the default provider. For Azure Key Vault add `"$config": { "provider": "azure", "vaultUrl": "https://my-vault.vault.azure.net" }` and write the secret name as the value, for example `"STRIPE_API_KEY": "my-app-dev-stripe-api-key"`.
 3. Check the file, without credentials: `npx envilder validate --offline`
-4. Store each missing secret (the provider comes from `envilder.json`). A person runs this in their own terminal and types the value when asked, hidden: `npx envilder --push --key=STRIPE_API_KEY --secret-path=/my-app/dev/stripe-api-key`. Push overwrites a value that already exists, so run `npx envilder validate` first to see which ones are missing.
+4. Store each missing secret (the provider comes from `envilder.json`). A person runs this in their own terminal and types the value when asked, hidden: `npx envilder --push --key=STRIPE_API_KEY --secret-path=/my-app/dev/stripe-api-key`. `--secret-path` must be exactly the value that `envilder.json` has for that key, so for the Azure example it is `--secret-path=my-app-dev-stripe-api-key`. Push overwrites a value that already exists, so run `npx envilder validate` first to see which ones are missing.
 5. Start the app with its secrets and no `.env` file: `npx envilder exec -- npm start`. Put the same prefix in the local scripts and the README, and drop options such as `--env-file=.env`. Leave the way production starts as it is unless the team asks.
 
 On AWS, the region comes from `AWS_REGION`, `AWS_DEFAULT_REGION` or the AWS profile, and falls back to `us-east-1`. If the secrets seem to be missing, check the region first.

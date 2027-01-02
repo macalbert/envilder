@@ -571,6 +571,7 @@ export interface AiSetupTranslations {
   tasksTitle: string;
   thTask: string;
   tasks: { task: string; command: string }[];
+  tasksActions: string;
   noteTitle: string;
   noteDesc: string;
   note: string;

@@ -9,7 +9,7 @@ const { lang = 'en' } = Astro.props;
 const t = useTranslations(lang);
 const commands = [
   'npx envilder exec -- npm start',
-  'uses: macalbert/envilder/github-action@v0',
+  'uses: macalbert/envilder/github-action@v0\nwith:\n  map-file: envilder.json',
   "await Envilder.load('envilder.json')",
 ];
 ---
@@ -109,6 +109,7 @@ const commands = [
     border: 1px solid var(--color-border-light);
     background: var(--color-code-bg);
     font-size: 0.875rem;
+    white-space: pre-wrap;
     overflow-wrap: anywhere;
     color: var(--color-code-text);
   }

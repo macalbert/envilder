@@ -2724,11 +2724,9 @@ export const ca: Translations = {
           task: 'Comprovar que no falta cap secret',
           command: 'npx envilder validate',
         },
-        {
-          task: 'Fer servir els mateixos secrets a GitHub Actions',
-          command: 'uses: macalbert/envilder/github-action@v0',
-        },
       ],
+      tasksActions:
+        'A GitHub Actions, afegeix aquest pas després del que inicia sessió a AWS o Azure:',
       noteTitle: '3. Deixa una nota per a la propera conversa',
       noteDesc:
         'Un assistent comença cada conversa de zero. Posa aquestes línies a AGENTS.md, un fitxer que molts assistents llegeixen sols. Si el teu en llegeix un altre, com CLAUDE.md o .github/copilot-instructions.md, posa-les allà.',
@@ -2753,7 +2751,7 @@ export const ca: Translations = {
       readIndex: 'resum, passos per configurar-lo i llista de pàgines',
       readFull: 'tota la documentació en un sol fitxer',
       readPage:
-        "qualsevol pàgina d'aquesta documentació en text: canvia la barra final de l'adreça per .txt",
+        "qualsevol pàgina d'aquesta documentació en text, en anglès: treu /ca de l'adreça i canvia la barra final per .txt",
       readContext: 'per a assistents connectats a Context7',
       skillDesc:
         'Si el teu assistent admet skills, aquesta ordre afegeix les instruccions detallades al projecte:',

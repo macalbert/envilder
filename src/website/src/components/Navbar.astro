@@ -413,16 +413,8 @@ const docsDropdown = docsNavGroups.map((group) => ({
       toggle.setAttribute('aria-expanded', String(isOpen));
     });
 
-    // Close mobile menu when a nav link is clicked
-    navbar.querySelectorAll('.nav-link:not(.nav-dropdown-btn)').forEach((link) => {
-      link.addEventListener('click', () => {
-        navbar.classList.remove('nav-open');
-        toggle.setAttribute('aria-expanded', 'false');
-      });
-    });
-
-    // Close mobile menu when a dropdown link is clicked
-    navbar.querySelectorAll('.nav-dropdown-link').forEach((link) => {
+    // Close mobile menu when a link to a page or section is clicked
+    navbar.querySelectorAll('.nav-link:not(.nav-dropdown-btn), .nav-dropdown-link, .nav-actions .btn').forEach((link) => {
       link.addEventListener('click', () => {
         navbar.classList.remove('nav-open');
         toggle.setAttribute('aria-expanded', 'false');
