@@ -1,3 +1,13 @@
+## [0.23.1] - 2027-01-02
+
+### Changed
+
+* **Released with CLI 0.23.1**: the CLI now explains when Git Bash on
+  Windows rewrites the value of `--secret-path`. The Action does not push
+  secrets, and its behavior is unchanged
+
+---
+
 ## [0.23.0] - 2026-12-31
 
 ### Changed
