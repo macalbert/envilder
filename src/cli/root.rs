@@ -168,6 +168,7 @@ fn single_secret<'a>(
     let asks_for_value = options.value("--value").is_none() && can_ask_for_value(host);
     match given.map(|it| it.filter(|text| !text.is_empty())) {
         [Some(key), value, Some(secret_path)] if value.is_some() || asks_for_value => {
+            reject_windows_secret_path(secret_path)?;
             Ok(Some(SingleSecret {
                 key,
                 value,
@@ -178,6 +179,22 @@ fn single_secret<'a>(
             "Single-secret push requires non-empty --key, --value, and --secret-path.".to_owned(),
         )),
     }
+}
+
+/// Git Bash rewrites `/app/key` as `C:/Program Files/Git/app/key`.
+fn reject_windows_secret_path(secret_path: &str) -> Result<(), CliError> {
+    let [drive, b':', b'/', ..] = secret_path.as_bytes() else {
+        return Ok(());
+    };
+    if !drive.is_ascii_alphabetic() {
+        return Ok(());
+    }
+    Err(CliError::InvalidArgument(
+        "Invalid --secret-path value: it is a Windows path. Nothing was pushed. \
+         Git Bash turns a value that starts with / into a Windows path. \
+         Run the command in PowerShell, or run \"export MSYS_NO_PATHCONV=1\" first."
+            .to_owned(),
+    ))
 }
 
 fn resolve_map_file(host: &Host, given: Option<&str>) -> Result<String, CliError> {
