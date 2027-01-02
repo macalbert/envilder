@@ -9,11 +9,12 @@ For SDK-specific changes, see `sdk-dotnet.md`, `sdk-python.md`, or `sdk-nodejs.m
 
 ### Fixed
 
-* **Single-secret push rejects a secret path that Git Bash rewrote**: Git Bash
-  on Windows turns `--secret-path=/myapp/api/key` into
-  `C:/Program Files/Git/myapp/api/key` before Envilder receives it. Envilder
-  now pushes nothing, leaves the map file as it was and explains how to run
-  the command. [Guide](../push-command.md#git-bash-on-windows)
+* **Clear error when Git Bash rewrites the secret path**: Git Bash on Windows
+  turns `--secret-path=/myapp/api/key` into
+  `C:/Program Files/Git/myapp/api/key` before Envilder receives it. AWS and
+  Azure do not allow that name, so their error was about a path you never
+  typed. Envilder now stops before calling them and explains how to run the
+  command. [Guide](../push-command.md#git-bash-on-windows)
 
 ## [0.23.0] - 2026-12-31
 
