@@ -92,9 +92,12 @@ describe('CrossSpawnProcessRunner child errors after spawn', () => {
     expect(actual).toEqual({ code: null, signal: 'SIGTERM' });
   });
 
-  it.each(['SIGTERM', 'SIGHUP'] as const)(
+  it.each([
+    ['Sigterm', 'SIGTERM'],
+    ['Sighup', 'SIGHUP'],
+  ] as const)(
     'Should_Forward%s_When_ItArrivesBeforeSpawnReturns',
-    async (signal) => {
+    async (_name, signal) => {
       // Arrange
       childState.whileSpawning = () => receiveSignal(signal);
 
