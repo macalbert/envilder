@@ -89,7 +89,8 @@ Your IAM user or role must have these permissions:
 - `ssm:GetParameters`: check that secrets exist (`envilder validate`)
 - `ssm:PutParameter`: store secrets (push)
 
-A teammate who only runs the app does not need to store secrets. Give them read access to the paths of your app:
+A teammate who only runs the app does not need to store secrets. Give them read access to the paths of your app.
+Both policies use `/my-app/*`: change it to the paths in your map file.
 
 ```json
 {

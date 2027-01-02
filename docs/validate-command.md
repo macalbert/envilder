@@ -9,7 +9,8 @@ CI step. It never prints a secret value.
 
 ![The envilder validate command finds that PAYMENTS_KEY is missing in AWS. Another envilder command stores it, so AWS has the three secrets.](https://files.envilder.com/envilder-cli-validate-v3.gif)
 
-The demo uses `--value` with a test value. Leave it out for a real secret, and Envilder asks for it.
+The demo uses `--value` with a test value. For a real secret, leave it out in an interactive terminal, and Envilder asks
+for it. In CI, [`--value` is required](push-command.md#single-variable-push).
 
 ```bash
 envilder validate
@@ -333,8 +334,8 @@ in later versions; existing fields keep their meaning.
 
 ![The command envilder validate --offline checks envilder.json without calling AWS, and --format=json prints the result as JSON.](https://files.envilder.com/envilder-cli-validate-offline-v3.gif)
 
-`--offline` only finds mistakes in the file itself. A path that does not exist in AWS still passes: run
-`envilder validate` without `--offline` to find it.
+`--offline` only checks local files: the map file and, with `--envfile`, the keys of the `.env` file. A path that
+does not exist in AWS still passes: run `envilder validate` without `--offline` to find it.
 
 </details>
 

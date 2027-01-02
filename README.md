@@ -230,8 +230,8 @@ a new key in AWS and merges code that needs it, so your app stops. See how you g
 
 ![After a git pull the app stops because the .env has no PAYMENTS_KEY. Started with envilder exec, the same app gets its three keys from AWS and runs.](https://files.envilder.com/envilder-cli-new-key-v3.gif)
 
-This works because your AWS account can read the new key. Once you start the app with `envilder exec`, delete the old
-`.env` file: Envilder does not remove it.
+This works because your AWS account can read the new key. `envilder exec` does not read the `.env` file, and does not
+remove it. Before you delete it, move any value that is not in `envilder.json` and your app still needs, such as a `PORT`.
 
 More demos, one for each task: [pull](docs/pull-command.md), [push](docs/push-command.md),
 [exec](docs/exec-command.md) and [validate](docs/validate-command.md).

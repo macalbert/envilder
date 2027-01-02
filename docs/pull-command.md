@@ -78,7 +78,8 @@ SECRET_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9
 
 When the `.env` file already exists, a pull only changes the values of the variables in the map file. Your comments,
 sections, blank lines and other variables stay as they are. A variable of the map file that is not in the `.env` yet is
-added at the end.
+added at the end. The one exception is a variable outside the map file that is assigned more than once: every assignment
+gets the last value.
 
 <details>
 <summary>🎥 How to add Envilder to a .env full of comments</summary>
