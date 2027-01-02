@@ -2704,6 +2704,8 @@ export const es: Translations = {
           command: 'npx envilder exec -- npm start',
         },
       ],
+      stepsPath:
+        'En el comando de push, --secret-path debe ser exactamente el valor que envilder.json tiene para esa clave. El ejemplo es para AWS. Para un secreto en Azure Key Vault:',
       stepsNote:
         'Necesitas Node.js 22.12 o posterior y unas credenciales de AWS o Azure que funcionen en tu ordenador.',
       stepsLinks: '¿Aún no tienes las credenciales listas?',

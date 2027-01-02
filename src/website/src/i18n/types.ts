@@ -564,6 +564,7 @@ export interface AiSetupTranslations {
   thWho: string;
   thCommand: string;
   steps: { step: string; who: string; command: string }[];
+  stepsPath: string;
   stepsNote: string;
   stepsLinks: string;
   stepsAws: string;
