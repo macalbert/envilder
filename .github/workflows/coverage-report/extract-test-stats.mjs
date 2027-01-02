@@ -2,12 +2,12 @@
  * extract-test-stats.mjs
  *
  * Parses test runner stdout/stderr to extract test statistics.
- * Supports dotnet test, Jest/Vitest, and pytest output formats.
+ * Supports dotnet test, Jest/Vitest, pytest and cargo test output formats.
  *
  * Usage:
  *   node extract-test-stats.mjs <test-output.txt> <output.json> [runner]
  *
- * runner: dotnet | jest | vitest | pytest | auto (default: auto)
+ * runner: dotnet | jest | vitest | pytest | cargo | auto (default: auto)
  *
  * Output (test-stats.json):
  *   { "total": 196, "passed": 196, "failed": 0, "skipped": 0, "duration": "1m 3s" }
@@ -171,6 +171,31 @@ function parsePytest(text) {
   };
 }
 
+function parseCargo(text) {
+  const binaries = [
+    ...text.matchAll(
+      /^test result: \w+\. (\d+) passed; (\d+) failed; (\d+) ignored; .*finished in ([\d.]+)s/gm,
+    ),
+  ];
+  if (binaries.length === 0) {
+    return null;
+  }
+
+  const sum = (group) =>
+    binaries.reduce((total, binary) => total + Number(binary[group]), 0);
+  const passed = sum(1);
+  const failed = sum(2);
+  const skipped = sum(3);
+
+  return {
+    total: passed + failed + skipped,
+    passed,
+    failed,
+    skipped,
+    duration: normalizeDuration(`${sum(4).toFixed(2)}s`),
+  };
+}
+
 function normalizeDuration(raw) {
   if (!raw) {
     return null;
@@ -220,6 +245,9 @@ function autoDetect(text) {
   if (/=+\s+\d+\s+passed/.test(text)) {
     return parsePytest(text);
   }
+  if (/^test result: /m.test(text)) {
+    return parseCargo(text);
+  }
   return null;
 }
 
@@ -228,6 +256,7 @@ const parsers = {
   jest: parseJest,
   vitest: parseVitest,
   pytest: parsePytest,
+  cargo: parseCargo,
   auto: autoDetect,
 };
 const stats = (parsers[runner] ?? autoDetect)(text);

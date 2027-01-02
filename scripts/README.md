@@ -40,6 +40,7 @@ pnpm core:check     # rustfmt, clippy and tests
 pnpm core:format    # format sources and tests
 pnpm core:build     # regenerate envilderCoreWasm.generated.ts
 pnpm core:verify    # fail when the committed module does not match the sources
+pnpm core:coverage  # write src/core/coverage/lcov.info
 ```
 
 The `rust-core` job of `tests.yml` runs `core:check` and `core:verify`.
