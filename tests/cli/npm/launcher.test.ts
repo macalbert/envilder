@@ -162,9 +162,13 @@ describe('npm launcher of the native CLI', () => {
     },
   );
 
-  it.skipIf(ON_WINDOWS).each(['SIGUSR1', 'SIGPIPE', 'SIGXFSZ'] as const)(
-    'Should_DieOfTheSameSignal_When_NodeHandles_%s',
-    async (signal) => {
+  it.skipIf(ON_WINDOWS).each([
+    ['Sigusr1', 'SIGUSR1'],
+    ['Sigpipe', 'SIGPIPE'],
+    ['Sigxfsz', 'SIGXFSZ'],
+  ] as const)(
+    'Should_DieOfTheSameSignal_When_NodeHandles%s',
+    async (_name, signal) => {
       // Arrange
       const script = `process.on("${signal}", () => {});
         process.removeAllListeners("${signal}");
@@ -179,9 +183,13 @@ describe('npm launcher of the native CLI', () => {
     },
   );
 
-  it.skipIf(ON_WINDOWS).each(['SIGTERM', 'SIGHUP', 'SIGINT'] as const)(
-    'Should_ForwardTheSignal_When_TheLauncherReceives_%s',
-    async (signal) => {
+  it.skipIf(ON_WINDOWS).each([
+    ['Sigterm', 'SIGTERM'],
+    ['Sighup', 'SIGHUP'],
+    ['Sigint', 'SIGINT'],
+  ] as const)(
+    'Should_ForwardTheSignal_When_TheLauncherReceives%s',
+    async (_name, signal) => {
       // Arrange
       const script = `process.on("${signal}", () => process.exit(42));
         setInterval(() => {}, 1000); console.log("ready")`;
