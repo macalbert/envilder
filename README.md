@@ -20,6 +20,8 @@
 
 If Envilder helps you, a [star on GitHub](https://github.com/macalbert/envilder) helps other people find it.
 
+![A teammate starts the app and it stops because API_KEY is missing. One envilder command stores the key in the cloud and creates envilder.json. The teammate runs envilder exec and the app starts, without a .env file.](https://files.envilder.com/envilder-cli-first-secret-v1.gif)
+
 ## Why Envilder?
 
 Your new developer joins the team. They need environment variables to run the app locally.
