@@ -6,6 +6,8 @@
 command with those values in its environment, **without writing anything to
 disk**.
 
+![An app without a .env file stops because its secrets are missing. Started with envilder exec, it gets both secrets and runs.](https://files.envilder.com/envilder-cli-exec-v2.gif)
+
 ```bash
 envilder exec -- npm run dev
 envilder exec --map=config/envilder.json -- node server.js
