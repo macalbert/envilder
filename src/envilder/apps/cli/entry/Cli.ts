@@ -245,6 +245,7 @@ export async function main() {
             'Single-secret push requires non-empty --key, --value, and --secret-path.',
           );
         }
+        rejectWindowsSecretPath(options.secretPath);
 
         const mode = DispatchActionCommand.determineOperationMode(options);
         const isPushSingle = asksForValue || mode === OperationMode.PUSH_SINGLE;
@@ -1317,6 +1318,18 @@ function resolveSingleSecretMapFile(
     return undefined;
   }
   return mapOption === undefined ? DEFAULT_MAP_FILE : resolveMapFile(mapOption);
+}
+
+/** Git Bash rewrites `/app/key` as `C:/Program Files/Git/app/key`. */
+function rejectWindowsSecretPath(secretPath: string | undefined): void {
+  if (!secretPath || !/^[a-z]:\//i.test(secretPath)) {
+    return;
+  }
+  throw new InvalidArgumentError(
+    'Invalid --secret-path value: it is a Windows path. Nothing was pushed. ' +
+      'Git Bash turns a value that starts with / into a Windows path. ' +
+      'Run the command in PowerShell, or run "export MSYS_NO_PATHCONV=1" first.',
+  );
 }
 
 function resolveMapFile(mapOption: string | undefined): string {
