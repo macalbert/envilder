@@ -111,6 +111,7 @@ const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
 
 <script>
   const READING_TIME = 7000;
+  const MIN_VISIBLE_RATIO = 0.6;
   const chat = document.querySelector<HTMLElement>('[data-chat]');
   const answer = chat?.querySelector<HTMLInputElement>('#chat-with');
   const allowsMotion = window.matchMedia(
@@ -123,7 +124,7 @@ const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
     const observer = new IntersectionObserver(
       ([entry]) => {
         window.clearTimeout(timer);
-        if (!entry.isIntersecting) {
+        if (entry.intersectionRatio < MIN_VISIBLE_RATIO) {
           return;
         }
         timer = window.setTimeout(() => {
@@ -132,7 +133,7 @@ const people = [...new Set(t.chat.withoutMessages.map(({ who }) => who))];
           answer.checked = true;
         }, READING_TIME);
       },
-      { threshold: 0.6 },
+      { threshold: MIN_VISIBLE_RATIO },
     );
 
     const stop = () => {

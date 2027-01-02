@@ -811,7 +811,11 @@ describe('Static website SEO', () => {
       const html = readDistFile(file);
       const main = /<main[\s\S]*?<\/main>/.exec(html)?.[0] ?? '';
       const words = main
-        .replace(/<(script|style|svg|pre|code|details)\b[\s\S]*?<\/\1>/g, ' ')
+        .replace(
+          /<details(?![^>]*\sopen)[^>]*>\s*(<summary[\s\S]*?<\/summary>)[\s\S]*?<\/details>/g,
+          ' $1 ',
+        )
+        .replace(/<(script|style|svg|pre|code)\b[\s\S]*?<\/\1>/g, ' ')
         .replace(/<[^>]+>/g, ' ')
         .split(/\s+/)
         .filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
